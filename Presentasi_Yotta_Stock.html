@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentasi Sistem — Yotta Stock (WMS)</title>
+  <style>
+    @page {
+      size: 297mm 167mm; /* 16:9 Widescreen Landscape */
+      margin: 0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #0F172A;
+      color: #1E293B;
+    }
+    .deck-controls {
+      position: fixed;
+      bottom: 16px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      font-size: 13px;
+    }
+    .deck-controls button {
+      background: #059669;
+      color: #FFFFFF;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .deck-controls button:hover { background: #047857; }
+    .slide {
+      width: 297mm;
+      height: 167mm;
+      margin: 18px auto;
+      background: #FFFFFF;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      padding: 13mm 16mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    @media print {
+      body { background: #FFFFFF; }
+      .deck-controls { display: none !important; }
+      .slide {
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+    /* Slide 1 Cover */
+    .slide-cover {
+      background: linear-gradient(135deg, #064E3B 0%, #065F46 55%, #047857 100%);
+      color: #FFFFFF;
+      justify-content: center;
+    }
+    .cover-pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 10.5pt;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      width: fit-content;
+    }
+    .slide-cover h1 {
+      font-size: 34pt;
+      font-weight: 900;
+      margin: 0 0 10px 0;
+      line-height: 1.15;
+    }
+    .slide-cover .subtitle {
+      font-size: 14.5pt;
+      color: #D1FAE5;
+      max-width: 780px;
+      margin: 0 0 28px 0;
+    }
+    .cover-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .cover-stat {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .cover-stat strong { display: block; font-size: 14pt; color: #FFFFFF; }
+    .cover-stat span { font-size: 9.5pt; color: #A7F3D0; }
+
+    /* Header & Footer */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #E2E8F0;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .slide-top h2 {
+      margin: 0;
+      font-size: 19pt;
+      font-weight: 800;
+      color: #064E3B;
+    }
+    .slide-tag {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 9pt;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.8pt;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      padding-top: 7px;
+      margin-top: 10px;
+    }
+
+    /* Layouts */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .box-green { background: #ECFDF5; border-color: #A7F3D0; }
+    .box-rose { background: #FFF1F2; border-color: #FECDD3; }
+    .box-amber { background: #FFFBEB; border-color: #FDE68A; }
+    .box-blue { background: #EFF6FF; border-color: #BFDBFE; }
+    .box-purple { background: #F5F3FF; border-color: #DDD6FE; }
+    .box h3 {
+      margin: 0 0 7px 0;
+      font-size: 12pt;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .box ul { margin: 0 0 0 18px; padding: 0; font-size: 10pt; }
+    .box li { margin-bottom: 5px; }
+    .box p { margin: 0 0 6px 0; font-size: 10pt; }
+
+    /* Flow steps */
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin: 10px 0 14px 0;
+    }
+    .flow-card {
+      flex: 1;
+      border-radius: 12px;
+      padding: 12px 10px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      text-align: center;
+    }
+    .flow-badge {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      line-height: 26px;
+      border-radius: 999px;
+      background: #065F46;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 11pt;
+      margin-bottom: 6px;
+    }
+    .flow-card strong { display: block; font-size: 11pt; color: #0F172A; margin-bottom: 4px; }
+    .flow-card span { display: block; font-size: 9pt; color: #475569; }
+    .arrow {
+      display: flex;
+      align-items: center;
+      font-size: 18pt;
+      font-weight: 900;
+      color: #059669;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.8pt;
+    }
+    th {
+      background: #065F46;
+      color: #FFFFFF;
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+    }
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 8.8pt;
+      font-weight: 700;
+    }
+    .p-green { background: #D1FAE5; color: #065F46; }
+    .p-amber { background: #FEF3C7; color: #92400E; }
+    .p-rose { background: #FFE4E6; color: #9F1239; }
+    .p-slate { background: #E2E8F0; color: #334155; }
+  </style>
+</head>
+<body>
+
+  <div class="deck-controls">
+    <button onclick="prevSlide()">&larr; Sebelumnya</button>
+    <span id="slide-counter">1 / 10</span>
+    <button onclick="nextSlide()">Berikutnya &rarr;</button>
+  </div>
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide slide-cover">
+    <div class="cover-pill">Presentasi Sistem &bull; Versi 4.0.0</div>
+    <h1>Yotta Stock<br>Warehouse Management System</h1>
+    <p class="subtitle">Sistem Kontrol Inventaris Fisik &amp; Alur Operasional Gudang Otomatis Berbasis Web (Mode Desktop &amp; Mode Mobile Terpadu)</p>
+    <div class="cover-stats">
+      <div class="cover-stat"><strong>1 Database</strong><span>Sinkronisasi Real-Time Mobile &amp; PC</span></div>
+      <div class="cover-stat"><strong>5 Tahap Otomatis</strong><span>Input &rarr; Picking &rarr; Packing &rarr; Checker &rarr; SJ</span></div>
+      <div class="cover-stat"><strong>Zero Rupiah</strong><span>Fokus 100% Akurasi Kuantitas Fisik</span></div>
+      <div class="cover-stat"><strong>Audit History</strong><span>Tercatat Petugas, Tanggal &amp; Jam</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: MASALAH & SOLUSI -->
+  <section class="slide">
+    <div class="slide-top">
+      <h2>Mengapa Yotta Stock Dibangun?</h2>
+      <span class="slide-tag">Latar Belakang &amp; Solusi</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="box box-rose">
+          <h3>Tantangan Operasional Sebelumnya</h3>
+          <ul>
+            <li><strong>Pencatatan Tersebar:</strong> Data stok, retur, dan barang rusak sulit dipantau dalam satu layar.</li>
+            <li><strong>Risiko Barang Tertukar:</strong> Pengambilan barang untuk banyak outlet sekaligus rentan salah jumlah atau salah tujuan.</li>
+            <li><strong>Tidak Ada Jejak Tahapan:</strong> Sulit mengetahui order mana yang sudah diambil, dikemas, atau sedang diperiksa.</li>
+            <li><strong>Ketergantungan Admin PC:</strong> Tim lapangan harus bolak-balik mengecek komputer untuk mengetahui tugasnya.</li>
+          </ul>
+        </div>
+        <div class="box box-green">
+          <h3>Solusi yang Dihadirkan Yotta Stock</h3>
+          <ul>
+            <li><strong>Alur Kerja Otomatis:</strong> Order bergerak otomatis dari <em>Picking &rarr; Packing &rarr; Checker &rarr; Surat Jalan</em> tanpa input ulang.</li>
+            <li><strong>Mode Mobile Khusus Tim Gudang:</strong> Cukup buka dari smartphone untuk melihat daftar tugas masing-masing tahap.</li>
+            <li><strong>Picking Gabungan + Pembagian Otomatis:</strong> Ambil barang sekali jalan untuk banyak outlet, lalu sistem membagi ulang per tujuan saat Packing.</li>
+            <li><strong>Tanpa Biaya Server Bulanan:</strong> Berjalan di ekosistem resmi Google Sheets &amp; Google Apps Script.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Yotta Stock &bull; Warehouse Management System</span><span>Slide 2 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 3: ARSITEKTUR 1 DATABASE -->
+  <section class="slide">
+    <div class="slide-top">
+      <h2>Satu Database Tunggal: Mobile &amp; Desktop Selalu Sinkron</h2>
+      <span class="slide-tag">Arsitektur Sistem</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="box box-blue">
+          <h3>1. Admin / Supervisor (Desktop)</h3>
+          <ul>
+            <li>Mengimpor file Excel pesanan outlet.</li>
+            <li>Memantau seluruh kartu metrik &amp; stok kritis.</li>
+            <li>Mengelola Master Data 13 kolom &amp; ekspor laporan CSV.</li>
+            <li>Melakukan analisis perputaran barang.</li>
+          </ul>
+        </div>
+        <div class="box box-green">
+          <h3>2. Google Sheets (Database Pusat)</h3>
+          <ul>
+            <li>Menyimpan seluruh master barang, mutasi stok, opname, order operasional, Surat Jalan, &amp; Log Aktivitas.</li>
+            <li>Dilindungi penguncian transaksi (<em>LockService</em>) agar aman saat banyak petugas bekerja bersamaan.</li>
+          </ul>
+        </div>
+        <div class="box box-amber">
+          <h3>3. Tim Gudang (Mode Mobile)</h3>
+          <ul>
+            <li>Membuka aplikasi langsung dari HP masing-masing.</li>
+            <li>Melihat jumlah tugas aktif pada menu <em>Picking, Packing,</em> dan <em>Checker</em>.</li>
+            <li>Setiap klik selesai langsung memperbarui status di layar Desktop secara instan.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box" style="margin-top: 12px; text-align: center; background: #F1F5F9;">
+        <p style="margin:0;"><strong>Jaminan Integritas:</strong> Tidak ada database terpisah untuk Mobile. Satu order hanya memiliki <strong>1 baris status</strong> yang berpindah tahap sehingga <strong>mustahil terjadi duplikasi order</strong>.</p>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Yotta Stock &bull; Warehouse Management System</span><span>Slide 3 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 4: ALUR KERJA 5 TAHAP -->
+  <section class="slide">
+    <div class="slide-top">
+      <h2>Alur Kerja Operasional Otomatis (5 Tahap)</h2>
+      <span class="slide-tag">Workflow End-to-End</span>
+    </div>
+    <div class="slide-body">
+      <div class="flow-row">
+        <div class="flow-card" style="border-color:#059669; background:#ECFDF5;">
+          <span class="flow-badge">1</span>
+          <strong>Admin Input</strong>
+          <span>Import Excel pesanan. Order otomatis masuk daftar <b>Picking</b>.</span>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="flow-card" style="border-color:#F59E0B; background:#FFFBEB;">
+          <span class="flow-badge" style="background:#D97706;">2</span>
+          <strong>Picking</strong>
+          <span>Tim gudang mengambil barang (Satuan / Gabungan). Pindah ke <b>Packing</b>.</span>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="flow-card" style="border-color:#3B82F6; background:#EFF6FF;">
+          <span class="flow-badge" style="background:#2563EB;">3</span>
+          <strong>Packing</strong>
+          <span>Tim Packing mengemas per No. Transaksi &amp; Tujuan. Pindah ke <b>Checker</b>.</span>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="flow-card" style="border-color:#8B5CF6; background:#F5F3FF;">
+          <span class="flow-badge" style="background:#7C3AED;">4</span>
+          <strong>Checker (QC)</strong>
+          <span>Verifikasi fisik. Jika kurang kembali ke Packing; jika sesuai lanjut <b>SJ</b>.</span>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="flow-card" style="border-color:#065F46; background:#D1FAE5;">
+          <span class="flow-badge" style="background:#064E3B;">5</span>
+          <strong>Selesai (SJ)</strong>
+          <span>Terbit Surat Jalan, stok fisik otomatis terpotong, masuk <b>History</b>.</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>Perpindahan Tugas Otomatis</h3>
+          <p>Order yang sudah selesai dikerjakan di satu tahap <strong>otomatis hilang</strong> dari daftar tugas tahap tersebut dan langsung muncul di tahap berikutnya, sambil memperbarui angka badge jumlah tugas.</p>
+        </div>
+        <div class="box">
+          <h3>Pencatatan Petugas &amp; Waktu</h3>
+          <p>Setiap perpindahan tahap otomatis merekam <strong>Nama Petugas</strong> (Picking, Packing, Checker), <strong>Tanggal &amp; Jam</strong>, serta <strong>Lokasi Gudang</strong> ke dalam riwayat <code>LogAktivitasGudang</code>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Yotta Stock &bull; Warehouse Management System</span><span>Slide 4 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 5: TAHAP 1 & 2 DETAIL -->
+  <section class="slide">
+    <div class="slide-top">
+      <h2>Tahap 1 &amp; 2: Import Excel, Checklist &amp; Picking Gabungan</h2>
+      <span class="slide-tag">Detail Operasional</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="box">
+          <h3>Keunggulan Import &amp; Checklist</h3>
+          <ul>
+            <li><strong>Import Excel Instan:</strong> Mendukung <code>.xlsx</code>, <code>.xls</code>, dan <code>.csv</code> dengan pratinjau data &amp; proteksi anti-duplikasi nomor transaksi.</li>
+            <li><strong>Checklist Opsional:</strong> Tim dapat mencentang order tertentu saja (misal 5 outlet dahulu) untuk diproses di <em>Picking Gabungan</em>, atau menghapus transaksi salah input sekaligus.</li>
+            <li><strong>Picking Gabungan:</strong> Produk sejenis dari banyak outlet digabung menjadi 1 total permintaan agar pengambilan di rak lebih cepat.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Contoh Perhitungan Picking Progress</h3>
+          <table>
+            <thead>
+              <tr><th>Permintaan</th><th>Disiapkan</th><th>Status Progress</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>100</td><td>0</td><td><span class="pill p-slate">0%</span></td></tr>
+              <tr><td>100</td><td>25</td><td><span class="pill p-amber">25%</span></td></tr>
+              <tr><td>100</td><td>100</td><td><span class="pill p-green">100% (Lengkap)</span></td></tr>
+              <tr><td>100</td><td>110</td><td><span class="pill p-rose">Peringatan: Melebihi Permintaan</span></td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:8px; font-size:9.2pt; color:#475569;">Jika ada angka melebihi permintaan/stok saat klik Simpan, sistem memunculkan <strong>popup peringatan tengah layar</strong> agar diperbaiki terlebih dahulu.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Yotta Stock &bull; Warehouse Management System</span><span>Slide 5 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 6: TAHAP 3, 4 & 5 DETAIL -->
+  <section class="slide">
+    <div class="slide-top">
+      <h2>Tahap 3, 4 &amp; 5: Packing, Checker &amp; Surat Jalan</h2>
+      <span class="slide-tag">Kontrol Pengiriman</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="box box-blue">
+          <h3>3. Packing (Pengemasan)</h3>
+          <ul>
+            <li>Sistem otomatis memecah kembali hasil Picking Gabungan ke masing-masing <strong>No. Transaksi</strong> dan <strong>Cabang Tujuan</strong>.</li>
+            <li>Validasi pengemasan mencegah jumlah barang dikemas melebihi hasil yang diambil saat Picking.</li>
+            <li>Selesai kemas &rarr; order langsung berpindah ke antrean Checker.</li>
+          </ul>
+        </div>
+        <div class="box box-purple">
+          <h3>4. Checker (Quality Control)</h3>
+          <ul>
+            <li>Petugas Checker memverifikasi kesesuaian fisik barang yang sudah dikemas.</li>
+            <li><strong>Kontrol Dua Arah:</strong> Jika ada barang kurang/rusak, order bisa <em>Dikembalikan ke Packing</em> disertai catatan kendala.</li>
+            <li>Jika sesuai &rarr; lanjut penerbitan Surat Jalan.</li>
+          </ul>
+        </div>
+        <div class="box box-green">
+          <h3>5. Surat Jalan &amp; Potong Stok</h3>
+          <ul>
+            <li>Terbit nomor dokumen otomatis <code>SJ-YYYYMM-XXXX</code> siap cetak.</li>
+            <li><strong>Zero Premature Deduction:</strong> Stok fisik di gudang baru dipotong resmi saat Surat Jalan dikonfirmasi terbit.</li>
+            <li>Order selesai pindah ke arsip History.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Yotta Stock &bull; Warehouse Management System</span><span>Slide 6 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 7: MODE MOBILE -->
+  <section class="slide">
+    <div class="slide-top">
+      <h2>Tampilan Mode Mobile (Khusus Tim Warehouse)</h2>
+      <span class="slide-tag">Antarmuka Smartphone</span>
+    </div>
+    <div class="slide-body">
+      <div style="display:grid; grid-template-columns: 0.58fr 1.42fr; gap: 18px; align-items: center;">
+        <div style="text-align:center; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:14px; padding:10px;">
+          <img src="scratch/preview_mobile.png" alt="Mode Mobile Yotta Stock" style="height:112mm; border-radius:12px; border:1px solid #CBD5E1; box-shadow:0 6px 16px rgba(15,23,42,0.12);">
+        </div>
+        <div class="grid-2" style="gap:12px;">
+          <div class="box box-green">
+            <h3>Header &amp; Info Petugas</h3>
+            <ul>
+              <li>Menampilkan logo Yotta Stock, sapaan personal (<code>Halo, Galang</code>), serta lokasi gudang &amp; shift aktif.</li>
+              <li>Ikon Lonceng menampilkan notifikasi stok kritis &amp; jumlah tugas aktif.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Operasional Utama (6 Kartu)</h3>
+            <ul>
+              <li><strong>Inbound</strong> (Masuk) &amp; <strong>Return</strong> (Kembali).</li>
+              <li><strong>Picking, Packing, Checker:</strong> mengetuk kartu langsung membuka daftar order aktif tahap tersebut.</li>
+              <li><strong>Batal (Restock):</strong> disiapkan untuk pengembangan berikutnya.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Inventori &amp; Kontrol</h3>
+            <ul>
+              <li><strong>Cycle Count:</strong> akses cepat cek fisik stok di rak.</li>
+              <li><strong>Transaksi:</strong> pencarian riwayat mutasi barang.</li>
+            </ul>
+          </div>
+          <div class="box box-amber">
+            <h3>Navigasi Bawah 3 Tab</h3>
+            <ul>
+              <li><strong>Beranda:</strong> menu operasional kartu.</li>
+              <li><strong>Dashboard:</strong> akses penuh seluruh laporan &amp; tabel.</li>
+              <li><strong>Profil:</strong> atur nama petugas, gudang, shift &amp; lihat <strong>Riwayat Aktivitas</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Yotta Stock &bull; Warehouse Management System</span><span>Slide 7 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 8: MODE DESKTOP -->
+  <section class="slide">
+    <div class="slide-top">
+      <h2>Tampilan Mode Desktop (Kontrol Penuh Admin &amp; Supervisor)</h2>
+      <span class="slide-tag">Antarmuka PC / Laptop</span>
+    </div>
+    <div class="slide-body">
+      <div style="display:grid; grid-template-columns: 1.35fr 0.65fr; gap: 16px; align-items: center;">
+        <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:14px; padding:10px; text-align:center;">
+          <img src="scratch/preview_desktop.png" alt="Mode Desktop Yotta Stock" style="width:100%; border-radius:10px; border:1px solid #CBD5E1; box-shadow:0 6px 16px rgba(15,23,42,0.12);">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="box box-green">
+            <h3>6 Modul Terintegrasi</h3>
+            <ul>
+              <li><strong>Overview:</strong> ringkasan total SKU, stok per gudang, neraca keseimbangan stok, &amp; filter tanggal.</li>
+              <li><strong>Master Data:</strong> katalog 13 kolom sinkron 100% dengan Google Sheets.</li>
+              <li><strong>Transaksi Stok:</strong> catat mutasi &amp; ekspor CSV.</li>
+              <li><strong>Cycle Count:</strong> opname fisik &amp; penyesuaian 1-klik.</li>
+              <li><strong>Analisis Stok:</strong> status Fast/Medium/Slow Moving.</li>
+              <li><strong>Operasional Gudang:</strong> monitoring seluruh alur order.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Yotta Stock &bull; Warehouse Management System</span><span>Slide 8 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 9: MASTER DATA & KONTROL STOK -->
+  <section class="slide">
+    <div class="slide-top">
+      <h2>Kontrol Master Data, Transaksi &amp; Keamanan Saldo</h2>
+      <span class="slide-tag">Integritas Data</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="box">
+          <h3>Master Data 13 Kolom Baku</h3>
+          <p>Struktur Web App dan Google Sheets diselaraskan 100% tanpa kolom Harga Beli dan tanpa kolom Stok Pusat terpisah:</p>
+          <p style="font-size:9pt; color:#065F46; font-weight:700;">KodeBarang &bull; NamaBarang &bull; Kategori &bull; Satuan &bull; StokMin &bull; StokAwal &bull; StokMasuk &bull; StokKeluar &bull; StokReturn &bull; StokWaste &bull; TotalStok &bull; Status &bull; Catatan</p>
+        </div>
+        <div class="box box-green">
+          <h3>Transaksi &amp; Anti-Minus</h3>
+          <ul>
+            <li>Mendukung <strong>Masuk, Keluar, Return, Waste, Transfer Antar Gudang</strong>.</li>
+            <li>Sistem otomatis menolak transaksi Keluar/Transfer jika saldo stok tidak mencukupi.</li>
+            <li>Jika transaksi dihapus karena salah input, stok otomatis dikembalikan (<em>rollback</em>).</li>
+          </ul>
+        </div>
+        <div class="box box-amber">
+          <h3>Cycle Count &amp; Alert Kritis</h3>
+          <ul>
+            <li>Bandingkan stok sistem vs hasil hitung fisik rak, lalu terapkan penyesuaian otomatis.</li>
+            <li>Banner peringatan otomatis muncul di Dashboard &amp; Notifikasi Mobile saat barang menipis atau habis.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Yotta Stock &bull; Warehouse Management System</span><span>Slide 9 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 10: PENUTUP & LANGKAH MULAI -->
+  <section class="slide slide-cover">
+    <div class="cover-pill">Siap Digunakan</div>
+    <h1 style="font-size:28pt;">Langkah Mulai Operasional Tim</h1>
+    <div class="grid-3" style="margin-top:16px;">
+      <div class="cover-stat" style="padding:18px;">
+        <strong>1. Deploy Web App</strong>
+        <span style="display:block; margin-top:6px; font-size:10.5pt; color:#ECFDF5;">Salin kode ke Apps Script, jalankan migrasi aman 1 kali, dan terbitkan URL Web App.</span>
+      </div>
+      <div class="cover-stat" style="padding:18px;">
+        <strong>2. Atur Profil Petugas</strong>
+        <span style="display:block; margin-top:6px; font-size:10.5pt; color:#ECFDF5;">Tim gudang membuka URL dari smartphone, isi Nama Petugas &amp; Lokasi di menu Profil.</span>
+      </div>
+      <div class="cover-stat" style="padding:18px;">
+        <strong>3. Jalankan Alur Otomatis</strong>
+        <span style="display:block; margin-top:6px; font-size:10.5pt; color:#ECFDF5;">Admin import Excel pesanan &rarr; Tim Mobile memproses Picking, Packing, Checker hingga Surat Jalan.</span>
+      </div>
+    </div>
+    <p style="margin-top:26px; font-size:11pt; color:#A7F3D0;">Yotta Stock &bull; Cepat, Akurat, Sinkron Real-Time di Desktop &amp; Smartphone</p>
+  </section>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('slide-counter');
+    function updateCounter() {
+      if (counter) counter.textContent = (currentSlide + 1) + ' / ' + slides.length;
+    }
+    function goToSlide(idx) {
+      currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
+      slides[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      updateCounter();
+    }
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+    });
+  </script>
+</body>
+</html>
