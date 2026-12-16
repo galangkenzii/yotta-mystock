@@ -267,6 +267,64 @@ function doGet(e) {
 }
 
 /**
+ * Endpoint REST/RPC untuk jembatan Vercel (/api/rpc) -> Google Apps Script
+ */
+function doPost(e) {
+  const jsonOut = function(payload) {
+    return ContentService
+      .createTextOutput(JSON.stringify(payload))
+      .setMimeType(ContentService.MimeType.JSON);
+  };
+
+  try {
+    const rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const req = JSON.parse(rawBody);
+    const fnName = String(req.fn || "").trim();
+    const args = Array.isArray(req.args) ? req.args : [];
+
+    const ALLOWED_RPC = {
+      getInitialData: getInitialData,
+      getUserListForLogin: getUserListForLogin,
+      loginWithPassword: loginWithPassword,
+      getSessionUser: getSessionUser,
+      logoutUser: logoutUser,
+      requestPasswordReset: requestPasswordReset,
+      resetPasswordWithCode: resetPasswordWithCode,
+      changeUserPassword: changeUserPassword,
+      saveMasterUser: saveMasterUser,
+      toggleUserStatus: toggleUserStatus,
+      saveUserPermissions: saveUserPermissions,
+      saveBarang: saveBarang,
+      deleteBarang: deleteBarang,
+      saveTransaksi: saveTransaksi,
+      deleteTransaksi: deleteTransaksi,
+      saveCycleCount: saveCycleCount,
+      getPickingListData: getPickingListData,
+      saveImportPickingList: saveImportPickingList,
+      saveImportPickingListV3: saveImportPickingListV3,
+      saveImportExcelOrders: saveImportExcelOrders,
+      updatePickingProgress: updatePickingProgress,
+      updatePickingProgressV3: updatePickingProgressV3,
+      getPickingWorkspaceData: getPickingWorkspaceData,
+      saveBatchPickingProgress: saveBatchPickingProgress,
+      savePackingProgress: savePackingProgress,
+      generateSuratJalan: generateSuratJalan,
+      deletePickingList: deletePickingList,
+      deleteMultiplePickingLists: deleteMultiplePickingLists
+    };
+
+    if (!fnName || !Object.prototype.hasOwnProperty.call(ALLOWED_RPC, fnName)) {
+      return jsonOut({ ok: false, error: "Fungsi RPC tidak diizinkan atau tidak ditemukan: " + fnName });
+    }
+
+    const result = ALLOWED_RPC[fnName].apply(null, args);
+    return jsonOut({ ok: true, data: result });
+  } catch (err) {
+    return jsonOut({ ok: false, error: (err && err.message) ? err.message : String(err) });
+  }
+}
+
+/**
  * Helper untuk mengambil spreadsheet aktif dengan fallback aman
  */
 function getSpreadsheet() {
