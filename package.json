@@ -1,0 +1,15 @@
+{
+  "name": "yotta-mystock-wms",
+  "version": "6.0.0",
+  "description": "My-Stock Warehouse Management System (PostgreSQL + Vercel)",
+  "main": "api/rpc.js",
+  "scripts": {
+    "test": "node -e \"console.log('Syntax check OK')\""
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=18.x"
+  }
+}

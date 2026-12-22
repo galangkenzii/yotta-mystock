@@ -1,7 +1,47 @@
 /**
  * Vercel Serverless Function: /api/rpc
- * Meneruskan panggilan google.script.run dari frontend Vercel ke Google Apps Script Web App (doPost).
+ * Backend PostgreSQL penuh untuk My-Stock WMS (v6.0.0)
  */
+const auth = require("../lib/wms-auth");
+const inv = require("../lib/wms-inventory");
+const ops = require("../lib/wms-ops");
+
+const ALLOWED_RPC = {
+  // Auth, RBAC & User Management
+  getUserListForLogin: auth.getUserListForLogin,
+  loginWithPassword: auth.loginWithPassword,
+  getSessionUser: auth.getSessionUser,
+  logoutUser: auth.logoutUser,
+  requestPasswordReset: auth.requestPasswordReset,
+  resetPasswordWithCode: auth.resetPasswordWithCode,
+  changeUserPassword: auth.changeUserPassword,
+  saveMasterUser: auth.saveMasterUser,
+  toggleUserStatus: auth.toggleUserStatus,
+  saveUserPermissions: auth.saveUserPermissions,
+
+  // Dashboard, Master Barang, Transaksi & Cycle Count
+  getInitialData: inv.getInitialData,
+  saveBarang: inv.saveBarang,
+  deleteBarang: inv.deleteBarang,
+  saveTransaksi: inv.saveTransaksi,
+  deleteTransaksi: inv.deleteTransaksi,
+  saveCycleCount: inv.saveCycleCount,
+
+  // Operasional Gudang (Picking -> Packing -> Checker -> Surat Jalan)
+  getPickingListData: ops.getPickingListData,
+  saveImportPickingList: ops.saveImportPickingList,
+  saveImportPickingListV3: ops.saveImportPickingListV3,
+  saveImportExcelOrders: ops.saveImportExcelOrders,
+  updatePickingProgress: ops.updatePickingProgress,
+  updatePickingProgressV3: ops.updatePickingProgressV3,
+  getPickingWorkspaceData: ops.getPickingWorkspaceData,
+  saveBatchPickingProgress: ops.saveBatchPickingProgress,
+  savePackingProgress: ops.savePackingProgress,
+  generateSuratJalan: ops.generateSuratJalan,
+  deletePickingList: ops.deletePickingList,
+  deleteMultiplePickingLists: ops.deleteMultiplePickingLists
+};
+
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -15,42 +55,22 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method not allowed. Gunakan POST." });
   }
 
-  const gasUrl = String(process.env.GAS_WEB_APP_URL || "").trim();
-  if (!gasUrl) {
-    return res.status(503).json({
-      ok: false,
-      error: "GAS_WEB_APP_URL belum dikonfigurasi di Vercel Environment Variables."
-    });
-  }
-
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const gasRes = await fetch(gasUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        fn: String(body.fn || ""),
-        args: Array.isArray(body.args) ? body.args : []
-      }),
-      redirect: "follow"
-    });
+    const fnName = String(body.fn || "").trim();
+    const args = Array.isArray(body.args) ? body.args : [];
 
-    const rawText = await gasRes.text();
-    let parsed;
-    try {
-      parsed = JSON.parse(rawText);
-    } catch (e) {
-      return res.status(502).json({
-        ok: false,
-        error: "Respon dari Google Apps Script bukan JSON valid. Pastikan Web App di-deploy dengan akses 'Anyone' dan URL berakhiran /exec."
-      });
+    if (!fnName || !Object.prototype.hasOwnProperty.call(ALLOWED_RPC, fnName)) {
+      return res.status(400).json({ ok: false, error: "Fungsi RPC tidak diizinkan atau tidak ditemukan: " + fnName });
     }
 
-    return res.status(200).json(parsed);
+    const result = await ALLOWED_RPC[fnName].apply(null, args);
+    return res.status(200).json({ ok: true, data: result });
   } catch (err) {
+    console.error("[RPC Error]", err);
     return res.status(500).json({
       ok: false,
-      error: "Gagal menghubungi Google Apps Script: " + (err && err.message ? err.message : String(err))
+      error: (err && err.message) ? err.message : String(err)
     });
   }
 };

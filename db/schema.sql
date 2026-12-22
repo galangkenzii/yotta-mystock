@@ -1,0 +1,159 @@
+-- ==============================================================================
+-- MY-STOCK: WAREHOUSE MANAGEMENT SYSTEM (v6.0.0)
+-- Skema Database PostgreSQL (Siap dijalankan di pgAdmin 4 Query Tool)
+-- Bersifat Idempoten (CREATE TABLE IF NOT EXISTS) & Aman untuk Migrasi
+-- ==============================================================================
+
+CREATE TABLE IF NOT EXISTS master_barang (
+  kode_barang VARCHAR(64) PRIMARY KEY,
+  nama_barang TEXT NOT NULL,
+  kategori VARCHAR(100) NOT NULL DEFAULT 'Lain-lain',
+  satuan VARCHAR(50) NOT NULL DEFAULT 'Pcs',
+  stok_min NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  stok_awal NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  stok_masuk NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  stok_keluar NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  stok_return NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  stok_waste NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  total_stok NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  status VARCHAR(32) NOT NULL DEFAULT 'Aktif',
+  catatan TEXT NOT NULL DEFAULT '',
+  pic_barang VARCHAR(120) NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS transaksi_stok (
+  id_transaksi VARCHAR(64) PRIMARY KEY,
+  tanggal VARCHAR(40) NOT NULL,
+  jenis_transaksi VARCHAR(40) NOT NULL,
+  kode_barang VARCHAR(64) NOT NULL,
+  nama_barang TEXT NOT NULL,
+  gudang_asal VARCHAR(100) NOT NULL DEFAULT '-',
+  gudang_tujuan VARCHAR(100) NOT NULL DEFAULT '-',
+  jumlah NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  keterangan TEXT NOT NULL DEFAULT '',
+  petugas VARCHAR(120) NOT NULL DEFAULT 'Owner',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS cycle_count (
+  id_opname VARCHAR(64) PRIMARY KEY,
+  tanggal VARCHAR(40) NOT NULL,
+  gudang VARCHAR(100) NOT NULL DEFAULT 'Gudang Pusat',
+  kode_barang VARCHAR(64) NOT NULL,
+  nama_barang TEXT NOT NULL,
+  stok_sistem NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  stok_fisik NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  selisih NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  nilai_selisih_rp NUMERIC(16, 2) NOT NULL DEFAULT 0,
+  status_penyesuaian VARCHAR(64) NOT NULL DEFAULT 'Dicatat Saja',
+  catatan TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS master_kategori (
+  nama_kategori VARCHAR(100) PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS master_satuan (
+  nama_satuan VARCHAR(50) PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS picking_list (
+  no_transfer_request VARCHAR(80) PRIMARY KEY,
+  tanggal VARCHAR(64) NOT NULL DEFAULT '-',
+  project VARCHAR(160) NOT NULL DEFAULT '-',
+  origin_branch VARCHAR(160) NOT NULL DEFAULT 'Gudang Pusat',
+  destination_branch VARCHAR(160) NOT NULL DEFAULT '-',
+  additional_info TEXT NOT NULL DEFAULT '-',
+  total_produk INTEGER NOT NULL DEFAULT 0,
+  progress_persen NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  status_picking VARCHAR(40) NOT NULL DEFAULT 'Picking',
+  pic_picking VARCHAR(120) NOT NULL DEFAULT '-',
+  created_at VARCHAR(40) NOT NULL DEFAULT '',
+  updated_at VARCHAR(40) NOT NULL DEFAULT '',
+  fulfillment_persen NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  total_shortage NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  pic_packing VARCHAR(120) NOT NULL DEFAULT '-',
+  waktu_picking VARCHAR(40) NOT NULL DEFAULT '-',
+  waktu_packing VARCHAR(40) NOT NULL DEFAULT '-',
+  pic_checker VARCHAR(120) NOT NULL DEFAULT '-',
+  waktu_checker VARCHAR(40) NOT NULL DEFAULT '-',
+  lokasi_gudang VARCHAR(120) NOT NULL DEFAULT 'Gudang Pusat',
+  status_potong_stok VARCHAR(40) NOT NULL DEFAULT 'BELUM_DIPOTONG'
+);
+
+CREATE TABLE IF NOT EXISTS detail_picking_list (
+  id SERIAL PRIMARY KEY,
+  no_transfer_request VARCHAR(80) NOT NULL,
+  kode_barang VARCHAR(64) NOT NULL DEFAULT '',
+  nama_barang TEXT NOT NULL,
+  satuan VARCHAR(50) NOT NULL DEFAULT 'Pcs',
+  qty_permintaan NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  qty_disiapkan NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  progress_persen NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  status_item VARCHAR(40) NOT NULL DEFAULT 'Pending',
+  ready_stock NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  qty_maksimal NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  shortage NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  fulfillment_persen NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  qty_dikemas NUMERIC(14, 2),
+  qty_lolos_checker NUMERIC(14, 2)
+);
+CREATE INDEX IF NOT EXISTS idx_detail_picking_tr ON detail_picking_list (UPPER(no_transfer_request));
+
+CREATE TABLE IF NOT EXISTS surat_jalan (
+  no_surat_jalan VARCHAR(80) PRIMARY KEY,
+  no_transfer_request VARCHAR(80) NOT NULL UNIQUE,
+  tanggal_kirim VARCHAR(40) NOT NULL DEFAULT '',
+  origin_branch VARCHAR(160) NOT NULL DEFAULT 'Gudang Pusat',
+  destination_branch VARCHAR(160) NOT NULL DEFAULT '-',
+  pic_checker VARCHAR(120) NOT NULL DEFAULT 'Checker',
+  driver_name VARCHAR(120) NOT NULL DEFAULT '-',
+  receiver_name VARCHAR(120) NOT NULL DEFAULT '-',
+  total_qty NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  created_at VARCHAR(40) NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS log_aktivitas_gudang (
+  id_log VARCHAR(80) PRIMARY KEY,
+  timestamp VARCHAR(40) NOT NULL,
+  no_transaksi VARCHAR(80) NOT NULL,
+  tahap VARCHAR(80) NOT NULL,
+  aksi VARCHAR(160) NOT NULL,
+  petugas VARCHAR(120) NOT NULL DEFAULT 'System',
+  lokasi_gudang VARCHAR(120) NOT NULL DEFAULT 'Gudang Pusat',
+  status_lama VARCHAR(40) NOT NULL DEFAULT '-',
+  status_baru VARCHAR(40) NOT NULL DEFAULT '-',
+  catatan TEXT NOT NULL DEFAULT '',
+  created_seq BIGSERIAL
+);
+
+CREATE TABLE IF NOT EXISTS master_user (
+  username VARCHAR(80) PRIMARY KEY,
+  nama_lengkap VARCHAR(160) NOT NULL,
+  role VARCHAR(64) NOT NULL DEFAULT 'PIC',
+  nama_pic_barang VARCHAR(160) NOT NULL DEFAULT '-',
+  pin_hash VARCHAR(128) NOT NULL DEFAULT '',
+  status VARCHAR(32) NOT NULL DEFAULT 'Aktif',
+  email VARCHAR(160) NOT NULL DEFAULT '',
+  salt VARCHAR(64) NOT NULL DEFAULT '',
+  reset_token_hash VARCHAR(128) NOT NULL DEFAULT '',
+  reset_token_expires BIGINT NOT NULL DEFAULT 0,
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until BIGINT NOT NULL DEFAULT 0,
+  updated_at VARCHAR(40) NOT NULL DEFAULT '',
+  permissions_json TEXT NOT NULL DEFAULT '',
+  warehouse_access TEXT NOT NULL DEFAULT '["Semua Gudang"]'
+);
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  token VARCHAR(128) PRIMARY KEY,
+  session_data JSONB NOT NULL,
+  last_activity BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS app_counters (
+  counter_key VARCHAR(120) PRIMARY KEY,
+  counter_value INTEGER NOT NULL DEFAULT 0
+);
