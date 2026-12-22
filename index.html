@@ -1255,13 +1255,25 @@
           </select>
         </div>
 
-        <button onclick="openModalBarang()"
-          class="w-full sm:w-auto text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Tambah Barang</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <input type="file" id="input-import-master-excel" accept=".xlsx,.xls,.csv" class="hidden"
+            onchange="handleImportMasterExcelFile(event)">
+          <button type="button" id="btn-import-master-excel" onclick="openImportMasterExcel()"
+            class="flex-1 sm:flex-none text-xs sm:text-sm font-semibold px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-white border border-green-600 text-green-700 hover:bg-green-50 flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Import Excel</span>
+          </button>
+          <button onclick="openModalBarang()"
+            class="flex-1 sm:flex-none text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Tambah Barang</span>
+          </button>
+        </div>
       </div>
 
       <!-- Master Barang Table (Bebas Kolom Rupiah) -->
@@ -9425,6 +9437,109 @@
       }
     }
 
+    function openImportMasterExcel() {
+      if (typeof hasMenuPermission === 'function' && !hasMenuPermission('master', 'create')) {
+        showToast('Akses ditolak: Anda tidak memiliki izin menambah Master Data.', 'error');
+        return;
+      }
+      var inp = document.getElementById('input-import-master-excel');
+      if (inp) { inp.value = ''; inp.click(); }
+    }
+
+    function handleImportMasterExcelFile(event) {
+      var file = event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('Library SheetJS belum siap. Coba muat ulang halaman.', 'error');
+        return;
+      }
+      var btn = document.getElementById('btn-import-master-excel');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Mengimpor...</span>'; }
+
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+          var headerIdx = -1;
+          var colMap = { name: -1, code: -1, unit: -1, cat: -1, subCat: -1, qty: -1, min: -1 };
+          for (var r = 0; r < Math.min(rows.length, 30); r++) {
+            var rowLower = (rows[r] || []).map(function (c) { return String(c || '').trim().toLowerCase(); });
+            var idxName = rowLower.findIndex(function (c) { return c === 'product name' || c === 'nama barang' || c === 'namabarang' || c === 'nama produk'; });
+            if (idxName !== -1) {
+              headerIdx = r;
+              colMap.name = idxName;
+              colMap.code = rowLower.findIndex(function (c) { return c === 'product code' || c === 'kode barang' || c === 'kodebarang' || c === 'sku'; });
+              colMap.unit = rowLower.findIndex(function (c) { return c === 'unit' || c === 'satuan'; });
+              colMap.cat = rowLower.findIndex(function (c) { return c === 'category' || c === 'kategori'; });
+              colMap.subCat = rowLower.findIndex(function (c) { return c === 'sub category' || c === 'sub kategori'; });
+              colMap.min = rowLower.findIndex(function (c) { return c === 'stokmin' || c === 'stok min' || c === 'min stock'; });
+              colMap.qty = rowLower.findIndex(function (c) { return c.indexOf('qty') !== -1 || c === 'stok' || c === 'stokawal' || c === 'stok awal' || c === 'totalstok'; });
+              break;
+            }
+          }
+
+          if (headerIdx === -1 || colMap.name === -1) {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<span>Import Excel</span>'; }
+            showToast('Header "Product Name" / "NamaBarang" tidak ditemukan di file Excel.', 'error');
+            return;
+          }
+
+          var parsedItems = [];
+          for (var i = headerIdx + 1; i < rows.length; i++) {
+            var row = rows[i] || [];
+            var nama = String(row[colMap.name] || '').trim();
+            if (!nama) continue;
+            var kode = colMap.code !== -1 ? String(row[colMap.code] || '').trim() : '';
+            var unit = colMap.unit !== -1 ? String(row[colMap.unit] || 'Pcs').trim() : 'Pcs';
+            var cat = colMap.cat !== -1 ? String(row[colMap.cat] || 'Lain-lain').trim() : 'Lain-lain';
+            var subCat = colMap.subCat !== -1 ? String(row[colMap.subCat] || '').trim() : '';
+            var minVal = colMap.min !== -1 ? Number(String(row[colMap.min] || '0').replace(/,/g, '')) || 0 : 0;
+            var rawQty = colMap.qty !== -1 ? String(row[colMap.qty] || '0').replace(/,/g, '').trim() : '0';
+            var qtyVal = Number(rawQty) || 0;
+
+            parsedItems.push({
+              kodeBarang: kode,
+              namaBarang: nama,
+              kategori: cat || 'Lain-lain',
+              satuan: unit || 'Pcs',
+              stokAwal: qtyVal,
+              stokMin: minVal,
+              catatan: subCat ? ('Sub Category: ' + subCat) : ''
+            });
+          }
+
+          if (parsedItems.length === 0) {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<span>Import Excel</span>'; }
+            showToast('Tidak ada baris produk yang valid untuk diimpor.', 'error');
+            return;
+          }
+
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (btn) { btn.disabled = false; btn.innerHTML = '<span>Import Excel</span>'; }
+              if (res && res.success) {
+                showToast(res.message);
+                refreshData();
+              } else {
+                showToast((res && res.message) || 'Gagal mengimpor Master Data.', 'error');
+              }
+            })
+            .withFailureHandler(function (err) {
+              if (btn) { btn.disabled = false; btn.innerHTML = '<span>Import Excel</span>'; }
+              showToast('Error import: ' + (err && err.message ? err.message : err), 'error');
+            })
+            .bulkImportMasterBarang(parsedItems, appState.sessionToken);
+        } catch (err) {
+          if (btn) { btn.disabled = false; btn.innerHTML = '<span>Import Excel</span>'; }
+          showToast('Gagal membaca file Excel: ' + (err && err.message ? err.message : err), 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
     window.handleForecastParamChange = handleForecastParamChange;
     window.exportForecastCsv = exportForecastCsv;
     window.openLoginModal = openLoginModal;
@@ -9459,6 +9574,8 @@
     window.submitUserPermissions = submitUserPermissions;
     window.hasMenuPermission = hasMenuPermission;
     window.applyUserPermissionsUI = applyUserPermissionsUI;
+    window.openImportMasterExcel = openImportMasterExcel;
+    window.handleImportMasterExcelFile = handleImportMasterExcelFile;
 
     window.addEventListener('DOMContentLoaded', () => {
       initAuthSession();
