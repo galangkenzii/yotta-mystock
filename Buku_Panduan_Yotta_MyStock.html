@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Buku Panduan Penggunaan Yotta My-Stock (WMS)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 20mm 20mm 20mm;
+    @top-left {
+      content: "YOTTA MY-STOCK • PANDUAN PENGGUNAAN";
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      font-size: 8pt;
+      font-weight: 800;
+      color: #15803d;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #16a34a;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    @top-right {
+      content: "WMS";
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      font-size: 8pt;
+      font-weight: 800;
+      color: #16a34a;
+      border-bottom: 2px solid #14532d;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    @bottom-left {
+      content: "PT. Yotta Berkah Mulia";
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      font-size: 8pt;
+      font-weight: 600;
+      color: #64748b;
+    }
+    @bottom-right {
+      content: "© Yotta My-Stock  |  Hal. " counter(page);
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #166534;
+    }
+  }
+  @page :first {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    color: #1e293b;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Fixed Decorative Corners & Watermark on All Content Pages */
+  .page-decor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .corner-tr {
+    position: fixed;
+    top: -64mm;
+    right: -64mm;
+    width: 92mm;
+    height: 92mm;
+    border: 14mm solid #16a34a;
+    border-radius: 50%;
+    opacity: 0.92;
+  }
+  .corner-bl {
+    position: fixed;
+    bottom: -64mm;
+    left: -64mm;
+    width: 90mm;
+    height: 90mm;
+    border: 14mm solid #14532d;
+    border-radius: 26mm;
+    opacity: 0.92;
+  }
+  .watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.05;
+    width: 110mm;
+    text-align: center;
+  }
+  .watermark img {
+    width: 75mm;
+    height: auto;
+    filter: grayscale(100%);
+  }
+
+  /* Cover Page */
+  .cover-page {
+    position: relative;
+    width: 210mm;
+    height: 296mm;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    page-break-after: always;
+    overflow: hidden;
+    z-index: 10;
+  }
+  .cover-tr {
+    position: absolute;
+    top: -42mm;
+    right: -42mm;
+    width: 105mm;
+    height: 105mm;
+    border: 20mm solid #16a34a;
+    border-radius: 50%;
+  }
+  .cover-bl {
+    position: absolute;
+    bottom: -42mm;
+    left: -42mm;
+    width: 100mm;
+    height: 100mm;
+    border: 20mm solid #14532d;
+    border-radius: 30mm;
+  }
+  .cover-wm {
+    position: absolute;
+    opacity: 0.06;
+    width: 135mm;
+    filter: grayscale(100%);
+  }
+  .cover-center {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 24mm;
+  }
+  .cover-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cover-brand img {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+  }
+  .cover-brand-text {
+    font-size: 28pt;
+    font-weight: 900;
+    color: #14532d;
+    letter-spacing: -0.5px;
+    line-height: 1.05;
+  }
+  .cover-brand-sub {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #16a34a;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .cover-divider {
+    width: 3px;
+    height: 125px;
+    background: #0f172a;
+  }
+  .cover-title-block h1 {
+    margin: 0;
+    font-size: 22pt;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.22;
+    text-transform: uppercase;
+  }
+  .cover-title-block p {
+    margin: 8px 0 0 0;
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  /* Headings & Sections */
+  .page-break {
+    page-break-before: always;
+  }
+  .toc-title {
+    text-align: center;
+    font-size: 14pt;
+    font-weight: 800;
+    color: #166534;
+    margin: 0 0 18px 0;
+    letter-spacing: 0.5px;
+  }
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 7px;
+    font-size: 10pt;
+  }
+  .toc-item.lvl1 {
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 10px;
+  }
+  .toc-item.lvl2 {
+    padding-left: 18px;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .toc-item.lvl3 {
+    padding-left: 36px;
+    font-style: italic;
+    color: #475569;
+  }
+  .toc-dots {
+    flex: 1;
+    border-bottom: 1.5px dotted #94a3b8;
+    margin: 0 8px;
+  }
+
+  .chapter-title {
+    text-align: center;
+    font-size: 14pt;
+    font-weight: 800;
+    color: #166534;
+    text-transform: uppercase;
+    margin: 0 0 12px 0;
+  }
+  h2.sec-title {
+    font-size: 12pt;
+    font-weight: 800;
+    color: #15803d;
+    margin: 18px 0 8px 0;
+    border-bottom: 1.5px solid #dcfce7;
+    padding-bottom: 3px;
+    page-break-after: avoid;
+  }
+  h3.sub-title {
+    font-size: 10.8pt;
+    font-weight: 700;
+    color: #166534;
+    margin: 12px 0 6px 0;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+    text-align: justify;
+  }
+  ol.steps {
+    margin: 6px 0 10px 0;
+    padding-left: 22px;
+  }
+  ol.steps li {
+    margin-bottom: 4px;
+  }
+  ul.bullets {
+    margin: 4px 0 10px 0;
+    padding-left: 20px;
+  }
+  ul.bullets li {
+    margin-bottom: 3px;
+  }
+
+  /* ESB-style Field Description Table */
+  table.field-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  table.field-table th {
+    background: #166534;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 10px;
+    font-weight: 700;
+    font-size: 9pt;
+  }
+  table.field-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+  table.field-table td.col-name {
+    width: 34%;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  table.field-table td.col-sep {
+    width: 3%;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  /* Visual UI Callout Boxes (Red-Border Highlight like ESB Manual) */
+  .ui-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    padding: 10px 12px;
+    margin: 10px 0 12px 0;
+    page-break-inside: avoid;
+  }
+  .ui-header {
+    background: #14532d;
+    color: #ffffff;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 9pt;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .ui-red-frame {
+    border: 2px solid #dc2626;
+    border-radius: 4px;
+    padding: 8px 10px;
+    background: #ffffff;
+  }
+  .ui-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ui-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .ui-field {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 5px 8px;
+    background: #ffffff;
+    font-size: 8.5pt;
+  }
+  .ui-field label {
+    display: block;
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+  .ui-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .ui-chip {
+    background: #15803d;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 8.5pt;
+    font-weight: 700;
+  }
+  .ui-chip.outline {
+    background: #ffffff;
+    color: #15803d;
+    border: 1.5px solid #15803d;
+  }
+  .ui-chip.amber {
+    background: #d97706;
+    color: #ffffff;
+  }
+  .toast-ok {
+    border: 2px solid #dc2626;
+    background: #16a34a;
+    color: #ffffff;
+    padding: 6px 12px;
+    font-size: 8.8pt;
+    font-weight: 700;
+    border-radius: 4px;
+    margin: 8px 0 12px 0;
+    page-break-inside: avoid;
+  }
+  .note-box {
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 8px 12px;
+    margin: 8px 0 12px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  .flow-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 8px 0 12px 0;
+    font-size: 8.3pt;
+    font-weight: 800;
+    color: #14532d;
+    page-break-inside: avoid;
+  }
+</style>
+</head>
+<body>
+
+  <!-- FIXED WATERMARK FOR CONTENT PAGES -->
+  <div class="page-decor">
+    <div class="watermark">
+      <img src="data:image/png;base64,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" alt="YOTTA">
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 1: COVER -->
+  <!-- ========================================================= -->
+  <div class="cover-page">
+    <div class="cover-tr"></div>
+    <div class="cover-bl"></div>
+    <img class="cover-wm" src="data:image/png;base64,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" alt="Watermark">
+    <div class="cover-center">
+      <div class="cover-brand">
+        <img src="data:image/png;base64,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" alt="YOTTA! Logo">
+        <div>
+          <div class="cover-brand-text">My-Stock</div>
+          <div class="cover-brand-sub">Warehouse System</div>
+        </div>
+      </div>
+      <div class="cover-divider"></div>
+      <div class="cover-title-block">
+        <h1>PANDUAN<br>PENGGUNAAN<br>YOTTA MY-STOCK<br>- OPERASIONAL WMS</h1>
+        <p>&copy; PT. Yotta Berkah Mulia &bull; Versi Panduan Lengkap</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 2: DAFTAR ISI -->
+  <!-- ========================================================= -->
+  <div class="toc-title">DAFTAR ISI</div>
+  <ul class="toc-list">
+    <li class="toc-item lvl1"><span>1. PENDAHULUAN &amp; AKSES MASUK SISTEM</span><span class="toc-dots"></span><span>Hal. 3</span></li>
+    <li class="toc-item lvl2"><span>1.1 Login ke Website Yotta My-Stock</span><span class="toc-dots"></span><span>Hal. 3</span></li>
+    <li class="toc-item lvl2"><span>1.2 Lupa Kata Sandi, Ganti Password &amp; Keamanan Sesi</span><span class="toc-dots"></span><span>Hal. 3</span></li>
+    <li class="toc-item lvl2"><span>1.3 Navigasi Menu &amp; Filter Lokasi Gudang</span><span class="toc-dots"></span><span>Hal. 4</span></li>
+
+    <li class="toc-item lvl1"><span>2. OVERVIEW &amp; DASHBOARD</span><span class="toc-dots"></span><span>Hal. 5</span></li>
+    <li class="toc-item lvl2"><span>2.1 Peringatan Stok Minimum &amp; Ringkasan KPI</span><span class="toc-dots"></span><span>Hal. 5</span></li>
+    <li class="toc-item lvl2"><span>2.2 Arus Keseimbangan Stok &amp; Hasil Audit Fisik</span><span class="toc-dots"></span><span>Hal. 5</span></li>
+
+    <li class="toc-item lvl1"><span>3. MASTER DATA BARANG</span><span class="toc-dots"></span><span>Hal. 6</span></li>
+    <li class="toc-item lvl2"><span>3.1 Menambah &amp; Mengedit Barang Satuan</span><span class="toc-dots"></span><span>Hal. 6</span></li>
+    <li class="toc-item lvl2"><span>3.2 Import Massal Master Data dari Excel</span><span class="toc-dots"></span><span>Hal. 6</span></li>
+
+    <li class="toc-item lvl1"><span>4. TRANSAKSI STOK (MUTASI BARANG)</span><span class="toc-dots"></span><span>Hal. 7</span></li>
+    <li class="toc-item lvl2"><span>4.1 Jenis Mutasi (Masuk, Keluar, Return, Waste, Transfer)</span><span class="toc-dots"></span><span>Hal. 7</span></li>
+    <li class="toc-item lvl2"><span>4.2 Hapus Transaksi &amp; Rollback Stok Otomatis</span><span class="toc-dots"></span><span>Hal. 7</span></li>
+
+    <li class="toc-item lvl1"><span>5. CYCLE COUNT (STOCK OPNAME)</span><span class="toc-dots"></span><span>Hal. 8</span></li>
+    <li class="toc-item lvl1"><span>6. ANALISIS STOK &amp; FORECASTING (ROP)</span><span class="toc-dots"></span><span>Hal. 8</span></li>
+
+    <li class="toc-item lvl1"><span>7. OPERASIONAL GUDANG (ALUR PENGIRIMAN OUTLET)</span><span class="toc-dots"></span><span>Hal. 9</span></li>
+    <li class="toc-item lvl2"><span>7.1 Import Excel Pesanan &amp; Validasi Master Data</span><span class="toc-dots"></span><span>Hal. 9</span></li>
+    <li class="toc-item lvl2"><span>7.2 Tahap 1: Picking &amp; Picking Gabungan (Ready vs Shortage)</span><span class="toc-dots"></span><span>Hal. 9</span></li>
+    <li class="toc-item lvl2"><span>7.3 Tahap 2: Packing Berdasarkan PIC Barang</span><span class="toc-dots"></span><span>Hal. 9</span></li>
+    <li class="toc-item lvl2"><span>7.4 Tahap 3: Checker (QC)</span><span class="toc-dots"></span><span>Hal. 10</span></li>
+    <li class="toc-item lvl2"><span>7.5 Tahap 4: Finish, Surat Jalan &amp; Pemotongan Stok 1 Kali</span><span class="toc-dots"></span><span>Hal. 10</span></li>
+
+    <li class="toc-item lvl1"><span>8. KELOLA AKUN, HAK AKSES &amp; AKSES GUDANG (ADMIN)</span><span class="toc-dots"></span><span>Hal. 11</span></li>
+    <li class="toc-item lvl2"><span>8.1 Tambah, Edit &amp; Nonaktifkan Akun Karyawan</span><span class="toc-dots"></span><span>Hal. 11</span></li>
+    <li class="toc-item lvl2"><span>8.2 Pengaturan Matrix Permission &amp; Akses Gudang</span><span class="toc-dots"></span><span>Hal. 11</span></li>
+  </ul>
+
+  <!-- ========================================================= -->
+  <!-- BAB 1: PENDAHULUAN & LOGIN -->
+  <!-- ========================================================= -->
+  <div class="page-break"></div>
+  <div class="chapter-title">1. PENDAHULUAN &amp; AKSES MASUK</div>
+  <p>
+    Panduan ini disusun untuk membantu tim gudang dan administrator dalam mengoperasikan website
+    <strong>Yotta My-Stock (Warehouse Management System)</strong> melalui tautan
+    <strong>https://yotta-mystock.vercel.app</strong> pada perangkat komputer (Desktop) maupun smartphone Android/iPhone (Mobile).
+  </p>
+
+  <h2 class="sec-title">1.1 Login ke Website Yotta My-Stock</h2>
+  <p>Setiap pengguna wajib masuk menggunakan akun masing-masing sebelum dapat mengakses menu utama sistem.</p>
+
+  <div class="ui-box">
+    <div class="ui-header"><span>Halaman Login Yotta My-Stock</span><span>Akses Terdaftar</span></div>
+    <div class="ui-red-frame">
+      <div class="ui-grid-2">
+        <div class="ui-field"><label>Username</label>Masukkan username Anda</div>
+        <div class="ui-field"><label>Kata Sandi</label>Masukkan kata sandi Anda (Ikon Mata: Lihat/Sembunyikan)</div>
+      </div>
+      <div class="ui-btn-row" style="justify-content: space-between; align-items: center;">
+        <span style="font-size:8pt; color:#475569;">[&#10003;] Ingat Saya &nbsp;|&nbsp; Lupa kata sandi?</span>
+        <span class="ui-chip">MASUK</span>
+      </div>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li>Buka halaman login website <strong>Yotta My-Stock</strong>.</li>
+    <li>Isi kolom <strong>Username</strong> dan <strong>Kata Sandi</strong> yang diberikan oleh Administrator.</li>
+    <li>Klik ikon mata di sisi kanan kolom kata sandi jika ingin memeriksa huruf yang diketik.</li>
+    <li>Centang <strong>Ingat Saya</strong> jika menggunakan perangkat pribadi, lalu tekan tombol <strong>MASUK</strong>.</li>
+  </ol>
+
+  <h2 class="sec-title">1.2 Lupa Kata Sandi, Ganti Password &amp; Keamanan Sesi</h2>
+  <table class="field-table">
+    <tr><td class="col-name">Penguncian Otomatis</td><td class="col-sep">:</td><td>Jika salah memasukkan kata sandi sebanyak <strong>5 kali berturut-turut</strong>, akun otomatis terkunci selama <strong>15 menit</strong>.</td></tr>
+    <tr><td class="col-name">Lupa Kata Sandi</td><td class="col-sep">:</td><td>Klik <em>Lupa kata sandi?</em>, masukkan email terdaftar untuk menerima kode verifikasi 6 digit (berlaku 15 menit), lalu buat kata sandi baru.</td></tr>
+    <tr><td class="col-name">Ganti Password</td><td class="col-sep">:</td><td>Klik nama akun di pojok kanan atas &rarr; <strong>Ganti Password</strong> &rarr; masukkan password lama, password baru (min. 6 karakter &amp; tidak boleh sama), lalu simpan.</td></tr>
+    <tr><td class="col-name">Auto-Logout</td><td class="col-sep">:</td><td>Apabila tidak ada aktivitas selama <strong>30 menit</strong>, sesi otomatis berakhir demi keamanan data.</td></tr>
+    <tr><td class="col-name">Akun Nonaktif</td><td class="col-sep">:</td><td>Akun yang berstatus <strong>Nonaktif</strong> tidak dapat masuk ke dalam sistem.</td></tr>
+  </table>
+
+  <h2 class="sec-title">1.3 Navigasi Menu &amp; Filter Lokasi Gudang</h2>
+  <div class="ui-box">
+    <div class="ui-header"><span>Header Utama My-Stock</span><span>Gudang: Semua | Pusat | Return | Waste</span></div>
+    <div class="ui-red-frame">
+      <div class="ui-btn-row">
+        <span class="ui-chip">Overview &amp; Dashboard</span>
+        <span class="ui-chip outline">Master Data</span>
+        <span class="ui-chip outline">Transaksi Stok</span>
+        <span class="ui-chip outline">Cycle Count</span>
+        <span class="ui-chip outline">Analisis Stok</span>
+        <span class="ui-chip outline">Operasional Gudang</span>
+      </div>
+    </div>
+  </div>
+  <ul class="bullets">
+    <li><strong>Menu Navigasi:</strong> Hanya menu yang diizinkan untuk akun Anda yang tampil di layar.</li>
+    <li><strong>Filter Gudang Global:</strong> Memilah tampilan data berdasarkan <em>Semua</em>, <em>Gudang Pusat</em>, <em>Gudang Return</em>, atau <em>Gudang Waste</em> sesuai batas akses gudang akun Anda.</li>
+    <li><strong>Tombol Refresh (&#8635;):</strong> Memuat ulang data terkini agar sinkron dengan aktivitas petugas lain.</li>
+  </ul>
+
+  <!-- ========================================================= -->
+  <!-- BAB 2: OVERVIEW & DASHBOARD -->
+  <!-- ========================================================= -->
+  <div class="page-break"></div>
+  <div class="chapter-title">2. OVERVIEW &amp; DASHBOARD</div>
+  <p>Menu <strong>Overview &amp; Dashboard</strong> menampilkan ringkasan kondisi seluruh persediaan gudang secara cepat dalam satu layar.</p>
+
+  <h2 class="sec-title">2.1 Peringatan Stok Minimum &amp; Ringkasan KPI</h2>
+  <div class="ui-box">
+    <div class="ui-red-frame">
+      <div class="ui-grid-4">
+        <div class="ui-field"><label>Total SKU Aktif</label>Jumlah produk terdaftar</div>
+        <div class="ui-field"><label>Stok Gudang Pusat</label>Total unit siap pakai/kirim</div>
+        <div class="ui-field"><label>Stok Gudang Return</label>Total unit barang retur</div>
+        <div class="ui-field"><label>Stok Gudang Waste</label>Total unit rusak/afkir</div>
+      </div>
+    </div>
+  </div>
+  <ul class="bullets">
+    <li><strong>Banner Peringatan Stok Minimum:</strong> Muncul di bagian atas apabila terdapat produk yang stoknya <strong>Habis (0)</strong> atau <strong>Mendekati Minimum</strong>. Klik banner untuk melihat daftar item yang perlu segera dipesan ulang.</li>
+  </ul>
+
+  <h2 class="sec-title">2.2 Arus Keseimbangan Stok &amp; Hasil Audit Fisik</h2>
+  <table class="field-table">
+    <tr><td class="col-name">Filter Periode</td><td class="col-sep">:</td><td>Menampilkan pergerakan barang berdasarkan pilihan <em>Semua</em>, <em>Hari Ini</em>, <em>7 Hari</em>, <em>Bulan Ini</em>, <em>Bulan Lalu</em>, atau rentang tanggal khusus.</td></tr>
+    <tr><td class="col-name">Arus Keseimbangan</td><td class="col-sep">:</td><td>Menunjukkan perbandingan <strong>Stok Awal</strong>, <strong>Barang Masuk</strong>, <strong>Barang Keluar</strong>, dan <strong>Status Neraca</strong>.</td></tr>
+    <tr><td class="col-name">Hasil Audit Fisik</td><td class="col-sep">:</td><td>Menampilkan ringkasan selisih unit dari aktivitas <em>Cycle Count (Opname)</em> serta aktivitas mutasi stok terbaru.</td></tr>
+  </table>
+
+  <!-- ========================================================= -->
+  <!-- BAB 3: MASTER DATA BARANG -->
+  <!-- ========================================================= -->
+  <div class="page-break"></div>
+  <div class="chapter-title">3. MASTER DATA BARANG</div>
+  <p>
+    <strong>Master Data</strong> adalah pusat katalog seluruh produk yang dikelola oleh gudang.
+    Hanya produk yang sudah terdaftar di Master Data yang dapat masuk ke transaksi mutasi maupun diproses pada modul Picking &amp; Packing.
+  </p>
+
+  <h2 class="sec-title">3.1 Menambah &amp; Mengedit Barang Satuan</h2>
+  <ol class="steps">
+    <li>Masuk ke menu <strong>Master Data</strong>.</li>
+    <li>Klik tombol <strong>+ Tambah Barang</strong> (atau klik ikon <strong>Edit</strong> pada baris barang yang ingin diubah).</li>
+    <li>Isi kolom formulir sesuai panduan tabel berikut, lalu klik <strong>Simpan Barang</strong>.</li>
+  </ol>
+
+  <div class="ui-box">
+    <div class="ui-header"><span>Form Master Data Barang</span><span>Tambah / Edit Produk</span></div>
+    <div class="ui-red-frame">
+      <div class="ui-grid-2">
+        <div class="ui-field"><label>Kode Barang</label>Otomatis (mis: BRG-001) atau isi manual</div>
+        <div class="ui-field"><label>Nama Barang *</label>Nama lengkap produk (wajib diisi)</div>
+        <div class="ui-field"><label>Kategori &amp; Satuan</label>Bahan Baku / Kemasan / Pcs / Pack / Dus</div>
+        <div class="ui-field"><label>Stok Minimum (StokMin)</label>Batas aman peringatan restock</div>
+        <div class="ui-field"><label>Stok Awal / Pusat / Return / Waste</label>Jumlah stok awal masing-masing gudang</div>
+        <div class="ui-field"><label>PIC Barang (Karyawan)</label>Penanggung jawab SKU saat tahap Packing</div>
+      </div>
+    </div>
+  </div>
+
+  <table class="field-table">
+    <tr><td class="col-name">Kode Barang</td><td class="col-sep">:</td><td>Kode unik SKU. Jika dikosongkan saat tambah baru, sistem membuatkan kode urut otomatis.</td></tr>
+    <tr><td class="col-name">PIC Barang</td><td class="col-sep">:</td><td>Menentukan karyawan mana yang berhak mengisi jumlah kemasan (<em>Qty Packing</em>) untuk produk tersebut pada modul Operasional Gudang.</td></tr>
+    <tr><td class="col-name">Status Produk</td><td class="col-sep">:</td><td><em>Aktif</em> (tampil di transaksi &amp; Picking) atau <em>Nonaktif</em> (disembunyikan tanpa menghapus riwayat lama).</td></tr>
+  </table>
+
+  <h2 class="sec-title">3.2 Import Massal Master Data dari Excel</h2>
+  <p>Untuk memasukkan ratusan produk sekaligus dari laporan stok Excel:</p>
+  <ol class="steps">
+    <li>Pada menu <strong>Master Data</strong>, klik tombol <strong>Import Excel</strong> (sebelah tombol <em>+ Tambah Barang</em>).</li>
+    <li>Pilih file Excel (<code>.xlsx</code>, <code>.xls</code>, atau <code>.csv</code>) dengan kolom <em>Product Name</em>, <em>Product Code</em>, <em>Unit</em>, <em>Category</em>, <em>Sub Category</em>, dan <em>Qty</em>.</li>
+    <li>Sistem otomatis membaca seluruh baris produk, membuatkan kode otomatis untuk baris yang kodenya kosong, serta mendaftarkan kategori &amp; satuan baru secara otomatis.</li>
+  </ol>
+  <div class="toast-ok">&#10003; Berhasil mengimpor 414 produk ke Master Data Barang!</div>
+
+  <!-- ========================================================= -->
+  <!-- BAB 4: TRANSAKSI STOK -->
+  <!-- ========================================================= -->
+  <div class="page-break"></div>
+  <div class="chapter-title">4. TRANSAKSI STOK (MUTASI BARANG)</div>
+  <p>
+    Menu <strong>Transaksi Stok</strong> digunakan untuk mencatat pergerakan fisik barang di luar pengiriman order outlet, seperti barang masuk dari supplier, pengeluaran manual, retur, pemusnahan (waste), dan transfer antar gudang.
+  </p>
+
+  <h2 class="sec-title">4.1 Jenis Mutasi &amp; Cara Pengisian</h2>
+  <div class="ui-box">
+    <div class="ui-header"><span>Catat Transaksi Stok</span><span>Masuk | Keluar | Return | Waste | Transfer</span></div>
+    <div class="ui-red-frame">
+      <div class="ui-grid-2">
+        <div class="ui-field"><label>Jenis Transaksi</label>Masuk / Keluar / Return / Waste / Transfer</div>
+        <div class="ui-field"><label>Produk</label>Pilih barang terdaftar dari Master Data</div>
+        <div class="ui-field"><label>Gudang Asal &amp; Tujuan</label>Gudang Pusat / Gudang Return / Gudang Waste</div>
+        <div class="ui-field"><label>Jumlah &amp; Keterangan</label>Qty mutasi &amp; catatan nomor PO/referensi</div>
+      </div>
+    </div>
+  </div>
+
+  <table class="field-table">
+    <tr><td class="col-name">Masuk</td><td class="col-sep">:</td><td>Menambah stok ke gudang tujuan yang dipilih (misalnya penerimaan barang dari supplier ke Gudang Pusat).</td></tr>
+    <tr><td class="col-name">Keluar</td><td class="col-sep">:</td><td>Mengurangi stok dari gudang asal. Sistem menolak transaksi apabila jumlah keluar melebihi stok yang tersedia.</td></tr>
+    <tr><td class="col-name">Return</td><td class="col-sep">:</td><td>Mencatat atau memindahkan barang pengembalian ke <strong>Gudang Return</strong>.</td></tr>
+    <tr><td class="col-name">Waste</td><td class="col-sep">:</td><td>Mencatat atau memindahkan barang rusak/kedaluwarsa ke <strong>Gudang Waste</strong>.</td></tr>
+    <tr><td class="col-name">Transfer</td><td class="col-sep">:</td><td>Memindahkan stok dari satu lokasi gudang ke lokasi gudang lain (gudang asal dan tujuan harus berbeda).</td></tr>
+  </table>
+
+  <h2 class="sec-title">4.2 Hapus Transaksi &amp; Rollback Stok Otomatis</h2>
+  <div class="note-box">
+    <strong>Keamanan Rollback:</strong> Apabila terjadi kesalahan input dan transaksi dihapus oleh pengguna yang memiliki izin <em>Hapus</em>, sistem secara otomatis mengembalikan (<em>rollback</em>) jumlah stok barang ke kondisi sebelum transaksi tersebut dicatat.
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- BAB 5: CYCLE COUNT & BAB 6: ANALISIS STOK -->
+  <!-- ========================================================= -->
+  <div class="page-break"></div>
+  <div class="chapter-title">5. CYCLE COUNT (STOCK OPNAME)</div>
+  <p>
+    <strong>Cycle Count</strong> berfungsi untuk mencocokkan catatan stok di sistem dengan hasil penghitungan fisik nyata di rak gudang.
+  </p>
+  <ol class="steps">
+    <li>Buka menu <strong>Cycle Count (Opname)</strong> &rarr; klik <strong>+ Buat Opname Baru</strong>.</li>
+    <li>Pilih <strong>Gudang</strong> (Pusat, Return, atau Waste) dan <strong>Produk</strong> yang dihitung. Sistem langsung menampilkan <strong>Stok Sistem</strong> saat itu.</li>
+    <li>Masukkan angka <strong>Stok Fisik</strong> hasil penghitungan di gudang. Sistem menghitung <strong>Selisih</strong> otomatis (<code>Stok Fisik - Stok Sistem</code>).</li>
+    <li>Tentukan opsi penyesuaian:
+      <ul class="bullets">
+        <li><strong>Tanpa Centang Auto-Adjust:</strong> Hasil opname hanya dicatat sebagai laporan audit (<em>Dicatat Saja</em>).</li>
+        <li><strong>Centang Terapkan Penyesuaian Otomatis:</strong> Stok sistem langsung disesuaikan ke angka Stok Fisik dan tercatat otomatis sebagai transaksi <em>Penyesuaian</em>.</li>
+      </ul>
+    </li>
+    <li>Klik <strong>Simpan Hasil</strong>.</li>
+  </ol>
+
+  <div style="margin-top: 18px;"></div>
+  <div class="chapter-title">6. ANALISIS STOK &amp; FORECASTING (ROP)</div>
+  <p>
+    Menu <strong>Analisis Stok</strong> mengevaluasi kecepatan perputaran barang dalam 30 hari terakhir serta menghitung titik pemesanan ulang (<em>Re-Order Point / ROP</em>) secara otomatis.
+  </p>
+
+  <table class="field-table">
+    <tr><td class="col-name">Klasifikasi Perputaran</td><td class="col-sep">:</td><td><strong>Fast Moving</strong> (keluar &ge; 20 unit/30 hari), <strong>Medium Moving</strong> (5–19 unit), <strong>Slow Moving</strong> (&lt; 5 unit).</td></tr>
+    <tr><td class="col-name">Parameter Input</td><td class="col-sep">:</td><td>Pengguna dapat mengatur nilai <strong>Hari Kerja</strong> dan <strong>Lead Time (Waktu Tunggu dalam Hari)</strong> sesuai kebutuhan gudang.</td></tr>
+    <tr><td class="col-name">Rumus Forecasting</td><td class="col-sep">:</td><td>
+      &bull; <strong>Total Stock Out</strong> = Akumulasi keluar Jan–Des<br>
+      &bull; <strong>Avg Quarterly Outbound</strong> = Total Stock Out / 4<br>
+      &bull; <strong>Avg Monthly Outbound</strong> = Rata-rata bulan dengan nilai keluar &gt; 0<br>
+      &bull; <strong>Avg Daily Outbound</strong> = Avg Monthly Outbound / Hari Kerja<br>
+      &bull; <strong>Kebutuhan Waktu Tunggu</strong> = Avg Daily Outbound &times; Lead Time<br>
+      &bull; <strong>Safety Stock</strong> = 50% &times; Kebutuhan Waktu Tunggu<br>
+      &bull; <strong>ROP (Re-Order Point)</strong> = Kebutuhan Waktu Tunggu + Safety Stock<br>
+      &bull; <strong>Selisih ROP</strong> = Actual Stock - ROP &nbsp;|&nbsp; <strong>Persentase (%)</strong> = (Actual Stock / ROP) &times; 100
+    </td></tr>
+    <tr><td class="col-name">Export CSV</td><td class="col-sep">:</td><td>Unduh seluruh tabel analisis dan forecasting ke file CSV/Excel melalui tombol <strong>Export CSV</strong>.</td></tr>
+  </table>
+
+  <!-- ========================================================= -->
+  <!-- BAB 7: OPERASIONAL GUDANG -->
+  <!-- ========================================================= -->
+  <div class="page-break"></div>
+  <div class="chapter-title">7. OPERASIONAL GUDANG (ALUR PENGIRIMAN)</div>
+  <p>
+    Modul <strong>Operasional Gudang</strong> mengatur alur pengiriman pesanan ke outlet secara bertahap dan terkontrol.
+    <strong>Stok gudang TIDAK berkurang saat Picking atau Packing, melainkan hanya berkurang tepat 1 kali setelah Checker menyetujui barang dan Surat Jalan disimpan.</strong>
+  </p>
+
+  <div class="flow-bar">
+    <span>Import Excel</span><span>&rarr;</span>
+    <span>1. Picking</span><span>&rarr;</span>
+    <span>2. Packing (PIC)</span><span>&rarr;</span>
+    <span>3. Checker (QC)</span><span>&rarr;</span>
+    <span>4. Simpan SJ (Potong Stok 1x)</span><span>&rarr;</span>
+    <span>Cetak SJ</span>
+  </div>
+
+  <h2 class="sec-title">7.1 Import Excel Pesanan &amp; Validasi Master Data</h2>
+  <ol class="steps">
+    <li>Klik tombol <strong>+ Import Excel Pesanan</strong>, lalu unggah file pesanan yang memuat <em>Transaction Number (TF...)</em>, <em>Transaction Date</em>, <em>Origin</em>, <em>Destination</em>, <em>Product Name</em>, <em>Unit</em>, dan <em>Qty</em>.</li>
+    <li><strong>Validasi Otomatis:</strong> Sistem mencocokkan setiap nama produk dengan <strong>Master Data Barang</strong>.
+      <ul class="bullets">
+        <li>Produk yang <strong>sudah terdaftar</strong> masuk ke daftar Picking.</li>
+        <li>Produk yang <strong>belum terdaftar</strong> otomatis dikecualikan (tidak masuk Picking, Packing, Checker, maupun hitungan progres).</li>
+      </ul>
+    </li>
+    <li>Klik <strong>Simpan &amp; Lanjut ke Picking</strong>.</li>
+  </ol>
+
+  <h2 class="sec-title">7.2 Tahap 1: Picking &amp; Picking Gabungan (Ready vs Shortage)</h2>
+  <ul class="bullets">
+    <li>Petugas dapat memproses 1 order (<strong>Mulai Picking &rarr;</strong>) atau mencentang beberapa nomor TF sekaligus lalu klik <strong>Picking Gabungan</strong>.</li>
+    <li>Sistem mencatat <strong>Permintaan</strong>, <strong>Berhasil Diambil (Ready)</strong>, dan <strong>Kekurangan/Kosong (Shortage)</strong> secara terpisah.</li>
+    <li><strong>Aturan Perpindahan:</strong> Hanya produk dengan jumlah Picking <strong>&gt; 0</strong> yang diteruskan ke tahap Packing. Produk dengan jumlah Picking <strong>0</strong> tidak tampil di Packing maupun Checker, namun tetap tercatat sebagai riwayat shortage.</li>
+  </ul>
+
+  <h2 class="sec-title">7.3 Tahap 2: Packing Berdasarkan PIC Barang</h2>
+  <div class="ui-box">
+    <div class="ui-header"><span>Daftar Tugas Packing &amp; Pembatasan PIC</span><span>Contoh Badge: I = 5 | H = 2 | A = 3</span></div>
+    <div class="ui-red-frame">
+      <p style="font-size:8.8pt; margin-bottom:4px;">
+        <strong>1. Kode Inisial PIC:</strong> Pada kartu daftar tugas Packing, sistem menampilkan huruf depan nama PIC Barang beserta jumlah SKU tanggung jawabnya (contoh: <em>I = 5</em> artinya PIC Idham memiliki 5 jenis SKU).
+      </p>
+      <p style="font-size:8.8pt; margin:0;">
+        <strong>2. Hak Isi Qty Packing:</strong> Seluruh SKU dalam 1 nomor TF tetap tampil dalam 1 daftar, kolom Qty Packing dibiarkan kosong secara default, dan <strong>hanya bisa diisi oleh PIC Barang yang bersangkutan</strong> (kolom milik PIC lain terkunci). <strong>Admin</strong> memiliki akses penuh mengisi semua SKU.
+      </p>
+    </div>
+  </div>
+  <ol class="steps">
+    <li>Klik <strong>Kemas Barang &rarr;</strong> pada nomor TF yang dituju.</li>
+    <li>Isi jumlah aktual pada kolom <strong>Qty Packing</strong> untuk SKU yang menjadi tanggung jawab Anda (tidak boleh melebihi hasil Picking).</li>
+    <li>Klik <strong>Simpan Packing PIC Saya</strong> untuk simpan sementara, atau <strong>Selesai Packing &amp; Kirim ke Checker</strong> untuk meneruskan order ke tahap Checker.</li>
+  </ol>
+
+  <h2 class="sec-title">7.4 Tahap 3: Checker (Pemeriksaan Akhir / QC)</h2>
+  <ol class="steps">
+    <li>Buka order berstatus <strong>Checker</strong> melalui tombol <strong>Periksa (QC) &rarr;</strong>.</li>
+    <li>Hanya barang yang lolos Packing yang tampil pada daftar Checker. Periksa fisik barang, sesuaikan <strong>Qty Lolos Checker</strong> bila ada selisih, lalu konfirmasi untuk membuka pratinjau Surat Jalan.</li>
+  </ol>
+
+  <h2 class="sec-title">7.5 Tahap 4: Finish, Surat Jalan &amp; Pemotongan Stok 1 Kali</h2>
+  <table class="field-table">
+    <tr><td class="col-name">Nomor Surat Jalan</td><td class="col-sep">:</td><td>Terbit otomatis dengan format permanen <strong>SJ-[KODE GUDANG]-[YYYYMMDD]-[URUT]</strong> (contoh: <code>SJ-NSD-20261207-001</code>). Nomor urut reset ke 001 setiap ganti tanggal lokal dan tidak berubah meskipun order diedit.</td></tr>
+    <tr><td class="col-name">Simpan Surat Jalan</td><td class="col-sep">:</td><td>Mengurangi stok gudang secara otomatis <strong>tepat 1 kali</strong> sesuai <strong>Qty Lolos Checker</strong>. Jika tombol Simpan ditekan lagi atau halaman di-refresh, sistem menolak pemotongan ulang sehingga stok tetap aman.</td></tr>
+    <tr><td class="col-name">Cetak Dokumen SJ</td><td class="col-sep">:</td><td>Murni mencetak dokumen fisik Surat Jalan (tidak pernah memotong stok ulang). Dilengkapi kolom tanda tangan manual Checker, Driver/Ekspedisi, dan Penerima Outlet.</td></tr>
+    <tr><td class="col-name">History Operasional</td><td class="col-sep">:</td><td>Merekam seluruh riwayat tahap, nama petugas, jam aktivitas, jumlah minta/ready/shortage/packing/checker, stok sebelum-sesudah, dan nomor Surat Jalan.</td></tr>
+  </table>
+
+  <!-- ========================================================= -->
+  <!-- BAB 8: KELOLA AKUN & PERMISSION -->
+  <!-- ========================================================= -->
+  <div class="page-break"></div>
+  <div class="chapter-title">8. KELOLA AKUN &amp; HAK AKSES (KHUSUS ADMIN)</div>
+  <p>
+    Menu <strong>Kelola Akun</strong> hanya tampil bagi akun dengan role <strong>Admin</strong>. Administrator memiliki akses penuh dan berwenang mengatur seluruh akun karyawan beserta batasan izinnya.
+  </p>
+
+  <h2 class="sec-title">8.1 Tambah, Edit &amp; Nonaktifkan Akun Karyawan</h2>
+  <ol class="steps">
+    <li>Klik tombol <strong>Kelola Akun</strong> di header kanan atas.</li>
+    <li>Klik <strong>+ Tambah Akun</strong> untuk mendaftarkan karyawan baru (isi Username, Nama Karyawan, Email, Role/Jabatan, Status, dan Password min. 6 karakter).</li>
+    <li>Gunakan tombol <strong>Edit Akun</strong> pada kartu karyawan untuk memperbarui nama, role, atau mereset kata sandi.</li>
+    <li>Gunakan tombol <strong>Nonaktifkan / Aktifkan</strong> untuk mencabut atau mengaktifkan kembali akses login karyawan (Admin tidak dapat menonaktifkan akunnya sendiri).</li>
+  </ol>
+
+  <h2 class="sec-title">8.2 Pengaturan Matrix Permission &amp; Akses Gudang</h2>
+  <p>Klik tombol <strong>Atur Hak Akses</strong> pada akun karyawan untuk membuka pengaturan izin spesifik:</p>
+
+  <div class="ui-box">
+    <div class="ui-header"><span>Pengaturan Hak Akses &amp; Lokasi Gudang</span><span>Langsung Berlaku Setelah Disimpan</span></div>
+    <div class="ui-red-frame">
+      <p style="font-size:8.5pt; font-weight:700; color:#166534; margin-bottom:6px;">A. Akses Lokasi Gudang: [ ] Semua Gudang &nbsp; [ ] Gudang Pusat &nbsp; [ ] Gudang Return &nbsp; [ ] Gudang Waste</p>
+      <table class="field-table" style="margin:0;">
+        <thead>
+          <tr>
+            <th>Menu Website</th>
+            <th style="text-align:center;">Lihat</th>
+            <th style="text-align:center;">Tambah</th>
+            <th style="text-align:center;">Edit</th>
+            <th style="text-align:center;">Hapus</th>
+            <th style="text-align:center;">Full Access</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">Overview &amp; Dashboard</td><td align="center">&#10003;</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">&#10003;</td></tr>
+          <tr><td class="col-name">Master Data</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td></tr>
+          <tr><td class="col-name">Transaksi Stok</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td></tr>
+          <tr><td class="col-name">Cycle Count (Opname)</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td></tr>
+          <tr><td class="col-name">Analisis Stok</td><td align="center">&#10003;</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">&#10003;</td></tr>
+          <tr><td class="col-name">Operasional Gudang</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td><td align="center">&#10003;</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ul class="bullets">
+    <li><strong>4 Jenis Izin:</strong> <em>Lihat</em> (membuka menu &amp; melihat data), <em>Tambah</em> (menambah/import data baru), <em>Edit</em> (mengubah data/proses gudang), dan <em>Hapus</em> (menghapus data).</li>
+    <li>Tersedia tombol cepat <strong>Full Access</strong> per baris, serta <strong>Pilih Semua</strong>, <strong>Kosongkan Semua</strong>, dan <strong>Simpan Perubahan</strong>.</li>
+    <li><strong>Keamanan Berlapis:</strong> Menu tanpa izin <em>Lihat</em> otomatis disembunyikan dan diblokir jika diakses langsung; tombol Tambah/Edit/Hapus mengikuti izin; serta data gudang terfilter otomatis sesuai batasan gudang akun yang login.</li>
+  </ul>
+  <div class="toast-ok">&#10003; Hak akses &amp; gudang berhasil diperbarui dan langsung aktif.</div>
+
+</body>
+</html>

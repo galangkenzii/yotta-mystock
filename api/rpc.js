@@ -5,6 +5,7 @@
 const auth = require("../lib/wms-auth");
 const inv = require("../lib/wms-inventory");
 const ops = require("../lib/wms-ops");
+const wmap = require("../lib/wms-map");
 
 const ALLOWED_RPC = {
   // Auth, RBAC & User Management
@@ -40,7 +41,14 @@ const ALLOWED_RPC = {
   savePackingProgress: ops.savePackingProgress,
   generateSuratJalan: ops.generateSuratJalan,
   deletePickingList: ops.deletePickingList,
-  deleteMultiplePickingLists: ops.deleteMultiplePickingLists
+  deleteMultiplePickingLists: ops.deleteMultiplePickingLists,
+
+  // Warehouse Map & Live Team Order Monitoring
+  getWarehouseMapData: wmap.getWarehouseMapData,
+  saveWarehouseTeam: wmap.saveWarehouseTeam,
+  deleteWarehouseTeam: wmap.deleteWarehouseTeam,
+  assignTeamToOrder: wmap.assignTeamToOrder,
+  updateOrderTeamStatus: wmap.updateOrderTeamStatus
 };
 
 module.exports = async function handler(req, res) {

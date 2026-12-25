@@ -203,6 +203,10 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - Transfer Request: `TF-YYYYMM-XXXX` (atau nomor resmi Yotta: `TF2026XXXXXXXX`)
 
 ## LOG PEMBARUAN RESMI
+- **v6.1.0 (Warehouse Map & Live Team Order Monitoring):**
+  - **Skema Database Baru (`db/schema.sql`):** Menambahkan 4 tabel non-destruktif: `warehouse_teams`, `warehouse_team_members`, `order_team_assignments`, dan `team_activity_audit`.
+  - **Backend & Auto-Tracking (`lib/wms-map.js`, `lib/wms-ops.js`, `lib/helpers.js`, `api/rpc.js`):** Menambahkan RPC `getWarehouseMapData`, `saveWarehouseTeam`, `deleteWarehouseTeam`, `assignTeamToOrder`, dan `updateOrderTeamStatus`, serta integrasi otomatis `syncOrderTeamActivityTx()` saat petugas memproses *Picking → Packing → Checker → Finish*. Progres order dihitung murni dari item aktual di `detail_picking_list` (tunggal per nomor order meskipun dikerjakan multi-tim) dan dilengkapi deteksi keterlambatan/kendala serta riwayat audit tim.
+  - **Antarmuka Warehouse Map (`index.html`):** Menambahkan tab **Warehouse Map** (Desktop & Mobile), 4 kartu KPI real-time, filter Tim / No Order / Outlet / Aktivitas / Status, peta interaktif 2D & 3D Isometric dengan Zoom, klik zona rak & avatar tim, panel detail tim & progres order, modal Kelola Tim & Tugaskan Order (khusus Admin & Supervisor), serta tabel Riwayat & Audit Tim.
 - **v5.3.0 (Desain Halaman Login Terpusat Persis Mockup YOTTA!):**
   - **Latar Ilustrasi YOTTA! Full-Screen & Kartu Terpusat (`index.html`):** Mengganti `#auth-login-screen` menjadi latar ilustrasi resmi YOTTA! (`background-size: cover; background-position: center center;`) dengan 1 kartu putih semi-transparan terpusat (`max-w-[400px]`, `rounded-3xl`, logo YOTTA!, judul `Selamat Datang!`, kolom `Username` & `Kata Sandi` + ikon mata, `Ingat Saya`, `Lupa kata sandi?`, tombol gradien hijau-lime **`MASUK`**, serta keterangan `Akses hanya untuk pengguna terdaftar.`). Responsif untuk Desktop & Mobile tanpa tombol Google/Daftar mandiri.
 - **v5.2.0 (Kode Identitas PIC Barang & Jumlah Item per PIC pada Daftar Tugas Packing):**

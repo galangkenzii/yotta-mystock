@@ -157,3 +157,57 @@ CREATE TABLE IF NOT EXISTS app_counters (
   counter_key VARCHAR(120) PRIMARY KEY,
   counter_value INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS warehouse_teams (
+  team_id VARCHAR(64) PRIMARY KEY,
+  team_name VARCHAR(120) NOT NULL,
+  leader_username VARCHAR(80) NOT NULL DEFAULT '',
+  default_area VARCHAR(80) NOT NULL DEFAULT 'Rak A',
+  warehouse_location VARCHAR(120) NOT NULL DEFAULT 'Gudang Pusat',
+  status VARCHAR(32) NOT NULL DEFAULT 'Aktif',
+  created_at VARCHAR(40) NOT NULL DEFAULT '',
+  updated_at VARCHAR(40) NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS warehouse_team_members (
+  id SERIAL PRIMARY KEY,
+  team_id VARCHAR(64) NOT NULL,
+  username VARCHAR(80) NOT NULL,
+  role_in_team VARCHAR(40) NOT NULL DEFAULT 'Anggota',
+  joined_at VARCHAR(40) NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_wtm_team ON warehouse_team_members (team_id);
+CREATE INDEX IF NOT EXISTS idx_wtm_user ON warehouse_team_members (LOWER(username));
+
+CREATE TABLE IF NOT EXISTS order_team_assignments (
+  id SERIAL PRIMARY KEY,
+  team_id VARCHAR(64) NOT NULL,
+  no_transfer_request VARCHAR(80) NOT NULL,
+  assigned_by VARCHAR(80) NOT NULL DEFAULT 'Admin',
+  activity_type VARCHAR(40) NOT NULL DEFAULT 'Picking',
+  work_area VARCHAR(80) NOT NULL DEFAULT 'Rak A',
+  warehouse_location VARCHAR(120) NOT NULL DEFAULT 'Gudang Pusat',
+  work_status VARCHAR(40) NOT NULL DEFAULT 'Berjalan',
+  started_at VARCHAR(40) NOT NULL DEFAULT '',
+  completed_at VARCHAR(40) NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  updated_at VARCHAR(40) NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_ota_tr ON order_team_assignments (UPPER(no_transfer_request));
+CREATE INDEX IF NOT EXISTS idx_ota_team ON order_team_assignments (team_id);
+
+CREATE TABLE IF NOT EXISTS team_activity_audit (
+  id SERIAL PRIMARY KEY,
+  team_id VARCHAR(64) NOT NULL DEFAULT '',
+  no_transfer_request VARCHAR(80) NOT NULL DEFAULT '',
+  employee_id VARCHAR(80) NOT NULL DEFAULT '',
+  event_type VARCHAR(64) NOT NULL,
+  old_value TEXT NOT NULL DEFAULT '',
+  new_value TEXT NOT NULL DEFAULT '',
+  work_area VARCHAR(80) NOT NULL DEFAULT '',
+  warehouse_location VARCHAR(120) NOT NULL DEFAULT '',
+  timestamp VARCHAR(40) NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_taa_tr ON team_activity_audit (UPPER(no_transfer_request));
+CREATE INDEX IF NOT EXISTS idx_taa_team ON team_activity_audit (team_id);
