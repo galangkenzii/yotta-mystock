@@ -14,6 +14,7 @@ const ALLOWED_RPC = {
   getSessionUser: auth.getSessionUser,
   heartbeatSession: auth.heartbeatSession,
   logoutUser: auth.logoutUser,
+  getLoginActivityLogs: auth.getLoginActivityLogs,
   requestPasswordReset: auth.requestPasswordReset,
   resetPasswordWithCode: auth.resetPasswordWithCode,
   changeUserPassword: auth.changeUserPassword,
@@ -71,7 +72,15 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ ok: false, error: "Fungsi RPC tidak diizinkan atau tidak ditemukan: " + fnName });
     }
 
-    const result = await ALLOWED_RPC[fnName].apply(null, args);
+    let finalArgs = args;
+    if (fnName === "loginWithPassword") {
+      const ua = String(req.headers["user-agent"] || "");
+      const fwd = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim();
+      const ip = fwd || String((req.socket && req.socket.remoteAddress) || "").replace(/^::ffff:/, "") || "-";
+      finalArgs = [args[0], args[1], Boolean(args[2]), { userAgent: ua, ipAddress: ip }];
+    }
+
+    const result = await ALLOWED_RPC[fnName].apply(null, finalArgs);
     return res.status(200).json({ ok: true, data: result });
   } catch (err) {
     console.error("[RPC Error]", err);

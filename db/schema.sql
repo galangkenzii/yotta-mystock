@@ -249,3 +249,35 @@ CREATE TABLE IF NOT EXISTS employee_location_history (
 );
 CREATE INDEX IF NOT EXISTS idx_elh_emp ON employee_location_history (LOWER(employee_id));
 CREATE INDEX IF NOT EXISTS idx_elh_tr ON employee_location_history (UPPER(no_transfer_request));
+
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS username VARCHAR(80) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS status VARCHAR(32) NOT NULL DEFAULT 'Aktif';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS device_name VARCHAR(120) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS access_mode VARCHAR(32) NOT NULL DEFAULT 'Desktop';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS browser VARCHAR(80) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS ip_address VARCHAR(80) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS login_date VARCHAR(32) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS login_time VARCHAR(32) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS revoked_by_device VARCHAR(160) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS revoked_by_mode VARCHAR(32) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS revoked_by_date VARCHAR(32) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS revoked_by_time VARCHAR(32) NOT NULL DEFAULT '';
+ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS revoked_at BIGINT NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS login_activity_logs (
+  id SERIAL PRIMARY KEY,
+  session_token VARCHAR(128) NOT NULL DEFAULT '',
+  username VARCHAR(80) NOT NULL,
+  nama_lengkap VARCHAR(160) NOT NULL DEFAULT '',
+  device_name VARCHAR(120) NOT NULL DEFAULT '',
+  access_mode VARCHAR(32) NOT NULL DEFAULT '',
+  browser VARCHAR(80) NOT NULL DEFAULT '',
+  ip_address VARCHAR(80) NOT NULL DEFAULT '',
+  login_date VARCHAR(32) NOT NULL DEFAULT '',
+  login_time VARCHAR(32) NOT NULL DEFAULT '',
+  status VARCHAR(32) NOT NULL DEFAULT 'Aktif',
+  replaced_info TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_lal_user ON login_activity_logs (LOWER(username));
+CREATE INDEX IF NOT EXISTS idx_lal_created ON login_activity_logs (created_at DESC);

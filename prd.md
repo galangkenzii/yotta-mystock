@@ -203,6 +203,13 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - Transfer Request: `TF-YYYYMM-XXXX` (atau nomor resmi Yotta: `TF2026XXXXXXXX`)
 
 ## LOG PEMBARUAN RESMI
+- **v6.2.0 (Redesign Login Ala Reddi WMS + Yotta Green & Keamanan Sesi Multi-Perangkat):**
+  - **Redesign Halaman Login (`index.html`):** Tata letak modern minimalis ala Reddi WMS dengan identitas warna hijau resmi Yotta Stock, logo resmi YOTTA! di sudut kiri atas (Desktop & Mobile), form Username/Email + Kata Sandi + ikon mata + Ingat Saya + Lupa Kata Sandi, serta panel visual warehouse Yotta di Desktop.
+  - **Deteksi Perangkat, IP & Zona Waktu WITA (`api/rpc.js`, `lib/wms-auth.js`):** Otomatis mendeteksi jenis perangkat (`Android`, `iPhone`, `Windows PC`, `Mac`, dll.), mode akses (`Mobile`/`Desktop`), browser, alamat IP dari header koneksi, serta pencatatan tanggal & jam zona `Asia/Makassar` (WITA).
+  - **Kebijakan 1 Sesi Aktif & Notifikasi Multi-Perangkat (`db/schema.sql`, `lib/wms-auth.js`, `lib/helpers.js`, `index.html`):**
+    - Jika akun aktif di perangkat lain, perangkat baru menampilkan modal **Pemberitahuan Akun** (`#modal-session-conflict`) berisi detail perangkat aktif, IP, dan waktu masuk dengan tombol **Batal** dan **Akhiri Sesi & Masuk** (sesi lama baru dicabut di PostgreSQL setelah konfirmasi).
+    - Perangkat lama menerima notifikasi real-time (via polling heartbeat 10 detik atau respons API) melalui modal **Pemberitahuan Akun** (`#modal-session-revoked`) berlatar blur gelap dengan detail perangkat baru & tombol **Masuk Kembali**.
+  - **Riwayat Aktivitas Login (Admin):** Tabel baru `login_activity_logs` di PostgreSQL dan tab **Riwayat Aktivitas Login** pada modal **Kelola Akun** (khusus Admin) untuk memantau perangkat, IP, waktu WITA, dan status sesi (`Aktif`, `Berakhir`, `Dicabut`).
 - **v6.1.0 (Automatic Live Warehouse Map Monitoring):**
   - **Skema Database Baru (`db/schema.sql`):** Menambahkan kolom `lokasi_rak` pada `master_barang`, serta tabel `employee_live_activities` dan `employee_location_history` secara non-destruktif (`CREATE TABLE IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS`).
   - **Master Inventory & Heartbeat Sesi (`lib/wms-inventory.js`, `lib/wms-auth.js`, `api/rpc.js`):** Menambahkan field `lokasiRak` pada Master Data (kolom & edit cepat inline di tabel, filter Lokasi Rak, dropdown terintegrasi dengan Custom Modal `#modal-tambah-lokasi-rak` pada form tambah/edit barang tanpa `window.prompt`/`window.alert`, serta import Excel), RPC `updateBarangLokasiRak`, dan RPC `heartbeatSession` untuk membedakan status **Standby** vs **Offline** tanpa menganggap login sebagai aktivitas kerja. Menghapus seluruh RPC penugasan tim/order manual.
