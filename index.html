@@ -2022,142 +2022,107 @@
     <!-- TAB 6: OPERASIONAL GUDANG v3.1 (IMPORT EXCEL -> PICKING GABUNGAN -> PACKING -> CHECKER -> SURAT JALAN) -->
     <!-- ============================================================== -->
     <!-- ============================================================== -->
-    <!-- TAB: WAREHOUSE MAP & LIVE TEAM ORDER MONITORING                -->
+    <!-- TAB: AUTOMATIC LIVE WAREHOUSE MAP MONITORING                   -->
     <!-- ============================================================== -->
     <section id="section-warehousemap" class="tab-section hidden space-y-4 sm:space-y-5">
-      <!-- Top Header & Action Buttons -->
+      <!-- Top Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm">
         <div>
           <div class="flex items-center gap-2">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Warehouse Map &amp; Live Team Monitoring</h2>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800 border border-green-200">LIVE</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Automatic Live Warehouse Map</h2>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800 border border-green-200 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse"></span> AUTO LIVE
+            </span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Pantau tim gudang, nomor order asli, area kerja, aktivitas &amp; progres aktual secara real-time.</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Deteksi otomatis aktivitas karyawan, nomor TF, barang &amp; lokasi rak dari Master Inventory secara real-time.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <span id="wmap-last-sync" class="text-[10px] text-slate-400 font-medium">Auto-sync 15 dtk</span>
           <button type="button" onclick="loadWarehouseMapData(true)"
-            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 border border-slate-300 transition">
+            class="px-3 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             Refresh Live
           </button>
-          <button type="button" id="btn-wmap-manage-teams" onclick="openTeamManagerModal()"
-            class="hidden px-3 py-2 rounded-xl bg-white hover:bg-green-50 text-green-800 text-xs font-bold flex items-center gap-1.5 border border-green-300 shadow-sm transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            Kelola Tim
-          </button>
-          <button type="button" id="btn-wmap-assign-order" onclick="openAssignOrderModal()"
-            class="hidden px-3.5 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            Tugaskan Order
-          </button>
         </div>
       </div>
 
-      <!-- 4 KPI Cards (Grid 2-4 Kolom) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-green-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-[10px] sm:text-xs font-bold text-green-800 uppercase">Tim &amp; Order Aktif</span>
-            <h3 id="wmap-kpi-active" class="text-lg sm:text-2xl font-black text-slate-900 mt-1">0 / 0</h3>
-            <p class="text-[10px] text-slate-500 mt-0.5">Tim bertugas / Order dipantau</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-green-100 text-green-800 flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </div>
+      <!-- 7 Ringkasan Monitoring: Order (4) + Karyawan (3) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+          <span class="text-[10px] font-bold text-slate-500 uppercase">Total Order</span>
+          <h3 id="wmap-kpi-total-orders" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">0</h3>
+          <p class="text-[10px] text-slate-400">Picking List</p>
         </div>
-
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-emerald-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-[10px] sm:text-xs font-bold text-emerald-800 uppercase">Picking &amp; Packing</span>
-            <h3 id="wmap-kpi-pickpack" class="text-lg sm:text-2xl font-black text-emerald-700 mt-1">0</h3>
-            <p class="text-[10px] text-slate-500 mt-0.5">Order sedang disiapkan/dikemas</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-            </svg>
-          </div>
+        <div class="bg-white rounded-2xl p-3 border border-emerald-200/80 shadow-sm">
+          <span class="text-[10px] font-bold text-emerald-800 uppercase">Dikerjakan</span>
+          <h3 id="wmap-kpi-inprogress" class="text-lg sm:text-xl font-black text-emerald-700 mt-0.5">0</h3>
+          <p class="text-[10px] text-slate-400">Sedang proses</p>
         </div>
-
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-blue-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-[10px] sm:text-xs font-bold text-blue-800 uppercase">Checker &amp; Finish</span>
-            <h3 id="wmap-kpi-checkfinish" class="text-lg sm:text-2xl font-black text-blue-700 mt-1">0</h3>
-            <p class="text-[10px] text-slate-500 mt-0.5">Verifikasi QC / Surat Jalan</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
+        <div class="bg-white rounded-2xl p-3 border border-amber-200/80 shadow-sm">
+          <span class="text-[10px] font-bold text-amber-800 uppercase">Belum Mulai</span>
+          <h3 id="wmap-kpi-notstarted" class="text-lg sm:text-xl font-black text-amber-700 mt-0.5">0</h3>
+          <p class="text-[10px] text-slate-400">Pending Picking</p>
         </div>
-
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-amber-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-[10px] sm:text-xs font-bold text-amber-800 uppercase">Kendala / Terlambat</span>
-            <h3 id="wmap-kpi-issues" class="text-lg sm:text-2xl font-black text-amber-700 mt-1">0</h3>
-            <p id="wmap-kpi-unassigned" class="text-[10px] text-slate-500 mt-0.5">0 order belum ditugaskan</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
+        <div class="bg-white rounded-2xl p-3 border border-blue-200/80 shadow-sm">
+          <span class="text-[10px] font-bold text-blue-800 uppercase">Selesai Pick</span>
+          <h3 id="wmap-kpi-donepick" class="text-lg sm:text-xl font-black text-blue-700 mt-0.5">0</h3>
+          <p class="text-[10px] text-slate-400">Siap lanjut/SJ</p>
+        </div>
+        <div class="bg-green-50 rounded-2xl p-3 border border-green-200 shadow-sm">
+          <span class="text-[10px] font-bold text-green-800 uppercase">Karyawan Aktif</span>
+          <h3 id="wmap-kpi-emp-active" class="text-lg sm:text-xl font-black text-green-800 mt-0.5">0</h3>
+          <p class="text-[10px] text-green-700/80">Memproses order</p>
+        </div>
+        <div class="bg-sky-50 rounded-2xl p-3 border border-sky-200 shadow-sm">
+          <span class="text-[10px] font-bold text-sky-800 uppercase">Standby</span>
+          <h3 id="wmap-kpi-emp-standby" class="text-lg sm:text-xl font-black text-sky-700 mt-0.5">0</h3>
+          <p class="text-[10px] text-sky-700/80">Sesi aktif</p>
+        </div>
+        <div class="bg-slate-100 rounded-2xl p-3 border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
+          <span class="text-[10px] font-bold text-slate-600 uppercase">Offline</span>
+          <h3 id="wmap-kpi-emp-offline" class="text-lg sm:text-xl font-black text-slate-700 mt-0.5">0</h3>
+          <p class="text-[10px] text-slate-500">Tidak aktif</p>
         </div>
       </div>
 
-      <!-- Filter Bar Lengkap -->
+      <!-- Filter Bar & Sub-Views -->
       <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-          <select id="wmap-filter-team" onchange="renderWarehouseMap()"
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <select id="wmap-filter-employee" onchange="renderWarehouseMap()"
             class="text-xs rounded-xl border border-slate-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-green-600">
-            <option value="Semua">Semua Tim</option>
+            <option value="Semua">Semua Karyawan</option>
           </select>
           <input type="text" id="wmap-filter-order" oninput="renderWarehouseMap()"
-            placeholder="Cari No Order (TF...) / Outlet..."
+            placeholder="Cari No TF / Outlet / Barang..."
             class="text-xs rounded-xl border border-slate-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-green-600">
-          <select id="wmap-filter-outlet" onchange="renderWarehouseMap()"
+          <select id="wmap-filter-rack" onchange="renderWarehouseMap()"
             class="text-xs rounded-xl border border-slate-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-green-600">
-            <option value="">Semua Outlet Tujuan</option>
-          </select>
-          <select id="wmap-filter-activity" onchange="renderWarehouseMap()"
-            class="text-xs rounded-xl border border-slate-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-green-600">
-            <option value="Semua">Semua Aktivitas</option>
-            <option value="Picking">Picking</option>
-            <option value="Packing">Packing</option>
-            <option value="Checker">Checker</option>
-            <option value="Finish">Finish / Surat Jalan</option>
+            <option value="Semua">Semua Lokasi Rak</option>
           </select>
           <select id="wmap-filter-status" onchange="renderWarehouseMap()"
             class="text-xs rounded-xl border border-slate-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-green-600">
-            <option value="Semua">Semua Status Pekerjaan</option>
-            <option value="Berjalan">Berjalan</option>
-            <option value="Terlambat / Kendala">Terlambat / Kendala</option>
+            <option value="Semua">Semua Status</option>
+            <option value="Aktif Picking">Aktif Picking</option>
+            <option value="Aktif Packing">Aktif Packing</option>
+            <option value="Aktif Checker">Aktif Checker</option>
+            <option value="Aktif Outbound">Aktif Outbound</option>
+            <option value="Standby">Standby</option>
             <option value="Selesai">Selesai</option>
+            <option value="Offline">Offline</option>
           </select>
         </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
           <div class="flex items-center gap-1.5">
             <button type="button" id="btn-wmap-sub-map" onclick="switchWmapSubView('map')"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-green-700 text-white shadow-sm transition">Peta &amp; Monitoring</button>
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-green-700 text-white shadow-sm transition">Denah Gudang Live</button>
             <button type="button" id="btn-wmap-sub-list" onclick="switchWmapSubView('list')"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Daftar Order Tim</button>
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Tabel Aktivitas Real-Time</button>
             <button type="button" id="btn-wmap-sub-audit" onclick="switchWmapSubView('audit')"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Riwayat &amp; Audit</button>
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Location History</button>
           </div>
           <div id="wmap-view-controls" class="flex items-center gap-1.5">
             <button type="button" id="btn-wmap-mode-2d" onclick="setMapViewMode('2d')"
@@ -2173,89 +2138,54 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW 1: PETA VISUAL + PANEL DETAIL KANAN -->
+      <!-- SUB-VIEW 1: DENAH GUDANG LIVE + PANEL DETAIL KARYAWAN/RAK -->
       <div id="wmap-subview-map" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Peta Gudang Visual -->
         <div class="lg:col-span-8 bg-slate-100 rounded-2xl border border-slate-200 shadow-inner p-3 sm:p-4 overflow-hidden">
           <div id="wmap-canvas-wrapper" class="transition-transform duration-300 origin-center">
             <div id="wmap-floor-grid" class="bg-slate-200/70 rounded-xl border-2 border-slate-300 p-3 sm:p-4 space-y-3">
-              <!-- Baris Atas: Rak G, Pintu Loading, Rak H -->
-              <div class="grid grid-cols-12 gap-2.5 items-stretch">
-                <div id="wmap-zone-Rak-G" onclick="selectMapZone('Rak G')" class="col-span-5 cursor-pointer"></div>
-                <div class="col-span-2 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-amber-400 bg-amber-50/70 p-2 text-center">
-                  <span class="text-[9px] font-bold uppercase text-amber-800">Gate Loading</span>
-                  <span class="text-[10px] text-amber-700 font-semibold mt-0.5">Keluar / Masuk</span>
-                </div>
-                <div id="wmap-zone-Rak-H" onclick="selectMapZone('Rak H')" class="col-span-5 cursor-pointer"></div>
-              </div>
-
-              <!-- Baris Tengah: Rak F, E, D, B, C, Rak A -->
-              <div class="grid grid-cols-12 gap-2.5 items-stretch">
-                <div class="col-span-3 flex flex-col gap-2.5">
-                  <div id="wmap-zone-Rak-F" onclick="selectMapZone('Rak F')" class="cursor-pointer flex-1"></div>
-                  <div id="wmap-zone-Staging-Picking" onclick="selectMapZone('Staging Picking')" class="cursor-pointer flex-1"></div>
-                </div>
-                <div class="col-span-3 flex flex-col gap-2.5">
-                  <div id="wmap-zone-Rak-E" onclick="selectMapZone('Rak E')" class="cursor-pointer flex-1"></div>
-                  <div id="wmap-zone-Rak-D" onclick="selectMapZone('Rak D')" class="cursor-pointer flex-1"></div>
-                </div>
-                <div class="col-span-3 flex flex-col gap-2.5">
-                  <div id="wmap-zone-Rak-B" onclick="selectMapZone('Rak B')" class="cursor-pointer flex-1"></div>
-                  <div id="wmap-zone-Rak-C" onclick="selectMapZone('Rak C')" class="cursor-pointer flex-1"></div>
-                </div>
-                <div class="col-span-3 flex flex-col gap-2.5">
-                  <div id="wmap-zone-Rak-A" onclick="selectMapZone('Rak A')" class="cursor-pointer flex-1"></div>
-                  <div id="wmap-zone-Area-Packing" onclick="selectMapZone('Area Packing')" class="cursor-pointer flex-1"></div>
-                </div>
-              </div>
-
-              <!-- Baris Bawah: Office, Area Checker, Loading & Admin -->
-              <div class="grid grid-cols-12 gap-2.5 items-stretch">
-                <div class="col-span-4 rounded-xl bg-green-900 text-white p-3 flex flex-col justify-between shadow-sm">
+              <div id="wmap-racks-container" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
+                <div class="sm:col-span-4 rounded-xl bg-green-900 text-white p-3 flex flex-col justify-between shadow-sm">
                   <span class="text-xs font-extrabold tracking-wide">Office &amp; Supervisor</span>
-                  <span class="text-[10px] text-green-200 mt-1">Pusat Kendali Monitoring</span>
+                  <span class="text-[10px] text-green-200 mt-0.5">Monitoring Otomatis Real-Time</span>
                 </div>
-                <div id="wmap-zone-Area-Checker" onclick="selectMapZone('Area Checker')" class="col-span-4 cursor-pointer"></div>
-                <div id="wmap-zone-Loading-&-Admin" onclick="selectMapZone('Loading & Admin')" class="col-span-4 cursor-pointer"></div>
+                <div id="wmap-standby-strip" class="sm:col-span-8 rounded-xl bg-white border border-slate-300 p-2.5">
+                  <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1.5">Status Karyawan Standby &amp; Offline</span>
+                  <div id="wmap-standby-avatars" class="flex flex-wrap gap-1.5"></div>
+                </div>
               </div>
             </div>
           </div>
-
-          <!-- Legenda Peta -->
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 px-1">
             <div class="flex flex-wrap items-center gap-3">
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-green-600"></span>Tim Aktif / Berjalan</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Kendala / Terlambat</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Checker / Selesai</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Area Kosong</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-green-600"></span>Aktif Picking/Packing/Checker</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Standby</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Offline</span>
             </div>
-            <span class="text-[10px] text-slate-500">Klik area rak atau avatar tim untuk melihat detail order</span>
+            <span class="text-[10px] text-slate-500">Klik avatar karyawan atau rak untuk melihat detail aktivitas</span>
           </div>
         </div>
 
-        <!-- Panel Detail Kanan -->
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-4">
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
           <div id="wmap-detail-panel">
-            <div class="text-center py-8 text-slate-400 text-xs">
-              Memuat data Warehouse Map...
-            </div>
+            <div class="text-center py-8 text-slate-400 text-xs">Memuat data Live Warehouse Map...</div>
           </div>
         </div>
       </div>
 
-      <!-- SUB-VIEW 2: TABEL DAFTAR ORDER & TIM -->
+      <!-- SUB-VIEW 2: TABEL AKTIVITAS REAL-TIME -->
       <div id="wmap-subview-list" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] border-b border-slate-200">
               <tr>
-                <th class="px-3 py-2.5">Tim &amp; Anggota</th>
-                <th class="px-3 py-2.5">No Order &amp; Outlet</th>
-                <th class="px-3 py-2.5">Area &amp; Tahap</th>
-                <th class="px-3 py-2.5">Progress Item</th>
-                <th class="px-3 py-2.5">Waktu &amp; Durasi</th>
-                <th class="px-3 py-2.5">Status</th>
-                <th class="px-3 py-2.5 text-center">Aksi</th>
+                <th class="px-3 py-2.5">Nama Karyawan</th>
+                <th class="px-3 py-2.5">Nomor TF</th>
+                <th class="px-3 py-2.5">Outlet</th>
+                <th class="px-3 py-2.5">Barang</th>
+                <th class="px-3 py-2.5">Lokasi Rak</th>
+                <th class="px-3 py-2.5">Aktivitas</th>
+                <th class="px-3 py-2.5">Progress</th>
               </tr>
             </thead>
             <tbody id="wmap-orders-table-body" class="divide-y divide-slate-100"></tbody>
@@ -2263,25 +2193,23 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW 3: RIWAYAT & AUDIT TIM -->
+      <!-- SUB-VIEW 3: LOCATION HISTORY -->
       <div id="wmap-subview-audit" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="p-3 sm:p-4 border-b border-slate-100 flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-extrabold text-slate-800">Riwayat Aktivitas &amp; Audit Tim Gudang</h3>
-            <p class="text-[11px] text-slate-500">Mencatat waktu mulai, perubahan anggota, perpindahan area, perubahan aktivitas &amp; status order.</p>
-          </div>
+        <div class="p-3 sm:p-4 border-b border-slate-100">
+          <h3 class="text-sm font-extrabold text-slate-800">Riwayat Perpindahan Lokasi Kerja (Location History)</h3>
+          <p class="text-[11px] text-slate-500">Jejak otomatis perpindahan rak &amp; barang yang diproses tiap karyawan beserta waktu dan nomor TF.</p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] border-b border-slate-200">
               <tr>
                 <th class="px-3 py-2.5">Waktu</th>
-                <th class="px-3 py-2.5">Tim</th>
-                <th class="px-3 py-2.5">No Order</th>
-                <th class="px-3 py-2.5">Petugas</th>
-                <th class="px-3 py-2.5">Peristiwa</th>
-                <th class="px-3 py-2.5">Perubahan</th>
-                <th class="px-3 py-2.5">Area &amp; Catatan</th>
+                <th class="px-3 py-2.5">Karyawan</th>
+                <th class="px-3 py-2.5">Nomor TF</th>
+                <th class="px-3 py-2.5">Lokasi Rak</th>
+                <th class="px-3 py-2.5">Barang</th>
+                <th class="px-3 py-2.5">Aktivitas</th>
+                <th class="px-3 py-2.5 text-right">Qty</th>
               </tr>
             </thead>
             <tbody id="wmap-audit-table-body" class="divide-y divide-slate-100"></tbody>
@@ -3292,13 +3220,30 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">PIC Barang (Nama
-            Karyawan)</label>
-          <select id="barang-pic"
-            class="w-full px-2 py-1 sm:py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
-            <option value="">-- Belum Ditentukan --</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">PIC Barang (Nama
+              Karyawan)</label>
+            <select id="barang-pic"
+              class="w-full px-2 py-1 sm:py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
+              <option value="">-- Belum Ditentukan --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">Lokasi Rak Gudang</label>
+            <input type="text" id="barang-lokasi-rak" list="wmap-rack-datalist" placeholder="Contoh: Rak A"
+              class="w-full px-2 py-1 sm:py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
+            <datalist id="wmap-rack-datalist">
+              <option value="Rak A">
+              <option value="Rak B">
+              <option value="Rak C">
+              <option value="Rak D">
+              <option value="Rak E">
+              <option value="Rak F">
+              <option value="Rak G">
+              <option value="Rak H">
+            </datalist>
+          </div>
         </div>
 
         <div>
@@ -3680,135 +3625,6 @@
   <!-- ============================================================== -->
   <!-- MODAL FORM: TRANSAKSI MUTASI (FLOATING CENTERED & ULTRA-COMPACT) -->
   <!-- ============================================================== -->
-  <!-- MODAL KELOLA TIM WAREHOUSE (ADMIN & SUPERVISOR) -->
-  <div id="modal-team-manager" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <div class="bg-green-900 text-white px-5 py-3.5 flex items-center justify-between">
-        <div>
-          <h3 class="font-extrabold text-sm">Kelola Tim Gudang (Admin &amp; Supervisor)</h3>
-          <p class="text-[11px] text-green-200">Bentuk tim, pilih ketua &amp; anggota dari akun karyawan terdaftar.</p>
-        </div>
-        <button type="button" onclick="closeTeamManagerModal()" class="text-green-200 hover:text-white p-1">✕</button>
-      </div>
-      <div class="p-4 sm:p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-        <form id="form-warehouse-team" onsubmit="handleSaveWarehouseTeam(event)" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
-          <input type="hidden" id="wmap-team-id" value="">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Tim *</label>
-              <input type="text" id="wmap-team-name" required placeholder="Contoh: Tim A"
-                class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Ketua Tim</label>
-              <select id="wmap-team-leader" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600">
-                <option value="">-- Pilih Ketua Tim (Opsional) --</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Area Kerja Default</label>
-              <select id="wmap-team-area" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600">
-                <option value="Rak A">Rak A</option>
-                <option value="Rak B">Rak B</option>
-                <option value="Rak C">Rak C</option>
-                <option value="Rak D">Rak D</option>
-                <option value="Rak E">Rak E</option>
-                <option value="Rak F">Rak F</option>
-                <option value="Rak G">Rak G</option>
-                <option value="Rak H">Rak H</option>
-                <option value="Staging Picking">Staging Picking</option>
-                <option value="Area Packing">Area Packing</option>
-                <option value="Area Checker">Area Checker</option>
-                <option value="Loading & Admin">Loading &amp; Admin</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Lokasi Gudang</label>
-              <select id="wmap-team-warehouse" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600">
-                <option value="Gudang Pusat">Gudang Pusat</option>
-                <option value="Gudang Return">Gudang Return</option>
-                <option value="Gudang Waste">Gudang Waste</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pilih Anggota Tim</label>
-            <div id="wmap-team-members-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto p-2 bg-white rounded-xl border border-slate-200"></div>
-          </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="resetWarehouseTeamForm()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700">Reset</button>
-            <button type="submit" class="px-4 py-1.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold shadow-sm">Simpan Tim</button>
-          </div>
-        </form>
-
-        <div>
-          <h4 class="text-xs font-extrabold text-slate-800 mb-2">Daftar Tim Terdaftar</h4>
-          <div id="wmap-teams-saved-list" class="space-y-2"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL TUGASKAN ORDER KE TIM -->
-  <div id="modal-assign-order" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <div class="bg-green-900 text-white px-5 py-3.5 flex items-center justify-between">
-        <div>
-          <h3 class="font-extrabold text-sm">Tugaskan Order ke Tim</h3>
-          <p class="text-[11px] text-green-200">Hubungkan tim gudang dengan Nomor Order asli dari database.</p>
-        </div>
-        <button type="button" onclick="closeAssignOrderModal()" class="text-green-200 hover:text-white p-1">✕</button>
-      </div>
-      <form onsubmit="handleAssignTeamToOrder(event)" class="p-5 space-y-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Pilih Tim *</label>
-          <select id="wmap-assign-team" required class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600"></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Pilih Nomor Order Asli (TF) *</label>
-          <select id="wmap-assign-tr" required class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Area Kerja</label>
-            <select id="wmap-assign-area" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600">
-              <option value="Rak A">Rak A</option>
-              <option value="Rak B">Rak B</option>
-              <option value="Rak C">Rak C</option>
-              <option value="Rak D">Rak D</option>
-              <option value="Rak E">Rak E</option>
-              <option value="Rak F">Rak F</option>
-              <option value="Rak G">Rak G</option>
-              <option value="Rak H">Rak H</option>
-              <option value="Staging Picking">Staging Picking</option>
-              <option value="Area Packing">Area Packing</option>
-              <option value="Area Checker">Area Checker</option>
-              <option value="Loading & Admin">Loading &amp; Admin</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Status Pekerjaan</label>
-            <select id="wmap-assign-status" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600">
-              <option value="Berjalan">Berjalan</option>
-              <option value="Menunggu">Menunggu</option>
-              <option value="Kendala">Kendala</option>
-              <option value="Selesai">Selesai</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Catatan Penugasan</label>
-          <input type="text" id="wmap-assign-notes" placeholder="Catatan opsional..."
-            class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600">
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAssignOrderModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold shadow-sm">Simpan Penugasan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div id="modal-transaksi"
     class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 transition">
     <div
@@ -5716,6 +5532,7 @@
         document.getElementById('barang-stok-waste').value = item.stokWaste || 0;
         populatePicSuggestions(item.picBarang || '');
         if (document.getElementById('barang-pic')) document.getElementById('barang-pic').value = item.picBarang || '';
+        if (document.getElementById('barang-lokasi-rak')) document.getElementById('barang-lokasi-rak').value = item.lokasiRak || '';
         document.getElementById('barang-catatan').value = item.catatan || '';
         if (sumBox) {
           sumBox.classList.remove('hidden');
@@ -5732,6 +5549,7 @@
         document.getElementById('barang-stok-waste').value = 0;
         populatePicSuggestions('');
         if (document.getElementById('barang-pic')) document.getElementById('barang-pic').value = '';
+        if (document.getElementById('barang-lokasi-rak')) document.getElementById('barang-lokasi-rak').value = '';
         if (sumBox) sumBox.classList.add('hidden');
       }
 
@@ -5766,6 +5584,7 @@
         stokReturn: Number(document.getElementById('barang-stok-return').value) || 0,
         stokWaste: Number(document.getElementById('barang-stok-waste').value) || 0,
         picBarang: document.getElementById('barang-pic') ? document.getElementById('barang-pic').value.trim() : '',
+        lokasiRak: document.getElementById('barang-lokasi-rak') ? document.getElementById('barang-lokasi-rak').value.trim() : '',
         catatan: document.getElementById('barang-catatan').value,
         status: 'Aktif'
       };
@@ -10014,242 +9833,256 @@
     window.handleImportMasterExcelFile = handleImportMasterExcelFile;
 
     // =========================================================================
-    // WAREHOUSE MAP & LIVE TEAM ORDER MONITORING
+    // AUTOMATIC LIVE WAREHOUSE MAP MONITORING
     // =========================================================================
     var wmapState = {
       data: null,
-      selectedArea: 'Rak A',
-      selectedTeamId: null,
-      selectedOrderTr: null,
+      selectedRack: null,
+      selectedEmployeeId: null,
       viewMode: '2d',
       zoom: 1,
-      subView: 'map'
+      subView: 'map',
+      pollTimer: null,
+      heartbeatTimer: null
     };
-
-    function formatWmapDuration(mins) {
-      var m = Number(mins) || 0;
-      if (m < 60) return m + ' mnt';
-      var h = Math.floor(m / 60);
-      var rem = m % 60;
-      return h + 'j ' + rem + 'm';
-    }
 
     function escapeWmapHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function loadWarehouseMapData(forceRefresh) {
+    function startWmapHeartbeatAndPolling() {
+      if (!wmapState.heartbeatTimer) {
+        wmapState.heartbeatTimer = setInterval(function () {
+          if (appState.sessionToken && typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run.withSuccessHandler(function () {}).heartbeatSession(appState.sessionToken);
+          }
+        }, 30000);
+      }
+      if (!wmapState.pollTimer) {
+        wmapState.pollTimer = setInterval(function () {
+          if (appState.sessionToken && appState.activeTab === 'warehousemap') {
+            loadWarehouseMapData(true, true);
+          }
+        }, 15000);
+      }
+    }
+
+    function loadWarehouseMapData(forceRefresh, silent) {
       if (!appState.sessionToken) return;
+      startWmapHeartbeatAndPolling();
       if (!forceRefresh && wmapState.data) {
         renderWarehouseMap();
         return;
       }
       var panel = document.getElementById('wmap-detail-panel');
-      if (panel && !wmapState.data) {
-        panel.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">Memuat data Live Team Monitoring...</div>';
+      if (panel && !wmapState.data && !silent) {
+        panel.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">Memuat data Live Warehouse Map...</div>';
       }
-      var filters = {
-        warehouse: appState.globalGudang === 'Semua' ? 'Semua Gudang' : appState.globalGudang
-      };
       google.script.run
         .withSuccessHandler(function (res) {
           if (res && res.authRequired) return handleSessionExpired(res.message);
           if (!res || !res.success) {
-            showToast((res && res.message) || 'Gagal memuat Warehouse Map.', 'error');
+            if (!silent) showToast((res && res.message) || 'Gagal memuat Warehouse Map.', 'error');
             return;
           }
           wmapState.data = res;
           populateWmapFilterOptions(res);
-          var btnTeam = document.getElementById('btn-wmap-manage-teams');
-          var btnAssign = document.getElementById('btn-wmap-assign-order');
-          if (btnTeam) btnTeam.classList.toggle('hidden', !res.canManageTeams);
-          if (btnAssign) btnAssign.classList.toggle('hidden', !res.canManageTeams);
+          var syncEl = document.getElementById('wmap-last-sync');
+          if (syncEl) syncEl.textContent = 'Update: ' + new Date().toLocaleTimeString('id-ID');
           renderWarehouseMap();
         })
         .withFailureHandler(function (err) {
-          showToast('Error Warehouse Map: ' + (err && err.message ? err.message : err), 'error');
+          if (!silent) showToast('Error Warehouse Map: ' + (err && err.message ? err.message : err), 'error');
         })
-        .getWarehouseMapData(appState.sessionToken, filters);
+        .getWarehouseMapData(appState.sessionToken, {});
     }
 
     function populateWmapFilterOptions(data) {
-      var teamSel = document.getElementById('wmap-filter-team');
-      if (teamSel) {
-        var prevT = teamSel.value || 'Semua';
-        var html = '<option value="Semua">Semua Tim</option>';
-        (data.teams || []).forEach(function (t) {
-          html += '<option value="' + escapeWmapHtml(t.teamId) + '">' + escapeWmapHtml(t.teamName) + '</option>';
+      var empSel = document.getElementById('wmap-filter-employee');
+      if (empSel) {
+        var prevE = empSel.value || 'Semua';
+        var eHtml = '<option value="Semua">Semua Karyawan</option>';
+        (data.employeesStatus || []).forEach(function (e) {
+          eHtml += '<option value="' + escapeWmapHtml(e.employeeId) + '">' + escapeWmapHtml(e.employeeName + ' (' + e.overallStatus + ')') + '</option>';
         });
-        teamSel.innerHTML = html;
-        teamSel.value = prevT;
+        empSel.innerHTML = eHtml;
+        empSel.value = prevE;
       }
-      var outletSel = document.getElementById('wmap-filter-outlet');
-      if (outletSel) {
-        var prevO = outletSel.value || '';
-        var outlets = {};
-        (data.availableOrders || []).forEach(function (o) {
-          if (o.destinationBranch && o.destinationBranch !== '-') outlets[o.destinationBranch] = true;
+      var rackSel = document.getElementById('wmap-filter-rack');
+      if (rackSel) {
+        var prevR = rackSel.value || 'Semua';
+        var rHtml = '<option value="Semua">Semua Lokasi Rak</option>';
+        (data.rackZones || []).forEach(function (r) {
+          rHtml += '<option value="' + escapeWmapHtml(r.rackName) + '">' + escapeWmapHtml(r.rackName) + '</option>';
         });
-        var oHtml = '<option value="">Semua Outlet Tujuan</option>';
-        Object.keys(outlets).sort().forEach(function (out) {
-          oHtml += '<option value="' + escapeWmapHtml(out) + '">' + escapeWmapHtml(out) + '</option>';
-        });
-        outletSel.innerHTML = oHtml;
-        outletSel.value = prevO;
+        rackSel.innerHTML = rHtml;
+        rackSel.value = prevR;
       }
     }
 
-    function getFilteredWmapAssignments() {
-      if (!wmapState.data) return [];
-      var fTeam = (document.getElementById('wmap-filter-team') || {}).value || 'Semua';
-      var fOrder = String((document.getElementById('wmap-filter-order') || {}).value || '').trim().toLowerCase();
-      var fOutlet = String((document.getElementById('wmap-filter-outlet') || {}).value || '').trim().toLowerCase();
-      var fAct = (document.getElementById('wmap-filter-activity') || {}).value || 'Semua';
-      var fStatus = (document.getElementById('wmap-filter-status') || {}).value || 'Semua';
-      var fWh = appState.globalGudang || 'Semua';
+    function getStatusBadgeClass(status) {
+      if (status === 'Aktif Picking') return 'bg-green-100 text-green-800 border-green-200';
+      if (status === 'Aktif Packing') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (status === 'Aktif Checker') return 'bg-blue-100 text-blue-800 border-blue-200';
+      if (status === 'Aktif Outbound') return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+      if (status === 'Standby') return 'bg-sky-100 text-sky-800 border-sky-200';
+      if (status === 'Selesai') return 'bg-teal-100 text-teal-800 border-teal-200';
+      return 'bg-slate-200 text-slate-600 border-slate-300';
+    }
 
-      return (wmapState.data.assignments || []).filter(function (a) {
-        if (fWh !== 'Semua' && a.warehouseLocation !== fWh) return false;
-        if (fTeam !== 'Semua' && a.teamId !== fTeam) return false;
-        if (fOrder && a.noTransferRequest.toLowerCase().indexOf(fOrder) === -1 && a.destinationBranch.toLowerCase().indexOf(fOrder) === -1) return false;
-        if (fOutlet && a.destinationBranch.toLowerCase().indexOf(fOutlet) === -1) return false;
-        if (fAct !== 'Semua' && a.activityType.toLowerCase() !== fAct.toLowerCase()) return false;
-        if (fStatus !== 'Semua') {
-          if (fStatus === 'Terlambat / Kendala' && !a.hasIssue) return false;
-          if (fStatus !== 'Terlambat / Kendala' && a.workStatus.toLowerCase() !== fStatus.toLowerCase()) return false;
-        }
+    function getFilteredActivities() {
+      if (!wmapState.data) return [];
+      var fEmp = (document.getElementById('wmap-filter-employee') || {}).value || 'Semua';
+      var fOrder = String((document.getElementById('wmap-filter-order') || {}).value || '').trim().toLowerCase();
+      var fRack = (document.getElementById('wmap-filter-rack') || {}).value || 'Semua';
+      var fStatus = (document.getElementById('wmap-filter-status') || {}).value || 'Semua';
+
+      return (wmapState.data.activities || []).filter(function (a) {
+        if (fEmp !== 'Semua' && a.employeeId.toLowerCase() !== fEmp.toLowerCase()) return false;
+        if (fRack !== 'Semua' && a.currentRack !== fRack) return false;
+        if (fStatus !== 'Semua' && a.activityStatus !== fStatus) return false;
+        if (fOrder && a.noTransferRequest.toLowerCase().indexOf(fOrder) === -1 &&
+            a.outletName.toLowerCase().indexOf(fOrder) === -1 &&
+            a.currentNamaBarang.toLowerCase().indexOf(fOrder) === -1) return false;
         return true;
       });
     }
 
     function renderWarehouseMap() {
       if (!wmapState.data) return;
-      var filtered = getFilteredWmapAssignments();
+      var kpi = wmapState.data.kpi || {};
+      var setTxt = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = String(val || 0); };
+      setTxt('wmap-kpi-total-orders', kpi.totalOrders);
+      setTxt('wmap-kpi-inprogress', kpi.inProgressOrders);
+      setTxt('wmap-kpi-notstarted', kpi.notStartedOrders);
+      setTxt('wmap-kpi-donepick', kpi.completedPickingOrders);
+      setTxt('wmap-kpi-emp-active', kpi.activeEmployees);
+      setTxt('wmap-kpi-emp-standby', kpi.standbyEmployees);
+      setTxt('wmap-kpi-emp-offline', kpi.offlineEmployees);
 
-      // Hitung KPI unik per order agar multi-tim tidak menggandakan order
-      var uniqOrders = {};
-      filtered.forEach(function (a) {
-        var k = a.noTransferRequest.toUpperCase();
-        if (!uniqOrders[k]) uniqOrders[k] = a;
-      });
-      var orderList = Object.values(uniqOrders);
-      var activeTeamsCount = new Set(filtered.filter(function (a) { return a.workStatus !== 'Selesai'; }).map(function (a) { return a.teamId; })).size;
-      var pickPackCount = orderList.filter(function (o) { return o.activityType === 'Picking' || o.activityType === 'Packing'; }).length;
-      var checkFinishCount = orderList.filter(function (o) { return o.activityType === 'Checker' || o.activityType === 'Finish'; }).length;
-      var issueCount = orderList.filter(function (o) { return o.hasIssue; }).length;
+      var filteredActs = getFilteredActivities();
+      var fRack = (document.getElementById('wmap-filter-rack') || {}).value || 'Semua';
 
-      var kpiActive = document.getElementById('wmap-kpi-active');
-      var kpiPickPack = document.getElementById('wmap-kpi-pickpack');
-      var kpiCheckFinish = document.getElementById('wmap-kpi-checkfinish');
-      var kpiIssues = document.getElementById('wmap-kpi-issues');
-      var kpiUnassigned = document.getElementById('wmap-kpi-unassigned');
-      if (kpiActive) kpiActive.textContent = activeTeamsCount + ' / ' + orderList.length;
-      if (kpiPickPack) kpiPickPack.textContent = String(pickPackCount);
-      if (kpiCheckFinish) kpiCheckFinish.textContent = String(checkFinishCount);
-      if (kpiIssues) kpiIssues.textContent = String(issueCount);
-      if (kpiUnassigned) kpiUnassigned.textContent = ((wmapState.data.kpi && wmapState.data.kpi.unassignedOrdersCount) || 0) + ' order belum ditugaskan';
+      // Render Rak Gudang & Avatar Karyawan
+      var racksDiv = document.getElementById('wmap-racks-container');
+      if (racksDiv) {
+        var rHtml = '';
+        (wmapState.data.rackZones || []).forEach(function (z) {
+          if (fRack !== 'Semua' && z.rackName !== fRack) return;
+          var workersHere = filteredActs.filter(function (a) { return a.activityStatus !== 'Selesai' && a.currentRack === z.rackName; });
+          var isSelected = wmapState.selectedRack === z.rackName && !wmapState.selectedEmployeeId;
+          var cardClass = z.isUnmapped
+            ? 'bg-amber-50/80 border-amber-300 text-amber-950'
+            : (workersHere.length > 0 ? 'bg-green-800 border-green-900 text-white' : 'bg-white border-slate-300 text-slate-800');
+          if (isSelected) cardClass += ' ring-2 ring-green-500 ring-offset-2';
 
-      // Render zona peta
-      (wmapState.data.areaZones || []).forEach(function (zone) {
-        var domId = 'wmap-zone-' + zone.areaName.replace(/\s+/g, '-');
-        var el = document.getElementById(domId);
-        if (!el) return;
+          var avatarsHtml = '';
+          workersHere.forEach(function (w) {
+            var initials = escapeWmapHtml((w.employeeName || 'K').split(' ').map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase());
+            avatarsHtml += '<button type="button" onclick="event.stopPropagation(); selectWmapEmployee(\'' + escapeWmapHtml(w.employeeId) + '\', \'' + escapeWmapHtml(z.rackName) + '\')" ' +
+              'title="' + escapeWmapHtml(w.employeeName + ' | ' + w.noTransferRequest + ' | ' + w.currentNamaBarang) + '" ' +
+              'class="px-2 py-0.5 rounded-full bg-white text-green-900 border border-green-400 text-[10px] font-extrabold shadow-sm hover:scale-105 transition flex items-center gap-1">' +
+              '<span class="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse"></span>' +
+              initials + ' · ' + escapeWmapHtml(w.noTransferRequest.slice(-4)) +
+              '</button>';
+          });
 
-        var zoneAssigns = filtered.filter(function (a) { return a.workArea === zone.areaName; });
-        var hasIssue = zoneAssigns.some(function (a) { return a.hasIssue; });
-        var hasActive = zoneAssigns.some(function (a) { return a.workStatus !== 'Selesai'; });
-        var isSelected = wmapState.selectedArea === zone.areaName && !wmapState.selectedTeamId;
+          rHtml += '<div onclick="selectWmapRack(\'' + escapeWmapHtml(z.rackName) + '\')" class="rounded-xl border-2 p-2.5 shadow-sm cursor-pointer transition flex flex-col justify-between min-h-[90px] ' + cardClass + '">' +
+            '<div class="flex items-center justify-between gap-1">' +
+              '<span class="text-xs font-extrabold">' + escapeWmapHtml(z.rackName) + '</span>' +
+              '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (workersHere.length > 0 ? 'bg-emerald-400 text-green-950' : 'bg-slate-100 text-slate-600') + '">' +
+                (workersHere.length > 0 ? workersHere.length + ' Aktif' : z.itemCount + ' SKU') +
+              '</span>' +
+            '</div>' +
+            '<div class="mt-2 flex flex-wrap gap-1">' +
+              (avatarsHtml || '<span class="text-[9px] opacity-70">' + (z.itemCount > 0 ? (z.totalUnits + ' unit stok') : 'Belum ada barang') + '</span>') +
+            '</div>' +
+          '</div>';
+        });
+        racksDiv.innerHTML = rHtml;
+      }
 
-        var bgClass = 'bg-white border-slate-300 text-slate-800';
-        var badgeHtml = '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] font-bold">Kosong</span>';
-        if (hasIssue) {
-          bgClass = 'bg-amber-50 border-amber-400 text-amber-950';
-          badgeHtml = '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-bold">Kendala</span>';
-        } else if (hasActive) {
-          bgClass = 'bg-green-800 border-green-900 text-white';
-          badgeHtml = '<span class="px-1.5 py-0.5 rounded bg-emerald-400 text-green-950 text-[9px] font-bold">' + zoneAssigns.length + ' Order</span>';
-        } else if (zoneAssigns.length > 0) {
-          bgClass = 'bg-blue-50 border-blue-300 text-blue-950';
-          badgeHtml = '<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-bold">Selesai</span>';
-        }
-
-        var ringClass = isSelected ? ' ring-2 ring-green-500 ring-offset-2' : ' hover:brightness-95';
-        var avatarsHtml = '';
-        var seenTeams = {};
-        zoneAssigns.forEach(function (a) {
-          if (seenTeams[a.teamId]) return;
-          seenTeams[a.teamId] = true;
-          var initial = escapeWmapHtml((a.teamName || 'T').replace(/^Tim\s+/i, '').slice(0, 2).toUpperCase());
-          avatarsHtml += '<button type="button" onclick="event.stopPropagation(); selectMapTeam(\'' + escapeWmapHtml(a.teamId) + '\', \'' + escapeWmapHtml(zone.areaName) + '\')" ' +
-            'title="' + escapeWmapHtml(a.teamName + ' - ' + a.noTransferRequest) + '" ' +
-            'class="px-1.5 py-0.5 rounded-full bg-white text-green-900 border border-green-400 text-[9px] font-extrabold shadow-sm hover:scale-105 transition flex items-center gap-1">' +
-            '<span class="w-1.5 h-1.5 rounded-full ' + (a.hasIssue ? 'bg-amber-500' : 'bg-green-600 animate-pulse') + '"></span>' +
-            initial + ' · ' + escapeWmapHtml(a.noTransferRequest.slice(-4)) +
+      // Render Standby & Offline Strip
+      var strip = document.getElementById('wmap-standby-avatars');
+      if (strip) {
+        var fEmp = (document.getElementById('wmap-filter-employee') || {}).value || 'Semua';
+        var fStatus = (document.getElementById('wmap-filter-status') || {}).value || 'Semua';
+        var emps = (wmapState.data.employeesStatus || []).filter(function (e) {
+          if (fEmp !== 'Semua' && e.employeeId.toLowerCase() !== fEmp.toLowerCase()) return false;
+          if (fStatus !== 'Semua' && e.overallStatus !== fStatus) return false;
+          return e.overallStatus === 'Standby' || e.overallStatus === 'Offline';
+        });
+        var sHtml = '';
+        emps.forEach(function (e) {
+          var badgeCls = e.overallStatus === 'Standby' ? 'bg-sky-50 text-sky-800 border-sky-200' : 'bg-slate-100 text-slate-500 border-slate-200';
+          sHtml += '<button type="button" onclick="selectWmapEmployee(\'' + escapeWmapHtml(e.employeeId) + '\', null)" ' +
+            'class="px-2 py-1 rounded-full border text-[10px] font-bold flex items-center gap-1 hover:brightness-95 transition ' + badgeCls + '">' +
+            '<span class="w-1.5 h-1.5 rounded-full ' + (e.overallStatus === 'Standby' ? 'bg-sky-500' : 'bg-slate-400') + '"></span>' +
+            escapeWmapHtml(e.employeeName) + ' (' + e.overallStatus + ')' +
             '</button>';
         });
+        strip.innerHTML = sHtml || '<span class="text-[10px] text-slate-400">Semua karyawan sedang aktif bekerja.</span>';
+      }
 
-        el.className = 'rounded-xl border-2 p-2.5 shadow-sm transition cursor-pointer flex flex-col justify-between min-h-[76px] ' + bgClass + ringClass;
-        el.innerHTML =
-          '<div class="flex items-center justify-between gap-1">' +
-            '<span class="text-xs font-extrabold tracking-tight">' + escapeWmapHtml(zone.areaName) + '</span>' +
-            badgeHtml +
-          '</div>' +
-          '<div class="mt-2 flex flex-wrap gap-1">' +
-            (avatarsHtml || '<span class="text-[9px] opacity-70">' + (zone.isRack ? (zone.totalUnits + ' unit di rak') : 'Belum ada tim') + '</span>') +
-          '</div>';
-      });
-
-      renderWmapDetailPanel(filtered);
-      renderWmapOrdersTable(filtered);
-      renderWmapAuditTable();
+      renderWmapDetailPanel(filteredActs);
+      renderWmapRealTimeTable(filteredActs);
+      renderWmapLocationHistory();
     }
 
-    function selectMapZone(areaName) {
-      wmapState.selectedArea = areaName;
-      wmapState.selectedTeamId = null;
+    function selectWmapRack(rackName) {
+      wmapState.selectedRack = rackName;
+      wmapState.selectedEmployeeId = null;
       renderWarehouseMap();
     }
 
-    function selectMapTeam(teamId, areaName) {
-      wmapState.selectedTeamId = teamId;
-      if (areaName) wmapState.selectedArea = areaName;
+    function selectWmapEmployee(empId, rackName) {
+      wmapState.selectedEmployeeId = empId;
+      if (rackName) wmapState.selectedRack = rackName;
       renderWarehouseMap();
     }
 
-    function renderWmapDetailPanel(filtered) {
+    function renderWmapDetailPanel(filteredActs) {
       var panel = document.getElementById('wmap-detail-panel');
       if (!panel || !wmapState.data) return;
 
-      var items = filtered.filter(function (a) {
-        if (wmapState.selectedTeamId) return a.teamId === wmapState.selectedTeamId;
-        return a.workArea === wmapState.selectedArea;
-      });
-
-      var zoneInfo = (wmapState.data.areaZones || []).find(function (z) { return z.areaName === wmapState.selectedArea; });
-      var titleLabel = wmapState.selectedTeamId
-        ? ((wmapState.data.teams || []).find(function (t) { return t.teamId === wmapState.selectedTeamId; })?.teamName || wmapState.selectedTeamId)
-        : wmapState.selectedArea;
-
-      var html = '<div class="flex items-center justify-between border-b border-slate-100 pb-3">' +
-        '<div>' +
-          '<span class="text-[10px] font-bold uppercase text-green-700">' + (wmapState.selectedTeamId ? 'Detail Tim Aktif' : 'Detail Area Kerja') + '</span>' +
-          '<h3 class="text-base font-extrabold text-slate-900">' + escapeWmapHtml(titleLabel) + '</h3>' +
-        '</div>' +
-        (wmapState.selectedTeamId ? '<button type="button" onclick="selectMapZone(\'' + escapeWmapHtml(wmapState.selectedArea) + '\')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline">Lihat Area</button>' : '') +
-      '</div>';
-
-      if (items.length === 0) {
-        html += '<div class="py-5 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">' +
-          '<p class="text-xs font-bold text-slate-600">Tidak ada order aktif di ' + escapeWmapHtml(titleLabel) + '</p>' +
-          '<p class="text-[11px] text-slate-400 mt-1">Gunakan tombol "Tugaskan Order" atau proses Picking/Packing untuk mencatat tim secara otomatis.</p>' +
+      if (wmapState.selectedEmployeeId) {
+        var emp = (wmapState.data.employeesStatus || []).find(function (e) { return e.employeeId.toLowerCase() === wmapState.selectedEmployeeId.toLowerCase(); });
+        if (!emp) return;
+        var html = '<div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">' +
+          '<div>' +
+            '<span class="text-[10px] font-bold uppercase text-green-700">Detail Aktivitas Karyawan</span>' +
+            '<h3 class="text-base font-extrabold text-slate-900">' + escapeWmapHtml(emp.employeeName) + '</h3>' +
+          '</div>' +
+          '<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + getStatusBadgeClass(emp.overallStatus) + '">' + escapeWmapHtml(emp.overallStatus) + '</span>' +
         '</div>';
-        if (zoneInfo && zoneInfo.sampleItems && zoneInfo.sampleItems.length > 0) {
-          html += '<div class="space-y-1.5 pt-2">' +
-            '<h4 class="text-xs font-bold text-slate-700">Daftar Barang di ' + escapeWmapHtml(zoneInfo.areaName) + '</h4>';
-          zoneInfo.sampleItems.forEach(function (it) {
-            html += '<div class="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">' +
-              '<span class="truncate font-medium text-slate-700">' + escapeWmapHtml(it.namaBarang) + '</span>' +
-              '<span class="font-bold text-slate-900 ml-2">' + it.totalStok + ' ' + escapeWmapHtml(it.satuan) + '</span>' +
+
+        var orders = emp.allOrders || [];
+        if (orders.length === 0) {
+          html += '<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">' +
+            'Belum ada aktivitas Picking/Packing/Checker yang tercatat untuk karyawan ini.' +
+          '</div>';
+        } else {
+          html += '<div class="space-y-3">';
+          orders.forEach(function (a) {
+            html += '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">' +
+              '<div class="flex items-center justify-between">' +
+                '<span class="text-xs font-extrabold text-green-900">' + escapeWmapHtml(a.noTransferRequest) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + getStatusBadgeClass(a.activityStatus) + '">' + escapeWmapHtml(a.activityStatus) + '</span>' +
+              '</div>' +
+              '<div class="text-[11px] font-semibold text-slate-700">Outlet: ' + escapeWmapHtml(a.outletName) + '</div>' +
+              '<div>' +
+                '<div class="flex justify-between text-[11px] font-bold mb-1">' +
+                  '<span class="text-slate-600">Progress (' + a.doneItems + '/' + a.totalItems + ' selesai, ' + a.remainingItems + ' belum)</span>' +
+                  '<span class="text-green-800">' + a.progressPct + '%</span>' +
+                '</div>' +
+                '<div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-green-600 rounded-full" style="width:' + a.progressPct + '%"></div></div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 gap-1 text-[11px] text-slate-600 pt-1">' +
+                '<div><span class="font-bold text-slate-800">Barang Sedang Disiapkan:</span> ' + escapeWmapHtml(a.currentNamaBarang) + '</div>' +
+                '<div><span class="font-bold text-slate-800">Lokasi Rak Saat Ini:</span> ' + escapeWmapHtml(a.currentRack) + '</div>' +
+                '<div><span class="font-bold text-slate-800">Barang Pertama Diproses:</span> ' + escapeWmapHtml(a.firstNamaBarang) + '</div>' +
+                '<div><span class="font-bold text-slate-800">Waktu Mulai Picking:</span> ' + escapeWmapHtml(a.startedAt) + '</div>' +
+              '</div>' +
             '</div>';
           });
           html += '</div>';
@@ -10258,126 +10091,92 @@
         return;
       }
 
-      // Kelompokkan jika ada multi-tim pada order yang sama atau 1 tim banyak order
-      items.forEach(function (a) {
-        var relatedTeams = (wmapState.data.assignments || [])
-          .filter(function (x) { return x.noTransferRequest.toUpperCase() === a.noTransferRequest.toUpperCase(); })
-          .map(function (x) { return x.teamName; });
-        var uniqTeams = Array.from(new Set(relatedTeams));
-        var memberNames = (a.members || []).map(function (m) {
-          return m.namaLengkap + (m.roleInTeam === 'Ketua' ? ' (Ketua)' : '');
-        }).join(', ') || '-';
+      // Detail Rak terpilih
+      var rackName = wmapState.selectedRack || ((wmapState.data.rackZones[0] && wmapState.data.rackZones[0].rackName) || 'Rak A');
+      var zone = (wmapState.data.rackZones || []).find(function (z) { return z.rackName === rackName; });
+      var workers = filteredActs.filter(function (a) { return a.activityStatus !== 'Selesai' && a.currentRack === rackName; });
 
-        var statusBadge = a.hasIssue
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">' + escapeWmapHtml(a.workStatus) + '</span>'
-          : (a.workStatus === 'Selesai'
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Selesai</span>'
-            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800">' + escapeWmapHtml(a.workStatus) + '</span>');
+      var rHtml = '<div class="border-b border-slate-100 pb-3 mb-3">' +
+        '<span class="text-[10px] font-bold uppercase text-green-700">Detail Lokasi Rak</span>' +
+        '<h3 class="text-base font-extrabold text-slate-900">' + escapeWmapHtml(rackName) + '</h3>' +
+      '</div>';
 
-        html += '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">' +
-          '<div class="flex items-start justify-between gap-2">' +
-            '<div>' +
-              '<div class="flex items-center gap-1.5 flex-wrap">' +
-                '<span class="text-xs font-extrabold text-green-900">' + escapeWmapHtml(a.noTransferRequest) + '</span>' +
-                '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">' + escapeWmapHtml(a.activityType) + '</span>' +
-              '</div>' +
-              '<p class="text-[11px] font-semibold text-slate-700 mt-0.5">' + escapeWmapHtml(a.destinationBranch) + '</p>' +
+      if (workers.length > 0) {
+        rHtml += '<div class="space-y-2.5 mb-3"><h4 class="text-xs font-bold text-slate-700">Karyawan Aktif di Rak Ini</h4>';
+        workers.forEach(function (w) {
+          rHtml += '<div onclick="selectWmapEmployee(\'' + escapeWmapHtml(w.employeeId) + '\', \'' + escapeWmapHtml(rackName) + '\')" class="p-2.5 rounded-xl border border-green-200 bg-green-50/70 cursor-pointer hover:bg-green-100/70 transition">' +
+            '<div class="flex items-center justify-between">' +
+              '<span class="text-xs font-extrabold text-slate-900">' + escapeWmapHtml(w.employeeName) + '</span>' +
+              '<span class="text-[10px] font-bold text-green-800">' + w.progressPct + '%</span>' +
             '</div>' +
-            statusBadge +
-          '</div>' +
-
-          '<div>' +
-            '<div class="flex justify-between text-[11px] font-bold mb-1">' +
-              '<span class="text-slate-600">Progress Item (' + a.doneItems + '/' + a.totalItems + ' selesai, ' + a.remainingItems + ' sisa)</span>' +
-              '<span class="text-green-800">' + a.progressPct + '%</span>' +
-            '</div>' +
-            '<div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">' +
-              '<div class="h-full ' + (a.hasIssue ? 'bg-amber-500' : 'bg-green-600') + ' rounded-full transition-all" style="width:' + a.progressPct + '%"></div>' +
-            '</div>' +
-          '</div>' +
-
-          '<div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">' +
-            '<div><span class="font-bold text-slate-800">Tim:</span> ' + escapeWmapHtml(uniqTeams.join(', ')) + '</div>' +
-            '<div><span class="font-bold text-slate-800">Ketua:</span> ' + escapeWmapHtml(a.leaderName) + '</div>' +
-            '<div class="col-span-2"><span class="font-bold text-slate-800">Anggota:</span> ' + escapeWmapHtml(memberNames) + '</div>' +
-            '<div><span class="font-bold text-slate-800">Area:</span> ' + escapeWmapHtml(a.workArea) + '</div>' +
-            '<div><span class="font-bold text-slate-800">Durasi:</span> ' + formatWmapDuration(a.durationMinutes) + '</div>' +
-            '<div class="col-span-2"><span class="font-bold text-slate-800">Mulai:</span> ' + escapeWmapHtml(a.startedAt || '-') + '</div>' +
+            '<div class="text-[11px] text-slate-700 mt-0.5">' + escapeWmapHtml(w.noTransferRequest) + ' · ' + escapeWmapHtml(w.outletName) + '</div>' +
+            '<div class="text-[10px] text-slate-500">Menyiapkan: ' + escapeWmapHtml(w.currentNamaBarang) + '</div>' +
           '</div>';
+        });
+        rHtml += '</div>';
+      } else {
+        rHtml += '<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 mb-3">Tidak ada karyawan yang sedang memproses barang di ' + escapeWmapHtml(rackName) + '.</div>';
+      }
 
-        if (wmapState.data.canManageTeams) {
-          html += '<div class="flex items-center gap-1.5 pt-1 border-t border-slate-200/80">' +
-            '<button type="button" onclick="handleQuickUpdateAssignment(' + a.id + ', \'Berjalan\')" class="flex-1 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-green-50">Berjalan</button>' +
-            '<button type="button" onclick="handleQuickUpdateAssignment(' + a.id + ', \'Kendala\')" class="flex-1 py-1 rounded-lg bg-white border border-amber-300 text-[10px] font-bold text-amber-800 hover:bg-amber-50">Tandai Kendala</button>' +
-            '<button type="button" onclick="handleQuickUpdateAssignment(' + a.id + ', \'Selesai\')" class="flex-1 py-1 rounded-lg bg-green-700 text-[10px] font-bold text-white hover:bg-green-800">Selesai</button>' +
+      if (zone && zone.sampleItems && zone.sampleItems.length > 0) {
+        rHtml += '<div class="space-y-1.5"><h4 class="text-xs font-bold text-slate-700">Barang di ' + escapeWmapHtml(rackName) + '</h4>';
+        zone.sampleItems.forEach(function (it) {
+          rHtml += '<div class="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">' +
+            '<span class="truncate font-medium text-slate-700">' + escapeWmapHtml(it.namaBarang) + '</span>' +
+            '<span class="font-bold text-slate-900 ml-2">' + it.totalStok + ' ' + escapeWmapHtml(it.satuan) + '</span>' +
           '</div>';
-        }
-        html += '</div>';
-      });
-
-      panel.innerHTML = html;
+        });
+        rHtml += '</div>';
+      }
+      panel.innerHTML = rHtml;
     }
 
-    function renderWmapOrdersTable(filtered) {
+    function renderWmapRealTimeTable(filteredActs) {
       var tbody = document.getElementById('wmap-orders-table-body');
       if (!tbody) return;
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Belum ada penugasan tim yang cocok dengan filter.</td></tr>';
+      if (filteredActs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Belum ada aktivitas karyawan yang tercatat pada Picking List.</td></tr>';
         return;
       }
       var html = '';
-      filtered.forEach(function (a) {
-        var memberCount = (a.members || []).length;
-        html += '<tr class="hover:bg-slate-50">' +
+      filteredActs.forEach(function (a) {
+        html += '<tr class="hover:bg-slate-50 cursor-pointer" onclick="switchWmapSubView(\'map\'); selectWmapEmployee(\'' + escapeWmapHtml(a.employeeId) + '\', \'' + escapeWmapHtml(a.currentRack) + '\')">' +
+          '<td class="px-3 py-2.5 font-bold text-slate-900">' + escapeWmapHtml(a.employeeName) + '</td>' +
+          '<td class="px-3 py-2.5 font-bold text-green-900">' + escapeWmapHtml(a.noTransferRequest) + '</td>' +
+          '<td class="px-3 py-2.5 text-slate-700">' + escapeWmapHtml(a.outletName) + '</td>' +
+          '<td class="px-3 py-2.5 text-slate-800">' + escapeWmapHtml(a.currentNamaBarang) + '</td>' +
+          '<td class="px-3 py-2.5 font-semibold text-slate-700">' + escapeWmapHtml(a.currentRack) + '</td>' +
+          '<td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + getStatusBadgeClass(a.activityStatus) + '">' + escapeWmapHtml(a.activityStatus) + '</span></td>' +
           '<td class="px-3 py-2.5">' +
-            '<div class="font-bold text-slate-900">' + escapeWmapHtml(a.teamName) + '</div>' +
-            '<div class="text-[10px] text-slate-500">Ketua: ' + escapeWmapHtml(a.leaderName) + ' (' + memberCount + ' org)</div>' +
-          '</td>' +
-          '<td class="px-3 py-2.5">' +
-            '<div class="font-bold text-green-900">' + escapeWmapHtml(a.noTransferRequest) + '</div>' +
-            '<div class="text-[10px] text-slate-500">' + escapeWmapHtml(a.destinationBranch) + '</div>' +
-          '</td>' +
-          '<td class="px-3 py-2.5">' +
-            '<div class="font-semibold text-slate-800">' + escapeWmapHtml(a.workArea) + '</div>' +
-            '<div class="text-[10px] text-slate-500">Tahap: ' + escapeWmapHtml(a.activityType) + '</div>' +
-          '</td>' +
-          '<td class="px-3 py-2.5">' +
-            '<div class="font-bold text-slate-800">' + a.progressPct + '% (' + a.doneItems + '/' + a.totalItems + ' item)</div>' +
-            '<div class="w-24 h-1.5 bg-slate-200 rounded-full mt-1 overflow-hidden"><div class="h-full bg-green-600" style="width:' + a.progressPct + '%"></div></div>' +
-          '</td>' +
-          '<td class="px-3 py-2.5">' +
-            '<div class="text-slate-700">' + escapeWmapHtml(a.startedAt || '-') + '</div>' +
-            '<div class="text-[10px] text-slate-500">Durasi: ' + formatWmapDuration(a.durationMinutes) + '</div>' +
-          '</td>' +
-          '<td class="px-3 py-2.5">' +
-            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (a.hasIssue ? 'bg-amber-100 text-amber-800' : (a.workStatus === 'Selesai' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800')) + '">' + escapeWmapHtml(a.workStatus) + '</span>' +
-          '</td>' +
-          '<td class="px-3 py-2.5 text-center">' +
-            '<button type="button" onclick="switchWmapSubView(\'map\'); selectMapTeam(\'' + escapeWmapHtml(a.teamId) + '\', \'' + escapeWmapHtml(a.workArea) + '\')" class="px-2.5 py-1 rounded-lg bg-green-50 text-green-800 font-bold text-[11px] hover:bg-green-100">Lihat di Peta</button>' +
+            '<div class="font-bold text-slate-800">' + a.progressPct + '% (' + a.doneItems + '/' + a.totalItems + ')</div>' +
+            '<div class="w-20 h-1.5 bg-slate-200 rounded-full mt-1 overflow-hidden"><div class="h-full bg-green-600" style="width:' + a.progressPct + '%"></div></div>' +
           '</td>' +
         '</tr>';
       });
       tbody.innerHTML = html;
     }
 
-    function renderWmapAuditTable() {
+    function renderWmapLocationHistory() {
       var tbody = document.getElementById('wmap-audit-table-body');
       if (!tbody || !wmapState.data) return;
-      var logs = wmapState.data.auditLogs || [];
+      var fEmp = (document.getElementById('wmap-filter-employee') || {}).value || 'Semua';
+      var logs = (wmapState.data.locationHistory || []).filter(function (l) {
+        return fEmp === 'Semua' || l.employeeId.toLowerCase() === fEmp.toLowerCase();
+      });
       if (logs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Belum ada riwayat aktivitas tim.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Belum ada riwayat perpindahan lokasi rak.</td></tr>';
         return;
       }
       var html = '';
       logs.forEach(function (l) {
         html += '<tr class="hover:bg-slate-50">' +
           '<td class="px-3 py-2 text-slate-600 whitespace-nowrap">' + escapeWmapHtml(l.timestamp) + '</td>' +
-          '<td class="px-3 py-2 font-bold text-slate-800">' + escapeWmapHtml(l.teamName) + '</td>' +
+          '<td class="px-3 py-2 font-bold text-slate-900">' + escapeWmapHtml(l.employeeName) + '</td>' +
           '<td class="px-3 py-2 font-semibold text-green-900">' + escapeWmapHtml(l.noTransferRequest) + '</td>' +
-          '<td class="px-3 py-2 text-slate-700">' + escapeWmapHtml(l.employeeId) + '</td>' +
-          '<td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">' + escapeWmapHtml(l.eventType) + '</span></td>' +
-          '<td class="px-3 py-2 text-slate-600">' + escapeWmapHtml(l.oldValue) + ' → <strong>' + escapeWmapHtml(l.newValue) + '</strong></td>' +
-          '<td class="px-3 py-2 text-slate-600">' + escapeWmapHtml(l.workArea) + ' · ' + escapeWmapHtml(l.note) + '</td>' +
+          '<td class="px-3 py-2 font-bold text-slate-800">' + escapeWmapHtml(l.lokasiRak) + '</td>' +
+          '<td class="px-3 py-2 text-slate-700">' + escapeWmapHtml(l.namaBarang) + '</td>' +
+          '<td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + getStatusBadgeClass(l.activityStatus) + '">' + escapeWmapHtml(l.activityStatus) + '</span></td>' +
+          '<td class="px-3 py-2 text-right font-bold text-slate-800">' + l.qtyProcessed + '</td>' +
         '</tr>';
       });
       tbody.innerHTML = html;
@@ -10404,9 +10203,7 @@
       var grid = document.getElementById('wmap-floor-grid');
       var b2 = document.getElementById('btn-wmap-mode-2d');
       var b3 = document.getElementById('btn-wmap-mode-3d');
-      if (grid) {
-        grid.style.transform = mode === '3d' ? 'perspective(1100px) rotateX(18deg) scale(0.96)' : 'none';
-      }
+      if (grid) grid.style.transform = mode === '3d' ? 'perspective(1100px) rotateX(18deg) scale(0.96)' : 'none';
       if (b2 && b3) {
         b2.className = mode === '2d' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-green-50 text-green-800 border border-green-300' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200';
         b3.className = mode === '3d' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-green-50 text-green-800 border border-green-300' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200';
@@ -10419,180 +10216,13 @@
       if (wrap) wrap.style.transform = 'scale(' + wmapState.zoom + ')';
     }
 
-    function openTeamManagerModal() {
-      if (!wmapState.data) return;
-      resetWarehouseTeamForm();
-      renderTeamManagerOptions();
-      document.getElementById('modal-team-manager').classList.remove('hidden');
-    }
-
-    function closeTeamManagerModal() {
-      document.getElementById('modal-team-manager').classList.add('hidden');
-    }
-
-    function resetWarehouseTeamForm() {
-      document.getElementById('wmap-team-id').value = '';
-      document.getElementById('wmap-team-name').value = '';
-      document.getElementById('wmap-team-leader').value = '';
-      document.getElementById('wmap-team-area').value = 'Rak A';
-      document.getElementById('wmap-team-warehouse').value = 'Gudang Pusat';
-      document.querySelectorAll('.wmap-member-chk').forEach(function (c) { c.checked = false; });
-    }
-
-    function renderTeamManagerOptions() {
-      var emps = (wmapState.data && wmapState.data.employees) || [];
-      var leadSel = document.getElementById('wmap-team-leader');
-      if (leadSel) {
-        var lHtml = '<option value="">-- Pilih Ketua Tim (Opsional) --</option>';
-        emps.forEach(function (e) {
-          lHtml += '<option value="' + escapeWmapHtml(e.username) + '">' + escapeWmapHtml(e.namaLengkap + ' (' + e.role + ')') + '</option>';
-        });
-        leadSel.innerHTML = lHtml;
-      }
-      var memDiv = document.getElementById('wmap-team-members-list');
-      if (memDiv) {
-        var mHtml = '';
-        emps.forEach(function (e) {
-          mHtml += '<label class="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">' +
-            '<input type="checkbox" class="wmap-member-chk rounded text-green-700" value="' + escapeWmapHtml(e.username) + '">' +
-            '<span class="truncate">' + escapeWmapHtml(e.namaLengkap) + '</span>' +
-          '</label>';
-        });
-        memDiv.innerHTML = mHtml || '<span class="text-xs text-slate-400">Belum ada karyawan aktif.</span>';
-      }
-      var listDiv = document.getElementById('wmap-teams-saved-list');
-      if (listDiv) {
-        var teams = (wmapState.data && wmapState.data.teams) || [];
-        var tHtml = '';
-        teams.forEach(function (t) {
-          tHtml += '<div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs">' +
-            '<div>' +
-              '<div class="font-bold text-slate-900">' + escapeWmapHtml(t.teamName) + ' <span class="text-[10px] font-normal text-slate-500">(' + escapeWmapHtml(t.defaultArea) + ')</span></div>' +
-              '<div class="text-[10px] text-slate-500">Ketua: ' + escapeWmapHtml(t.leaderName) + ' · ' + (t.members || []).length + ' Anggota</div>' +
-            '</div>' +
-            '<button type="button" onclick="editWarehouseTeam(\'' + escapeWmapHtml(t.teamId) + '\')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold text-slate-700 hover:bg-green-50">Edit</button>' +
-          '</div>';
-        });
-        listDiv.innerHTML = tHtml || '<p class="text-xs text-slate-400">Belum ada tim terdaftar.</p>';
-      }
-    }
-
-    function editWarehouseTeam(teamId) {
-      var t = (wmapState.data && wmapState.data.teams || []).find(function (x) { return x.teamId === teamId; });
-      if (!t) return;
-      document.getElementById('wmap-team-id').value = t.teamId;
-      document.getElementById('wmap-team-name').value = t.teamName;
-      document.getElementById('wmap-team-leader').value = t.leaderUsername || '';
-      document.getElementById('wmap-team-area').value = t.defaultArea || 'Rak A';
-      document.getElementById('wmap-team-warehouse').value = t.warehouseLocation || 'Gudang Pusat';
-      var memSet = {};
-      (t.members || []).forEach(function (m) { memSet[m.username.toLowerCase()] = true; });
-      document.querySelectorAll('.wmap-member-chk').forEach(function (c) {
-        c.checked = Boolean(memSet[String(c.value || '').toLowerCase()]);
-      });
-    }
-
-    function handleSaveWarehouseTeam(ev) {
-      ev.preventDefault();
-      var members = [];
-      document.querySelectorAll('.wmap-member-chk:checked').forEach(function (c) { members.push(c.value); });
-      var payload = {
-        teamId: document.getElementById('wmap-team-id').value,
-        teamName: document.getElementById('wmap-team-name').value,
-        leaderUsername: document.getElementById('wmap-team-leader').value,
-        defaultArea: document.getElementById('wmap-team-area').value,
-        warehouseLocation: document.getElementById('wmap-team-warehouse').value,
-        memberUsernames: members
-      };
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (!res || !res.success) return showToast((res && res.message) || 'Gagal menyimpan tim.', 'error');
-          showToast(res.message, 'success');
-          closeTeamManagerModal();
-          loadWarehouseMapData(true);
-        })
-        .withFailureHandler(function (err) {
-          showToast('Error: ' + (err && err.message ? err.message : err), 'error');
-        })
-        .saveWarehouseTeam(appState.sessionToken, payload);
-    }
-
-    function openAssignOrderModal() {
-      if (!wmapState.data) return;
-      var tSel = document.getElementById('wmap-assign-team');
-      var trSel = document.getElementById('wmap-assign-tr');
-      if (tSel) {
-        var tHtml = '';
-        (wmapState.data.teams || []).forEach(function (t) {
-          tHtml += '<option value="' + escapeWmapHtml(t.teamId) + '">' + escapeWmapHtml(t.teamName + ' (' + t.defaultArea + ')') + '</option>';
-        });
-        tSel.innerHTML = tHtml || '<option value="">Belum ada tim — buat tim dulu</option>';
-      }
-      if (trSel) {
-        var oHtml = '';
-        (wmapState.data.availableOrders || []).forEach(function (o) {
-          oHtml += '<option value="' + escapeWmapHtml(o.noTransferRequest) + '">' + escapeWmapHtml(o.noTransferRequest + ' · ' + o.destinationBranch + ' [' + o.statusPicking + ']') + '</option>';
-        });
-        trSel.innerHTML = oHtml || '<option value="">Belum ada nomor order di database</option>';
-      }
-      document.getElementById('modal-assign-order').classList.remove('hidden');
-    }
-
-    function closeAssignOrderModal() {
-      document.getElementById('modal-assign-order').classList.add('hidden');
-    }
-
-    function handleAssignTeamToOrder(ev) {
-      ev.preventDefault();
-      var payload = {
-        teamId: document.getElementById('wmap-assign-team').value,
-        noTransferRequest: document.getElementById('wmap-assign-tr').value,
-        workArea: document.getElementById('wmap-assign-area').value,
-        workStatus: document.getElementById('wmap-assign-status').value,
-        notes: document.getElementById('wmap-assign-notes').value
-      };
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (!res || !res.success) return showToast((res && res.message) || 'Gagal menugaskan order.', 'error');
-          showToast(res.message, 'success');
-          closeAssignOrderModal();
-          loadWarehouseMapData(true);
-        })
-        .withFailureHandler(function (err) {
-          showToast('Error: ' + (err && err.message ? err.message : err), 'error');
-        })
-        .assignTeamToOrder(appState.sessionToken, payload);
-    }
-
-    function handleQuickUpdateAssignment(assignmentId, nextStatus) {
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (!res || !res.success) return showToast((res && res.message) || 'Gagal update status.', 'error');
-          showToast(res.message, 'success');
-          loadWarehouseMapData(true);
-        })
-        .withFailureHandler(function (err) {
-          showToast('Error: ' + (err && err.message ? err.message : err), 'error');
-        })
-        .updateOrderTeamStatus(appState.sessionToken, { assignmentId: assignmentId, workStatus: nextStatus });
-    }
-
     window.loadWarehouseMapData = loadWarehouseMapData;
     window.renderWarehouseMap = renderWarehouseMap;
-    window.selectMapZone = selectMapZone;
-    window.selectMapTeam = selectMapTeam;
+    window.selectWmapRack = selectWmapRack;
+    window.selectWmapEmployee = selectWmapEmployee;
     window.switchWmapSubView = switchWmapSubView;
     window.setMapViewMode = setMapViewMode;
     window.zoomWarehouseMap = zoomWarehouseMap;
-    window.openTeamManagerModal = openTeamManagerModal;
-    window.closeTeamManagerModal = closeTeamManagerModal;
-    window.resetWarehouseTeamForm = resetWarehouseTeamForm;
-    window.editWarehouseTeam = editWarehouseTeam;
-    window.handleSaveWarehouseTeam = handleSaveWarehouseTeam;
-    window.openAssignOrderModal = openAssignOrderModal;
-    window.closeAssignOrderModal = closeAssignOrderModal;
-    window.handleAssignTeamToOrder = handleAssignTeamToOrder;
-    window.handleQuickUpdateAssignment = handleQuickUpdateAssignment;
 
     window.addEventListener('DOMContentLoaded', () => {
       initAuthSession();

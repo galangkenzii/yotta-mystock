@@ -12,6 +12,7 @@ const ALLOWED_RPC = {
   getUserListForLogin: auth.getUserListForLogin,
   loginWithPassword: auth.loginWithPassword,
   getSessionUser: auth.getSessionUser,
+  heartbeatSession: auth.heartbeatSession,
   logoutUser: auth.logoutUser,
   requestPasswordReset: auth.requestPasswordReset,
   resetPasswordWithCode: auth.resetPasswordWithCode,
@@ -43,12 +44,8 @@ const ALLOWED_RPC = {
   deletePickingList: ops.deletePickingList,
   deleteMultiplePickingLists: ops.deleteMultiplePickingLists,
 
-  // Warehouse Map & Live Team Order Monitoring
-  getWarehouseMapData: wmap.getWarehouseMapData,
-  saveWarehouseTeam: wmap.saveWarehouseTeam,
-  deleteWarehouseTeam: wmap.deleteWarehouseTeam,
-  assignTeamToOrder: wmap.assignTeamToOrder,
-  updateOrderTeamStatus: wmap.updateOrderTeamStatus
+  // Automatic Live Warehouse Map Monitoring
+  getWarehouseMapData: wmap.getWarehouseMapData
 };
 
 module.exports = async function handler(req, res) {

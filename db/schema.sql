@@ -211,3 +211,41 @@ CREATE TABLE IF NOT EXISTS team_activity_audit (
 );
 CREATE INDEX IF NOT EXISTS idx_taa_tr ON team_activity_audit (UPPER(no_transfer_request));
 CREATE INDEX IF NOT EXISTS idx_taa_team ON team_activity_audit (team_id);
+
+ALTER TABLE master_barang ADD COLUMN IF NOT EXISTS lokasi_rak VARCHAR(80) NOT NULL DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS employee_live_activities (
+  id SERIAL PRIMARY KEY,
+  employee_id VARCHAR(80) NOT NULL,
+  employee_name VARCHAR(160) NOT NULL DEFAULT '',
+  no_transfer_request VARCHAR(80) NOT NULL,
+  outlet_name VARCHAR(160) NOT NULL DEFAULT '-',
+  activity_status VARCHAR(40) NOT NULL DEFAULT 'Aktif Picking',
+  first_kode_barang VARCHAR(64) NOT NULL DEFAULT '',
+  first_nama_barang TEXT NOT NULL DEFAULT '',
+  current_kode_barang VARCHAR(64) NOT NULL DEFAULT '',
+  current_nama_barang TEXT NOT NULL DEFAULT '',
+  current_rack VARCHAR(80) NOT NULL DEFAULT '',
+  processed_qty NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  started_at VARCHAR(40) NOT NULL DEFAULT '',
+  completed_at VARCHAR(40) NOT NULL DEFAULT '',
+  updated_at VARCHAR(40) NOT NULL DEFAULT '',
+  UNIQUE (employee_id, no_transfer_request)
+);
+CREATE INDEX IF NOT EXISTS idx_ela_emp ON employee_live_activities (LOWER(employee_id));
+CREATE INDEX IF NOT EXISTS idx_ela_tr ON employee_live_activities (UPPER(no_transfer_request));
+
+CREATE TABLE IF NOT EXISTS employee_location_history (
+  id SERIAL PRIMARY KEY,
+  employee_id VARCHAR(80) NOT NULL,
+  employee_name VARCHAR(160) NOT NULL DEFAULT '',
+  no_transfer_request VARCHAR(80) NOT NULL,
+  kode_barang VARCHAR(64) NOT NULL DEFAULT '',
+  nama_barang TEXT NOT NULL DEFAULT '',
+  lokasi_rak VARCHAR(80) NOT NULL DEFAULT '',
+  activity_status VARCHAR(40) NOT NULL DEFAULT '',
+  qty_processed NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  timestamp VARCHAR(40) NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_elh_emp ON employee_location_history (LOWER(employee_id));
+CREATE INDEX IF NOT EXISTS idx_elh_tr ON employee_location_history (UPPER(no_transfer_request));
