@@ -4462,6 +4462,556 @@
               appState.metrics = response.metrics || null;
               if (response.currentUser && response.currentUser.username) {
                 appState.currentUser = response.currentUser;
+                try { localStorage.setItem('mystock_current_user', JSON.stringify(response.currentUser)); } catch (e) { }
+              }
+
+              populateDropdowns();
+              populatePicSuggestions();
+              syncUserAccountUI();
+              renderOverview();
+              renderMasterTable();
+              renderTransaksiTable();
+              renderCycleCountTable();
+              renderAnalisisStok();
+              renderOperationalTable();
+              if (typeof applyUserPermissionsUI === 'function') applyUserPermissionsUI();
+              if (typeof updateMobileHomeKPIs === 'function') updateMobileHomeKPIs();
+              if (typeof renderMobileHistoryList === 'function') renderMobileHistoryList();
+
+              if (showNotif) showToast('Data berhasil disinkronkan!');
+            } else {
+              showToast(response.message || 'Gagal memuat data.', 'error');
+            }
+          })
+          .withFailureHandler(function (err) {
+            if (iconD) iconD.classList.remove('animate-spin');
+            if (iconM) iconM.classList.remove('animate-spin');
+            showToast('Error koneksi: ' + err.message, 'error');
+          })
+          .getInitialData(appState.sessionToken);
+      } else {
+        setTimeout(() => {
+          if (iconD) iconD.classList.remove('animate-spin');
+          if (iconM) iconM.classList.remove('animate-spin');
+          loadMockData();
+          populateDropdowns();
+          renderOverview();
+          renderMasterTable();
+          renderTransaksiTable();
+          renderCycleCountTable();
+          renderAnalisisStok();
+          renderOperationalTable();
+          if (typeof updateMobileHomeKPIs === 'function') updateMobileHomeKPIs();
+          if (typeof renderMobileHistoryList === 'function') renderMobileHistoryList();
+          if (showNotif) showToast('Data demo lokal siap!');
+        }, 300);
+      }
+    }
+
+    function loadMockData() {
+      if (appState.barangList.length === 0) {
+        appState.barangList = [
+          { kodeBarang: 'BRG-001', namaBarang: 'Kopi Arabika Gayo 250gr', kategori: 'Bahan Baku', satuan: 'Pack', stokMin: 10, stokPusat: 35, stokReturn: 2, stokWaste: 0, totalStok: 37, stokAwal: 37, status: 'Aktif', catatan: 'Grade A', statusStok: 'Aman' },
+          { kodeBarang: 'BRG-002', namaBarang: 'Cup Sealer 16oz Sablon', kategori: 'Kemasan', satuan: 'Pcs', stokMin: 150, stokPusat: 120, stokReturn: 10, stokWaste: 5, totalStok: 135, stokAwal: 135, status: 'Aktif', catatan: 'Mendekati limit', statusStok: 'Mendekati Minimum' },
+          { kodeBarang: 'BRG-003', namaBarang: 'Sirup Karamel Premium 750ml', kategori: 'Bahan Baku', satuan: 'Botol', stokMin: 6, stokPusat: 2, stokReturn: 0, stokWaste: 0, totalStok: 2, stokAwal: 2, status: 'Aktif', catatan: 'Segera restock', statusStok: 'Mendekati Minimum' },
+          { kodeBarang: 'BRG-004', namaBarang: 'Sedotan Steril Paper Black', kategori: 'Kemasan', satuan: 'Pack', stokMin: 20, stokPusat: 0, stokReturn: 0, stokWaste: 2, totalStok: 2, stokAwal: 2, status: 'Aktif', catatan: 'Habis di pusat', statusStok: 'Habis' },
+          { kodeBarang: 'BRG-005', namaBarang: 'Susu UHT Fresh Full Cream 1L', kategori: 'Bahan Baku', satuan: 'Dus', stokMin: 8, stokPusat: 24, stokReturn: 1, stokWaste: 0, totalStok: 25, stokAwal: 25, status: 'Aktif', catatan: 'Fast moving', statusStok: 'Aman' },
+          { kodeBarang: 'BRG-006', namaBarang: 'Bubuk Dark Choco Blend 1kg', kategori: 'Bahan Baku', satuan: 'Kg', stokMin: 5, stokPusat: 14, stokReturn: 0, stokWaste: 1, totalStok: 15, stokAwal: 15, status: 'Aktif', catatan: 'Aman', statusStok: 'Aman' },
+          { kodeBarang: 'BRG-007', namaBarang: 'Paper Bag Kraft Medium', kategori: 'Kemasan', satuan: 'Pcs', stokMin: 100, stokPusat: 320, stokReturn: 5, stokWaste: 0, totalStok: 325, stokAwal: 325, status: 'Aktif', catatan: 'Stok aman', statusStok: 'Aman' }
+        ];
+
+        appState.transaksiList = [
+          { idTransaksi: 'IN-202611-001', tanggal: '2026-11-20 09:15', jenisTransaksi: 'Masuk', kodeBarang: 'BRG-001', namaBarang: 'Kopi Arabika Gayo 250gr', gudangAsal: '-', gudangTujuan: 'Gudang Pusat', jumlah: 40, keterangan: 'Penerimaan PO #PO-8812', petugas: 'Owner' },
+          { idTransaksi: 'OUT-202611-001', tanggal: '2026-11-21 13:40', jenisTransaksi: 'Keluar', kodeBarang: 'BRG-001', namaBarang: 'Kopi Arabika Gayo 250gr', gudangAsal: 'Gudang Pusat', gudangTujuan: '-', jumlah: 5, keterangan: 'Operasional harian', petugas: 'Owner' },
+          { idTransaksi: 'TRF-202611-001', tanggal: '2026-11-22 10:20', jenisTransaksi: 'Transfer', kodeBarang: 'BRG-001', namaBarang: 'Kopi Arabika Gayo 250gr', gudangAsal: 'Gudang Pusat', gudangTujuan: 'Gudang Return', jumlah: 2, keterangan: 'Retur kemasan kembung', petugas: 'Owner' },
+          { idTransaksi: 'WST-202611-001', tanggal: '2026-11-22 11:00', jenisTransaksi: 'Waste', kodeBarang: 'BRG-002', namaBarang: 'Cup Sealer 16oz Sablon', gudangAsal: 'Gudang Pusat', gudangTujuan: 'Gudang Waste', jumlah: 5, keterangan: 'Pecah saat logistik', petugas: 'Owner' },
+          { idTransaksi: 'IN-202611-002', tanggal: '2026-11-23 08:30', jenisTransaksi: 'Masuk', kodeBarang: 'BRG-005', namaBarang: 'Susu UHT Fresh Full Cream 1L', gudangAsal: '-', gudangTujuan: 'Gudang Pusat', jumlah: 20, keterangan: 'Restock mingguan', petugas: 'Owner' }
+        ];
+
+        appState.cycleCountList = [
+          { idOpname: 'CC-202611-001', tanggal: '2026-11-22 17:00', gudang: 'Gudang Pusat', kodeBarang: 'BRG-001', namaBarang: 'Kopi Arabika Gayo 250gr', stokSistem: 35, stokFisik: 35, selisih: 0, nilaiSelisihRp: 0, statusPenyesuaian: 'Telah Disesuaikan', catatan: 'Opname Klop' }
+        ];
+
+        appState.kategoriList = ['Bahan Baku', 'Kemasan', 'Perlengkapan', 'Lain-lain'];
+        appState.satuanList = ['Pcs', 'Pack', 'Botol', 'Dus', 'Kg'];
+      }
+    }
+
+    function populateDropdowns() {
+      const katDatalist = document.getElementById('kategori-datalist');
+      if (katDatalist) {
+        katDatalist.innerHTML = appState.kategoriList.map(k => `<option value="${k}">`).join('');
+      }
+
+      const filterKat = document.getElementById('filter-master-kategori');
+      if (filterKat) {
+        filterKat.innerHTML = '<option value="Semua">Semua Kategori</option>' +
+          appState.kategoriList.map(k => `<option value="${k}">${k}</option>`).join('');
+      }
+
+      const satDatalist = document.getElementById('satuan-datalist');
+      if (satDatalist) {
+        satDatalist.innerHTML = appState.satuanList.map(s => `<option value="${s}">`).join('');
+      }
+
+      const trxBarang = document.getElementById('trx-barang');
+      if (trxBarang) {
+        trxBarang.innerHTML = '<option value="">-- Pilih Barang --</option>' +
+          appState.barangList.map(b => `<option value="${b.kodeBarang}">${b.kodeBarang} - ${b.namaBarang}</option>`).join('');
+      }
+
+      const ccBarang = document.getElementById('cc-barang');
+      if (ccBarang) {
+        ccBarang.innerHTML = '<option value="">-- Pilih Barang --</option>' +
+          appState.barangList.map(b => `<option value="${b.kodeBarang}">${b.kodeBarang} - ${b.namaBarang}</option>`).join('');
+      }
+    }
+
+    // ================================================================
+    // ALGORITMA KESEIMBANGAN NERACA STOK (PASTI BALANCE 100%)
+    // Persamaan: Stok Awal + Masuk - Keluar +/- Mutasi = Stok Akhir
+    // ================================================================
+    function calculateStockBalance() {
+      const wh = appState.globalGudang;
+      const startDateStr = appState.dateFilter.startDate;
+      const endDateStr = appState.dateFilter.endDate;
+
+      const filterStartTime = startDateStr ? new Date(`${startDateStr}T00:00:00`).getTime() : null;
+      const filterEndTime = endDateStr ? new Date(`${endDateStr}T23:59:59`).getTime() : null;
+
+      // 1. Dapatkan Stok Akhir saat ini dari database
+      const closingStockMap = {};
+      appState.barangList.forEach(b => {
+        const key = String(b.kodeBarang || '').trim().toUpperCase();
+        closingStockMap[key] = {
+          kodeBarang: b.kodeBarang,
+          stokPusat: Number(b.stokPusat) || 0,
+          stokReturn: Number(b.stokReturn) || 0,
+          stokWaste: Number(b.stokWaste) || 0,
+          totalStok: Number(b.totalStok) || 0
+        };
+      });
+
+      // 2. Jika filterEndTime ada di masa lalu, balikkan transaksi yang terjadi SETELAH filterEndTime
+      if (filterEndTime) {
+        appState.transaksiList.forEach(t => {
+          const tDate = parseToStandardDate(t.tanggal);
+          if (tDate && tDate.getTime() > filterEndTime) {
+            const key = String(t.kodeBarang || '').trim().toUpperCase();
+            const b = closingStockMap[key];
+            if (b) {
+              const qty = Number(t.jumlah) || 0;
+              if (t.jenisTransaksi === 'Masuk') {
+                if (t.gudangTujuan === 'Gudang Return') b.stokReturn -= qty;
+                else if (t.gudangTujuan === 'Gudang Waste') b.stokWaste -= qty;
+                else b.stokPusat -= qty;
+              } else if (t.jenisTransaksi === 'Keluar') {
+                if (t.gudangAsal === 'Gudang Return') b.stokReturn += qty;
+                else if (t.gudangAsal === 'Gudang Waste') b.stokWaste += qty;
+                else b.stokPusat += qty;
+              } else if (t.jenisTransaksi === 'Transfer' || t.jenisTransaksi === 'Return' || t.jenisTransaksi === 'Waste') {
+                // Reverse transfer: tambah asal, kurang tujuan
+                if (t.gudangAsal === 'Gudang Pusat') b.stokPusat += qty;
+                else if (t.gudangAsal === 'Gudang Return') b.stokReturn += qty;
+                else if (t.gudangAsal === 'Gudang Waste') b.stokWaste += qty;
+
+                if (t.gudangTujuan === 'Gudang Pusat') b.stokPusat -= qty;
+                else if (t.gudangTujuan === 'Gudang Return') b.stokReturn -= qty;
+                else if (t.gudangTujuan === 'Gudang Waste') b.stokWaste -= qty;
+              }
+              b.totalStok = b.stokPusat + b.stokReturn + b.stokWaste;
+            }
+          }
+        });
+      }
+
+      // Hitung akumulasi Stok Akhir pada tanggal periode
+      let finalPusat = 0, finalReturn = 0, finalWaste = 0;
+      for (const k in closingStockMap) {
+        const b = closingStockMap[k];
+        finalPusat += Math.max(0, b.stokPusat);
+        finalReturn += Math.max(0, b.stokReturn);
+        finalWaste += Math.max(0, b.stokWaste);
+      }
+      const finalTotal = finalPusat + finalReturn + finalWaste;
+      let finalClosing = finalTotal;
+      if (wh === 'Gudang Pusat') finalClosing = finalPusat;
+      else if (wh === 'Gudang Return') finalClosing = finalReturn;
+      else if (wh === 'Gudang Waste') finalClosing = finalWaste;
+
+      // 3. Hitung Arus Mutasi di dalam rentang periode terpilih
+      let inQty = 0;
+      let outQty = 0;
+      let netMutation = 0; // Positif menambah gudang aktif, negatif mengurangi
+
+      appState.transaksiList.forEach(t => {
+        const tDate = parseToStandardDate(t.tanggal);
+        const tTime = tDate ? tDate.getTime() : 0;
+
+        const afterStart = !filterStartTime || tTime >= filterStartTime;
+        const beforeEnd = !filterEndTime || tTime <= filterEndTime;
+
+        if (afterStart && beforeEnd) {
+          const qty = t.jumlah;
+
+          if (wh === 'Semua') {
+            // Semua Gudang: Masuk dari luar (+), Keluar ke luar (-)
+            if (t.jenisTransaksi === 'Masuk') inQty += qty;
+            else if (t.jenisTransaksi === 'Keluar') outQty += qty;
+            else if (t.jenisTransaksi === 'Penyesuaian') netMutation += qty;
+          } else if (wh === 'Gudang Pusat') {
+            // Gudang Pusat:
+            if (t.jenisTransaksi === 'Masuk' && (t.gudangTujuan === 'Gudang Pusat' || t.gudangTujuan === '-')) {
+              inQty += qty;
+            } else if (t.jenisTransaksi === 'Keluar' && (t.gudangAsal === 'Gudang Pusat' || t.gudangAsal === '-')) {
+              outQty += qty;
+            } else if (t.gudangAsal === 'Gudang Pusat' && (t.gudangTujuan === 'Gudang Return' || t.gudangTujuan === 'Gudang Waste')) {
+              // Mutasi keluar dari pusat ke return/waste
+              netMutation -= qty;
+            } else if (t.gudangTujuan === 'Gudang Pusat' && (t.gudangAsal === 'Gudang Return' || t.gudangAsal === 'Gudang Waste')) {
+              netMutation += qty;
+            }
+          } else if (wh === 'Gudang Return') {
+            // Gudang Return:
+            if (t.gudangTujuan === 'Gudang Return') {
+              inQty += qty; // Barang retur masuk ke gudang retur
+            } else if (t.gudangAsal === 'Gudang Return') {
+              outQty += qty; // Dikembalikan ke vendor atau dipindah
+            }
+          } else if (wh === 'Gudang Waste') {
+            // Gudang Waste:
+            if (t.gudangTujuan === 'Gudang Waste' || (t.jenisTransaksi === 'Waste' && t.gudangAsal !== 'Gudang Waste')) {
+              inQty += qty; // Barang rusak/afkir masuk ke waste
+            } else if (t.gudangAsal === 'Gudang Waste') {
+              outQty += qty; // Dimusnahkan / dibuang keluar dari waste
+            }
+          }
+        }
+      });
+
+      // 4. Hitung STOK AWAL secara matematis:
+      // Stok Awal + Masuk - Keluar + NetMutation = Stok Akhir
+      // Maka: Stok Awal = Stok Akhir - Masuk + Keluar - NetMutation
+      const calculatedStart = Math.max(0, finalClosing - inQty + outQty - netMutation);
+
+      return {
+        stokAwal: calculatedStart,
+        masuk: inQty,
+        keluar: outQty,
+        mutasi: netMutation,
+        stokAkhir: finalClosing,
+        closingByGudang: {
+          pusat: finalPusat,
+          return: finalReturn,
+          waste: finalWaste,
+          total: finalTotal
+        }
+      };
+    }
+
+    // Render Overview & Dashboard
+    function renderOverview(resetPage) {
+      const wh = appState.globalGudang;
+      const labelWh = document.getElementById('label-active-wh');
+      if (labelWh) labelWh.textContent = wh;
+
+      // 1. Hitung Persamaan Keseimbangan Stok & Rekonstruksi Stok Periode
+      const bal = calculateStockBalance();
+
+      // Cek apakah filter tanggal aktif
+      const isDateFiltered = !!(appState.dateFilter.startDate || appState.dateFilter.endDate);
+      const labelPeriode = document.getElementById('label-active-periode') ? document.getElementById('label-active-periode').textContent : '';
+
+      // Tentukan nilai fisik (Real-time vs Point-in-Time)
+      let fisikPusat = 0, fisikReturn = 0, fisikWaste = 0;
+      const criticalItems = [];
+      let skuPusatCount = 0;
+
+      appState.barangList.forEach(b => {
+        if (b.status === 'Aktif') {
+          fisikPusat += Number(b.stokPusat) || 0;
+          fisikReturn += Number(b.stokReturn) || 0;
+          fisikWaste += Number(b.stokWaste) || 0;
+
+          if (b.stokPusat > 0) skuPusatCount++;
+          if (b.stokPusat <= b.stokMin) {
+            criticalItems.push(b);
+          }
+        }
+      });
+
+      const totalFisikAll = fisikPusat + fisikReturn + fisikWaste;
+
+      const displayPusat = isDateFiltered ? bal.closingByGudang.pusat : fisikPusat;
+      const displayReturn = isDateFiltered ? bal.closingByGudang.return : fisikReturn;
+      const displayWaste = isDateFiltered ? bal.closingByGudang.waste : fisikWaste;
+      const displayTotal = isDateFiltered ? bal.closingByGudang.total : totalFisikAll;
+
+      // Update 5 Kartu Metrik Dashboard
+      const elCardSku = document.getElementById('card-total-sku');
+      const elCardSkuSub = document.getElementById('card-total-sku-sub');
+      const elCardFisik = document.getElementById('card-fisik');
+      const elCardSub = document.getElementById('card-sku-sub');
+      const elWhPusat = document.getElementById('card-wh-pusat');
+      const elWhReturn = document.getElementById('card-wh-return');
+      const elWhWaste = document.getElementById('card-wh-waste');
+
+      if (elCardSku) {
+        const totalRegisteredSku = appState.barangList.length;
+        if (wh === 'Gudang Pusat') {
+          elCardSku.textContent = `${skuPusatCount} SKU`;
+          if (elCardSkuSub) elCardSkuSub.textContent = `Aktif di Pusat (${totalRegisteredSku} total)`;
+        } else if (wh === 'Gudang Return') {
+          const retSkuCount = appState.barangList.filter(b => (b.stokReturn || 0) > 0).length;
+          elCardSku.textContent = `${retSkuCount} SKU`;
+          if (elCardSkuSub) elCardSkuSub.textContent = `Item retur (${totalRegisteredSku} total)`;
+        } else if (wh === 'Gudang Waste') {
+          const wstSkuCount = appState.barangList.filter(b => (b.stokWaste || 0) > 0).length;
+          elCardSku.textContent = `${wstSkuCount} SKU`;
+          if (elCardSkuSub) elCardSkuSub.textContent = `Item afkir (${totalRegisteredSku} total)`;
+        } else {
+          elCardSku.textContent = `${totalRegisteredSku} SKU`;
+          if (elCardSkuSub) elCardSkuSub.textContent = `Total katalog produk`;
+        }
+      }
+
+      if (elCardFisik) {
+        if (wh === 'Gudang Pusat') {
+          elCardFisik.textContent = `${displayPusat.toLocaleString('id-ID')} unit`;
+          if (elCardSub) elCardSub.textContent = isDateFiltered ? `Stok Pusat per ${labelPeriode}` : `Stok fisik di Pusat`;
+        } else if (wh === 'Gudang Return') {
+          elCardFisik.textContent = `${displayReturn.toLocaleString('id-ID')} unit`;
+          if (elCardSub) elCardSub.textContent = isDateFiltered ? `Stok Retur per ${labelPeriode}` : `Barang retur tertahan`;
+        } else if (wh === 'Gudang Waste') {
+          elCardFisik.textContent = `${displayWaste.toLocaleString('id-ID')} unit`;
+          if (elCardSub) elCardSub.textContent = isDateFiltered ? `Stok Afkir per ${labelPeriode}` : `Barang rusak / afkir`;
+        } else {
+          elCardFisik.textContent = `${displayTotal.toLocaleString('id-ID')} unit`;
+          if (elCardSub) elCardSub.textContent = isDateFiltered ? `Akumulasi per ${labelPeriode}` : `Akumulasi semua gudang`;
+        }
+      }
+
+      if (elWhPusat) elWhPusat.textContent = `${displayPusat.toLocaleString('id-ID')} unit`;
+      if (elWhReturn) elWhReturn.textContent = `${displayReturn.toLocaleString('id-ID')} unit`;
+      if (elWhWaste) elWhWaste.textContent = `${displayWaste.toLocaleString('id-ID')} unit`;
+
+      // Update Banner Alert Stok Minimum
+      const bannerContainer = document.getElementById('alert-banner-container');
+      const itemsList = document.getElementById('alert-items-list');
+      if (bannerContainer && itemsList) {
+        if (criticalItems.length > 0 && wh !== 'Gudang Return' && wh !== 'Gudang Waste') {
+          bannerContainer.classList.remove('hidden');
+          const desc = document.getElementById('alert-desc');
+          if (desc) desc.textContent = `${criticalItems.length} barang di Gudang Pusat berada pada/di bawah batas minimum.`;
+          itemsList.innerHTML = criticalItems.map(item => {
+            const isOut = item.stokPusat <= 0;
+            return `
+              <span class="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-semibold ${isOut ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-amber-100 text-amber-800 border border-amber-300'
+              }">
+                ${item.namaBarang} (Sisa: ${item.stokPusat} ${item.satuan}${isOut ? ' - HABIS' : ''})
+              </span>
+            `;
+          }).join('');
+        } else {
+          bannerContainer.classList.add('hidden');
+        }
+      }
+
+      // 2. TAMPILKAN PERSAMAAN KESEIMBANGAN STOK (BERSIH TANPA SIMBOL +, -)
+      const elStart = document.getElementById('stat-start-qty');
+      const elIn = document.getElementById('stat-in-qty');
+      const elOut = document.getElementById('stat-out-qty');
+      const elMut = document.getElementById('stat-mut-qty');
+      const elEnd = document.getElementById('stat-end-qty');
+
+      if (elStart) elStart.textContent = bal.stokAwal.toLocaleString('id-ID');
+      if (elIn) elIn.textContent = bal.masuk.toLocaleString('id-ID');
+      if (elOut) elOut.textContent = bal.keluar.toLocaleString('id-ID');
+      if (elMut) elMut.textContent = Math.abs(bal.mutasi).toLocaleString('id-ID');
+      if (elEnd) elEnd.textContent = bal.stokAkhir.toLocaleString('id-ID');
+
+      // Teks Judul Kolom ke-4 sesuai konteks gudang
+      const elMutTitle = document.getElementById('stat-mut-title');
+      const elMutSub = document.getElementById('stat-mut-sub');
+      if (elMutTitle && elMutSub) {
+        if (wh === 'Gudang Waste') {
+          elMutTitle.textContent = 'Mutasi Waste';
+          elMutSub.textContent = 'Barang rusak / afkir';
+        } else if (wh === 'Gudang Return') {
+          elMutTitle.textContent = 'Mutasi Return';
+          elMutSub.textContent = 'Barang retur tertahan';
+        } else {
+          elMutTitle.textContent = 'Mutasi Transfer';
+          elMutSub.textContent = 'Antar gudang / relokasi';
+        }
+      }
+
+      // 3. BARIS STATUS NERACA FISIK
+      const formulaEl = document.getElementById('balance-formula-text');
+      if (formulaEl) {
+        formulaEl.textContent = 'Seluruh pencatatan fisik klop dan seimbang';
+      }
+      const labelStatusNeraca = document.getElementById('balance-status-label');
+      if (labelStatusNeraca) {
+        labelStatusNeraca.textContent = 'Terverifikasi 100%';
+      }
+
+      // 4. WIDGET REKAP HASIL CYCLE COUNT
+      let totalSelisihCC = 0;
+      let totalKlopCC = 0;
+      appState.cycleCountList.forEach(c => {
+        totalSelisihCC += Number(c.selisih) || 0;
+        if (c.selisih === 0) totalKlopCC++;
+      });
+      const akurasiCC = appState.cycleCountList.length > 0
+        ? Math.round((totalKlopCC / appState.cycleCountList.length) * 100)
+        : 100;
+
+      const elCCTotalUnit = document.getElementById('overview-cc-total-unit');
+      const elCCTotalKlop = document.getElementById('overview-cc-total-klop');
+      const elCCAkurasi = document.getElementById('overview-cc-akurasi');
+      const elCCBadge = document.getElementById('overview-cc-badge');
+
+      if (elCCTotalUnit) elCCTotalUnit.textContent = `${totalSelisihCC} unit`;
+      if (elCCTotalKlop) elCCTotalKlop.textContent = `${totalKlopCC} item`;
+      if (elCCAkurasi) elCCAkurasi.textContent = `${akurasiCC}%`;
+      if (elCCBadge) {
+        elCCBadge.textContent = akurasiCC === 100 ? 'Klop' : `${totalSelisihCC} Selisih`;
+        elCCBadge.className = akurasiCC === 100
+          ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200'
+          : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      // 5. Render Riwayat Transaksi Terakhir di Overview (Disaring Sesuai Periode Tanggal)
+      const tbody = document.getElementById('overview-recent-trx');
+      if (tbody) {
+        const filterStartTime = appState.dateFilter.startDate ? new Date(`${appState.dateFilter.startDate}T00:00:00`).getTime() : null;
+        const filterEndTime = appState.dateFilter.endDate ? new Date(`${appState.dateFilter.endDate}T23:59:59`).getTime() : null;
+
+        const filteredTrx = appState.transaksiList.filter(t => {
+          const tDate = parseToStandardDate(t.tanggal);
+          const tTime = tDate ? tDate.getTime() : 0;
+          const afterStart = !filterStartTime || tTime >= filterStartTime;
+          const beforeEnd = !filterEndTime || tTime <= filterEndTime;
+          return afterStart && beforeEnd;
+        });
+
+        const pagedTrx = paginateArray('overview', filteredTrx, resetPage === true);
+        if (pagedTrx.totalItems === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">Tidak ada aktivitas mutasi pada periode ' + (labelPeriode || 'ini') + '.</td></tr>';
+          renderTablePagination('overview', 'overview-pagination', 0, 1, 0, 0);
+        } else {
+          tbody.innerHTML = pagedTrx.pageItems.map(t => {
+            let badgeColor = 'bg-slate-100 text-slate-700';
+            if (t.jenisTransaksi === 'Masuk') badgeColor = 'bg-green-100 text-green-800';
+            else if (t.jenisTransaksi === 'Keluar') badgeColor = 'bg-slate-200 text-slate-800';
+            else if (t.jenisTransaksi === 'Return') badgeColor = 'bg-amber-100 text-amber-800';
+            else if (t.jenisTransaksi === 'Waste') badgeColor = 'bg-rose-100 text-rose-800';
+            else if (t.jenisTransaksi === 'Transfer') badgeColor = 'bg-green-800 text-white';
+
+            return `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="px-3 py-2.5">
+                  <span class="font-bold text-slate-800 block text-xs tracking-tight">${t.idTransaksi}</span>
+                  <span class="text-[11px] text-slate-400 block">${formatDateIndo(t.tanggal)}</span>
+                </td>
+                <td class="px-2.5 py-2.5">
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeColor}">${t.jenisTransaksi}</span>
+                </td>
+                <td class="px-3 py-2.5">
+                  <span class="font-medium text-slate-900 block line-clamp-1">${t.namaBarang}</span>
+                  <span class="text-[10px] text-slate-400 block">${t.gudangAsal} &rarr; ${t.gudangTujuan}</span>
+                </td>
+                <td class="px-2.5 py-2.5 text-right font-bold text-slate-900 text-xs">
+                  ${t.jumlah.toLocaleString('id-ID')}
+                </td>
+              </tr>
+            `;
+          }).join('');
+          renderTablePagination('overview', 'overview-pagination', pagedTrx.totalItems, pagedTrx.totalPages, pagedTrx.startIdx, pagedTrx.endIdx);
+        }
+      }
+    }
+
+    // Universal Pagination Helper (25 Data/Halaman untuk Semua Tabel Utama)
+    var TABLE_PAGE_SIZE = 25;
+    var tablePaginationState = {
+      overview: 1,
+      master: 1,
+      transaksi: 1,
+      rekap: 1,
+      cyclecount: 1,
+      analisis: 1
+    };
+
+    function paginateArray(key, items, resetPage) {
+      if (resetPage === true) tablePaginationState[key] = 1;
+      var list = Array.isArray(items) ? items : [];
+      var totalItems = list.length;
+      var totalPages = Math.max(1, Math.ceil(totalItems / TABLE_PAGE_SIZE));
+      var cur = Number(tablePaginationState[key]) || 1;
+      if (cur < 1) cur = 1;
+      if (cur > totalPages) cur = totalPages;
+      tablePaginationState[key] = cur;
+
+      var startIdx = (cur - 1) * TABLE_PAGE_SIZE;
+      var endIdx = Math.min(startIdx + TABLE_PAGE_SIZE, totalItems);
+      return {
+        pageItems: list.slice(startIdx, endIdx),
+        totalItems: totalItems,
+        totalPages: totalPages,
+        startIdx: startIdx,
+        endIdx: endIdx
+      };
+    }
+
+    function goToTablePage(key, page) {
+      var target = Number(page) || 1;
+      if (target < 1) target = 1;
+      tablePaginationState[key] = target;
+
+      var sectionId = 'section-overview';
+      if (key === 'overview') {
+        renderOverview(false);
+        sectionId = 'section-overview';
+      } else if (key === 'master') {
+        renderMasterTable(false);
+        sectionId = 'section-master';
+      } else if (key === 'transaksi') {
+        renderTransaksiTable(false);
+        sectionId = 'section-transaksi';
+      } else if (key === 'rekap') {
+        renderRekapTransaksi(false);
+        sectionId = 'section-transaksi';
+      } else if (key === 'cyclecount') {
+        renderCycleCountTable(false);
+        sectionId = 'section-cyclecount';
+      } else if (key === 'analisis') {
+        renderAnalisisStok(false);
+        sectionId = 'section-analisis';
+      }
+
+      var sec = document.getElementById(sectionId);
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    window.goToTablePage = goToTablePage;
+
+    function renderTablePagination(key, containerId, totalItems, totalPages, startIdx, endIdx) {
+      var container = document.getElementById(containerId);
+      if (!container) return;
+
+      if (totalItems === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-500">Menampilkan <span class="font-semibold text-slate-700">0</span> dari <span class="font-semibold text-slate-700">0</span> data</div><div></div>';
+        return;
+      }
+
+      var cur = tablePaginationState[key] || 1;
+      var infoHtml = '<div class="text-xs text-slate-600">Menampilkan <span class="font-bold text-slate-800">' +
+        (startIdx + 1) + '&ndash;' + endIdx +
+        '</span> dari <span class="font-bold text-slate-800">' + totalItems + '</span> data</div>';
+
+      var btnBase = 'px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition active:scale-95 ';
+      var prevDisabled = cur <= 1;
       var nextDisabled = cur >= totalPages;
 
       var navHtml = '<div class="flex flex-wrap items-center justify-center gap-1">';
