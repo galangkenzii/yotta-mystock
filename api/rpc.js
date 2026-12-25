@@ -26,6 +26,7 @@ const ALLOWED_RPC = {
   saveBarang: inv.saveBarang,
   deleteBarang: inv.deleteBarang,
   bulkImportMasterBarang: inv.bulkImportMasterBarang,
+  updateBarangLokasiRak: inv.updateBarangLokasiRak,
   saveTransaksi: inv.saveTransaksi,
   deleteTransaksi: inv.deleteTransaksi,
   saveCycleCount: inv.saveCycleCount,
