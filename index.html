@@ -2203,42 +2203,52 @@
         </div>
       </div>
 
-      <!-- 7 Ringkasan Monitoring: Order (4) + Karyawan (3) -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
-          <span class="text-[10px] font-bold text-slate-500 uppercase">Total Order</span>
-          <h3 id="wmap-kpi-total-orders" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">0</h3>
-          <p class="text-[10px] text-slate-400">Picking List</p>
+      <!-- 9 Ringkasan Monitoring: Order (6: Total, Dikerjakan, Belum Mulai, Selesai Pick, Packing, Checker) + Karyawan (3) -->
+      <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
+        <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase block truncate">Total Order</span>
+          <h3 id="wmap-kpi-total-orders" class="text-base sm:text-xl font-black text-slate-900 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 truncate">Picking List</p>
         </div>
-        <div class="bg-white rounded-2xl p-3 border border-emerald-200/80 shadow-sm">
-          <span class="text-[10px] font-bold text-emerald-800 uppercase">Dikerjakan</span>
-          <h3 id="wmap-kpi-inprogress" class="text-lg sm:text-xl font-black text-emerald-700 mt-0.5">0</h3>
-          <p class="text-[10px] text-slate-400">Sedang proses</p>
+        <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-emerald-200/80 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-emerald-800 uppercase block truncate">Dikerjakan</span>
+          <h3 id="wmap-kpi-inprogress" class="text-base sm:text-xl font-black text-emerald-700 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 truncate">Proses Pick</p>
         </div>
-        <div class="bg-white rounded-2xl p-3 border border-amber-200/80 shadow-sm">
-          <span class="text-[10px] font-bold text-amber-800 uppercase">Belum Mulai</span>
-          <h3 id="wmap-kpi-notstarted" class="text-lg sm:text-xl font-black text-amber-700 mt-0.5">0</h3>
-          <p class="text-[10px] text-slate-400">Pending Picking</p>
+        <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-amber-200/80 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-amber-800 uppercase block truncate">Belum Mulai</span>
+          <h3 id="wmap-kpi-notstarted" class="text-base sm:text-xl font-black text-amber-700 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 truncate">Pending Pick</p>
         </div>
-        <div class="bg-white rounded-2xl p-3 border border-blue-200/80 shadow-sm">
-          <span class="text-[10px] font-bold text-blue-800 uppercase">Selesai Pick</span>
-          <h3 id="wmap-kpi-donepick" class="text-lg sm:text-xl font-black text-blue-700 mt-0.5">0</h3>
-          <p class="text-[10px] text-slate-400">Siap lanjut/SJ</p>
+        <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-blue-200/80 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-blue-800 uppercase block truncate">Selesai Pick</span>
+          <h3 id="wmap-kpi-donepick" class="text-base sm:text-xl font-black text-blue-700 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 truncate">Siap lanjut/SJ</p>
         </div>
-        <div class="bg-green-50 rounded-2xl p-3 border border-green-200 shadow-sm">
-          <span class="text-[10px] font-bold text-green-800 uppercase">Karyawan Aktif</span>
-          <h3 id="wmap-kpi-emp-active" class="text-lg sm:text-xl font-black text-green-800 mt-0.5">0</h3>
-          <p class="text-[10px] text-green-700/80">Memproses order</p>
+        <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-teal-200/80 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-teal-800 uppercase block truncate">Packing</span>
+          <h3 id="wmap-kpi-packing" class="text-base sm:text-xl font-black text-teal-700 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 truncate">Proses/Selesai</p>
         </div>
-        <div class="bg-sky-50 rounded-2xl p-3 border border-sky-200 shadow-sm">
-          <span class="text-[10px] font-bold text-sky-800 uppercase">Standby</span>
-          <h3 id="wmap-kpi-emp-standby" class="text-lg sm:text-xl font-black text-sky-700 mt-0.5">0</h3>
-          <p class="text-[10px] text-sky-700/80">Sesi aktif</p>
+        <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-indigo-200/80 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-indigo-800 uppercase block truncate">Checker</span>
+          <h3 id="wmap-kpi-checker" class="text-base sm:text-xl font-black text-indigo-700 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 truncate">Proses/Selesai</p>
         </div>
-        <div class="bg-slate-100 rounded-2xl p-3 border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
-          <span class="text-[10px] font-bold text-slate-600 uppercase">Offline</span>
-          <h3 id="wmap-kpi-emp-offline" class="text-lg sm:text-xl font-black text-slate-700 mt-0.5">0</h3>
-          <p class="text-[10px] text-slate-500">Tidak aktif</p>
+        <div class="bg-green-50 rounded-2xl p-2.5 sm:p-3 border border-green-200 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-green-800 uppercase block truncate">Karyawan Aktif</span>
+          <h3 id="wmap-kpi-emp-active" class="text-base sm:text-xl font-black text-green-800 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-green-700/80 truncate">Memproses</p>
+        </div>
+        <div class="bg-sky-50 rounded-2xl p-2.5 sm:p-3 border border-sky-200 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-sky-800 uppercase block truncate">Standby</span>
+          <h3 id="wmap-kpi-emp-standby" class="text-base sm:text-xl font-black text-sky-700 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-sky-700/80 truncate">Sesi aktif</p>
+        </div>
+        <div class="bg-slate-100 rounded-2xl p-2.5 sm:p-3 border border-slate-200 shadow-sm">
+          <span class="text-[9px] sm:text-[10px] font-bold text-slate-600 uppercase block truncate">Offline</span>
+          <h3 id="wmap-kpi-emp-offline" class="text-base sm:text-xl font-black text-slate-700 mt-0.5">0</h3>
+          <p class="text-[9px] sm:text-[10px] text-slate-500 truncate">Tidak aktif</p>
         </div>
       </div>
 
@@ -2334,8 +2344,8 @@
           </div>
         </div>
 
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
-          <div id="wmap-detail-panel">
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 lg:h-[465px] flex flex-col">
+          <div id="wmap-detail-panel" class="flex-1 overflow-y-auto custom-scrollbar pr-1">
             <div class="text-center py-8 text-slate-400 text-xs">Memuat data Live Warehouse Map...</div>
           </div>
         </div>
@@ -10560,6 +10570,8 @@
       setTxt('wmap-kpi-inprogress', kpi.inProgressOrders);
       setTxt('wmap-kpi-notstarted', kpi.notStartedOrders);
       setTxt('wmap-kpi-donepick', kpi.completedPickingOrders);
+      setTxt('wmap-kpi-packing', kpi.packingOrders);
+      setTxt('wmap-kpi-checker', kpi.checkerOrders);
       setTxt('wmap-kpi-emp-active', kpi.activeEmployees);
       setTxt('wmap-kpi-emp-standby', kpi.standbyEmployees);
       setTxt('wmap-kpi-emp-offline', kpi.offlineEmployees);
@@ -10583,11 +10595,12 @@
           var avatarsHtml = '';
           workersHere.forEach(function (w) {
             var initials = escapeWmapHtml((w.employeeName || 'K').split(' ').map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase());
+            var shortAct = String(w.activityStatus || 'Picking').replace('Aktif ', '');
             avatarsHtml += '<button type="button" onclick="event.stopPropagation(); selectWmapEmployee(\'' + escapeWmapHtml(w.employeeId) + '\', \'' + escapeWmapHtml(z.rackName) + '\')" ' +
-              'title="' + escapeWmapHtml(w.employeeName + ' | ' + w.noTransferRequest + ' | ' + w.currentNamaBarang) + '" ' +
+              'title="' + escapeWmapHtml(w.employeeName + ' | ' + w.activityStatus + ' | ' + w.noTransferRequest + ' | ' + w.currentNamaBarang) + '" ' +
               'class="px-2 py-0.5 rounded-full bg-white text-green-900 border border-green-400 text-[10px] font-extrabold shadow-sm hover:scale-105 transition flex items-center gap-1">' +
               '<span class="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse"></span>' +
-              initials + ' · ' + escapeWmapHtml(w.noTransferRequest.slice(-4)) +
+              initials + ' · ' + escapeWmapHtml(shortAct) + ' · ' + escapeWmapHtml(w.noTransferRequest.slice(-4)) +
               '</button>';
           });
 

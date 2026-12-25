@@ -203,6 +203,10 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - Transfer Request: `TF-YYYYMM-XXXX` (atau nomor resmi Yotta: `TF2026XXXXXXXX`)
 
 ## LOG PEMBARUAN RESMI
+- **v6.2.1 (Perbaikan Warehouse Map Real-Time, Indikator Packing/Checker & Scroll Panel Detail):**
+  - **Deteksi Rak & Karyawan Akurat (`lib/wms-ops.js`, `lib/wms-map.js`):** Memperbaiki `saveBatchPickingProgress` agar meneruskan item yang baru di-picking ke `syncAutoEmployeeActivityTx`, memperluas pencocokan akun karyawan (username, nama lengkap, nama PIC, nama depan), serta meresolusi `lokasi_rak` secara live dari `master_barang` dan `detail_picking_list`. Badge avatar di denah menampilkan inisial karyawan, aktivitas (`Picking`/`Packing`/`Checker`), dan nomor order.
+  - **Indikator `PACKING` & `CHECKER` (`lib/wms-map.js`, `index.html`):** Menambahkan 2 kartu KPI baru (**Packing** & **Checker**) secara real-time di dashboard Warehouse Map melengkapi 7 kartu yang sudah ada.
+  - **Panel `Detail Lokasi Rak` Proporsional (`index.html`):** Membatasi tinggi panel kanan sejajar dengan area Warehouse Map (`lg:h-[465px]`) dengan scroll vertikal di dalamnya.
 - **v6.2.0 (Redesign Login Ala Reddi WMS + Yotta Green & Keamanan Sesi Multi-Perangkat):**
   - **Redesign Halaman Login (`index.html`):** Tata letak modern minimalis ala Reddi WMS dengan identitas warna hijau resmi Yotta Stock, logo resmi YOTTA! di sudut kiri atas (Desktop & Mobile), form Username/Email + Kata Sandi + ikon mata + Ingat Saya + Lupa Kata Sandi, serta panel visual warehouse Yotta di Desktop.
   - **Deteksi Perangkat, IP & Zona Waktu WITA (`api/rpc.js`, `lib/wms-auth.js`):** Otomatis mendeteksi jenis perangkat (`Android`, `iPhone`, `Windows PC`, `Mac`, dll.), mode akses (`Mobile`/`Desktop`), browser, alamat IP dari header koneksi, serta pencatatan tanggal & jam zona `Asia/Makassar` (WITA).
