@@ -4487,6 +4487,55 @@
                 else b.stokPusat += qty;
               } else if (t.jenisTransaksi === 'Transfer' || t.jenisTransaksi === 'Return' || t.jenisTransaksi === 'Waste') {
                 // Reverse transfer: tambah asal, kurang tujuan
+                if (t.gudangAsal === 'Gudang Pusat') b.stokPusat += qty;
+                else if (t.gudangAsal === 'Gudang Return') b.stokReturn += qty;
+                else if (t.gudangAsal === 'Gudang Waste') b.stokWaste += qty;
+
+                if (t.gudangTujuan === 'Gudang Pusat') b.stokPusat -= qty;
+                else if (t.gudangTujuan === 'Gudang Return') b.stokReturn -= qty;
+                else if (t.gudangTujuan === 'Gudang Waste') b.stokWaste -= qty;
+              }
+              b.totalStok = b.stokPusat + b.stokReturn + b.stokWaste;
+            }
+          }
+        });
+      }
+
+      // Hitung akumulasi Stok Akhir pada tanggal periode
+      let finalPusat = 0, finalReturn = 0, finalWaste = 0;
+      for (const k in closingStockMap) {
+        const b = closingStockMap[k];
+        finalPusat += Math.max(0, b.stokPusat);
+        finalReturn += Math.max(0, b.stokReturn);
+        finalWaste += Math.max(0, b.stokWaste);
+      }
+      const finalTotal = finalPusat + finalReturn + finalWaste;
+      let finalClosing = finalTotal;
+      if (wh === 'Gudang Pusat') finalClosing = finalPusat;
+      else if (wh === 'Gudang Return') finalClosing = finalReturn;
+      else if (wh === 'Gudang Waste') finalClosing = finalWaste;
+
+      // 3. Hitung Arus Mutasi di dalam rentang periode terpilih
+      let inQty = 0;
+      let outQty = 0;
+      let netMutation = 0; // Positif menambah gudang aktif, negatif mengurangi
+
+      appState.transaksiList.forEach(t => {
+        const tDate = parseToStandardDate(t.tanggal);
+        const tTime = tDate ? tDate.getTime() : 0;
+
+        const afterStart = !filterStartTime || tTime >= filterStartTime;
+        const beforeEnd = !filterEndTime || tTime <= filterEndTime;
+
+        if (afterStart && beforeEnd) {
+          const qty = t.jumlah;
+
+          if (wh === 'Semua') {
+            // Semua Gudang: Masuk dari luar (+), Keluar ke luar (-)
+            if (t.jenisTransaksi === 'Masuk') inQty += qty;
+            else if (t.jenisTransaksi === 'Keluar') outQty += qty;
+            else if (t.jenisTransaksi === 'Penyesuaian') netMutation += qty;
+          } else if (wh === 'Gudang Pusat') {
             // Gudang Pusat:
             if (t.jenisTransaksi === 'Masuk' && (t.gudangTujuan === 'Gudang Pusat' || t.gudangTujuan === '-')) {
               inQty += qty;
