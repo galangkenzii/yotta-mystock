@@ -3258,18 +3258,10 @@
           </div>
           <div>
             <label class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">Lokasi Rak Gudang</label>
-            <input type="text" id="barang-lokasi-rak" list="wmap-rack-datalist" placeholder="Contoh: Rak A"
+            <select id="barang-lokasi-rak" onchange="handleBarangFormRackChange(this)"
               class="w-full px-2 py-1 sm:py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
-            <datalist id="wmap-rack-datalist">
-              <option value="Rak A">
-              <option value="Rak B">
-              <option value="Rak C">
-              <option value="Rak D">
-              <option value="Rak E">
-              <option value="Rak F">
-              <option value="Rak G">
-              <option value="Rak H">
-            </datalist>
+              <option value="">-- Belum Diatur --</option>
+            </select>
           </div>
         </div>
 
@@ -3285,6 +3277,47 @@
           <button type="submit" id="btn-save-barang"
             class="px-3.5 py-1 text-xs font-semibold rounded-xl bg-green-600 hover:bg-green-700 text-white shadow-sm active:scale-95 transition">
             Simpan Barang
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH LOKASI RAK BARU (CUSTOM DIALOG) -->
+  <div id="modal-tambah-lokasi-rak"
+    class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 transition-opacity duration-200">
+    <div
+      class="w-full max-w-[92vw] sm:max-w-sm bg-white rounded-2xl shadow-2xl border border-green-100 overflow-hidden transform transition-all duration-200">
+      <div class="bg-green-800 text-white px-4 py-3 flex items-center justify-between border-b border-green-700">
+        <div>
+          <h3 class="text-sm font-extrabold tracking-tight">Tambah Lokasi Rak Baru</h3>
+        </div>
+        <button type="button" onclick="closeAddRackModal()"
+          class="text-green-100 hover:text-white p-1 rounded-lg hover:bg-green-700/60 transition"
+          aria-label="Tutup modal">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-tambah-lokasi-rak" onsubmit="handleSaveNewRackModal(event)" class="p-4 space-y-3">
+        <p class="text-xs text-slate-600">Masukkan nama lokasi rak yang ingin ditambahkan.</p>
+        <div>
+          <label for="input-new-rack-name" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lokasi Rak *</label>
+          <input type="text" id="input-new-rack-name" placeholder="Contoh: Rak 1 / Chiller 1" autocomplete="off"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 transition">
+          <p id="error-new-rack-name" class="hidden text-[11px] font-semibold text-rose-600 mt-1.5"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeAddRackModal()"
+            class="px-3.5 py-1.5 text-xs font-semibold rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Batal
+          </button>
+          <button type="submit" id="btn-save-new-rack"
+            class="px-4 py-1.5 text-xs font-bold rounded-xl bg-green-700 hover:bg-green-800 text-white shadow-sm active:scale-95 transition">
+            Simpan
           </button>
         </div>
       </form>
@@ -5055,14 +5088,158 @@
       };
     }
 
+    var addRackModalCtx = { mode: 'form', kodeBarang: '', prevValue: '' };
+
     function getAllMasterRackOptions() {
       var base = ['Rak A', 'Rak B', 'Rak C', 'Rak D', 'Rak E', 'Rak F', 'Rak G', 'Rak H'];
       var set = new Set(base);
+      if (Array.isArray(appState.customRacks)) {
+        appState.customRacks.forEach(function (r) {
+          var v = String(r || '').trim();
+          if (v) set.add(v);
+        });
+      }
       (appState.barangList || []).forEach(function (b) {
         var r = String(b.lokasiRak || '').trim();
         if (r) set.add(r);
       });
       return Array.from(set);
+    }
+
+    function populateBarangRackSelect(selectedVal) {
+      var sel = document.getElementById('barang-lokasi-rak');
+      if (!sel) return;
+      var target = String(selectedVal || '').trim();
+      var opts = getAllMasterRackOptions();
+      if (target && !opts.some(function (r) { return r.toLowerCase() === target.toLowerCase(); })) {
+        opts.push(target);
+      }
+      var html = '<option value="">-- Belum Diatur --</option>';
+      opts.forEach(function (r) {
+        html += '<option value="' + escapeWmapHtml(r) + '">' + escapeWmapHtml(r) + '</option>';
+      });
+      html += '<option value="__ADD_NEW_RACK__">+ Tambah Lokasi Rak Baru</option>';
+      sel.innerHTML = html;
+      sel.value = target;
+      sel.dataset.prevRack = target;
+    }
+
+    function handleBarangFormRackChange(selectEl) {
+      if (!selectEl) return;
+      if (selectEl.value === '__ADD_NEW_RACK__') {
+        var prev = selectEl.dataset.prevRack || '';
+        selectEl.value = prev;
+        openAddRackModal({ mode: 'form', prevValue: prev });
+      } else {
+        selectEl.dataset.prevRack = selectEl.value;
+      }
+    }
+
+    function openAddRackModal(ctx) {
+      addRackModalCtx = ctx || { mode: 'form', kodeBarang: '', prevValue: '' };
+      var modal = document.getElementById('modal-tambah-lokasi-rak');
+      var input = document.getElementById('input-new-rack-name');
+      var errEl = document.getElementById('error-new-rack-name');
+      var btn = document.getElementById('btn-save-new-rack');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
+      if (input) input.value = '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      setTimeout(function () { if (input) input.focus(); }, 60);
+    }
+
+    function closeAddRackModal() {
+      var modal = document.getElementById('modal-tambah-lokasi-rak');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      if (addRackModalCtx && addRackModalCtx.mode === 'table') {
+        renderMasterTable(false);
+      } else if (addRackModalCtx && addRackModalCtx.mode === 'form') {
+        var sel = document.getElementById('barang-lokasi-rak');
+        if (sel && sel.value === '__ADD_NEW_RACK__') {
+          sel.value = addRackModalCtx.prevValue || '';
+        }
+      }
+    }
+
+    function handleSaveNewRackModal(e) {
+      e.preventDefault();
+      var input = document.getElementById('input-new-rack-name');
+      var errEl = document.getElementById('error-new-rack-name');
+      var btn = document.getElementById('btn-save-new-rack');
+      if (btn && btn.disabled) return;
+
+      var newRack = String(input ? input.value : '').trim();
+      var showErr = function (msg) {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+        showToast(msg, 'error');
+      };
+
+      if (!newRack) {
+        showErr('Nama lokasi rak tidak boleh kosong.');
+        if (input) input.focus();
+        return;
+      }
+
+      var existing = getAllMasterRackOptions();
+      var dup = existing.find(function (r) { return r.toLowerCase() === newRack.toLowerCase(); });
+      if (dup) {
+        showErr('Lokasi rak "' + dup + '" sudah terdaftar di sistem.');
+        if (input) input.focus();
+        return;
+      }
+
+      if (!Array.isArray(appState.customRacks)) appState.customRacks = [];
+
+      if (addRackModalCtx && addRackModalCtx.mode === 'table' && addRackModalCtx.kodeBarang) {
+        if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+        var targetKode = addRackModalCtx.kodeBarang;
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
+            if (!res || !res.success) {
+              showErr((res && res.message) || 'Gagal menyimpan lokasi rak baru.');
+              return;
+            }
+            var savedRak = res.lokasiRak || newRack;
+            if (!appState.customRacks.some(function (r) { return r.toLowerCase() === savedRak.toLowerCase(); })) {
+              appState.customRacks.push(savedRak);
+            }
+            var item = (appState.barangList || []).find(function (b) {
+              return String(b.kodeBarang || '').toUpperCase() === String(targetKode || '').toUpperCase();
+            });
+            if (item) item.lokasiRak = savedRak;
+            if (typeof wmapState !== 'undefined') wmapState.data = null;
+            populateMasterRackFilter();
+            populateBarangRackSelect(savedRak);
+            addRackModalCtx = { mode: 'done' };
+            closeAddRackModal();
+            renderMasterTable(false);
+            showToast(res.message || ('Lokasi rak "' + savedRak + '" berhasil ditambahkan.'), 'success');
+          })
+          .withFailureHandler(function (err) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
+            showErr('Gagal terhubung ke server: ' + (err && err.message ? err.message : err));
+          })
+          .updateBarangLokasiRak(targetKode, newRack, appState.sessionToken);
+        return;
+      }
+
+      // Mode Form Tambah / Edit Barang Baru
+      appState.customRacks.push(newRack);
+      populateMasterRackFilter();
+      populateBarangRackSelect(newRack);
+      addRackModalCtx = { mode: 'done' };
+      closeAddRackModal();
+      showToast('Lokasi rak "' + newRack + '" ditambahkan & otomatis dipilih.', 'success');
     }
 
     function populateMasterRackFilter() {
@@ -5082,12 +5259,8 @@
       if (!selectEl) return;
       var val = selectEl.value;
       if (val === '__CUSTOM__') {
-        var custom = window.prompt('Masukkan nama Lokasi Rak baru (contoh: Rak I / Chiller 1):', '');
-        if (custom === null) {
-          renderMasterTable(false);
-          return;
-        }
-        val = String(custom).trim();
+        openAddRackModal({ mode: 'table', kodeBarang: kodeBarang, prevValue: '' });
+        return;
       }
       selectEl.disabled = true;
       google.script.run
@@ -5115,6 +5288,10 @@
         .updateBarangLokasiRak(kodeBarang, val, appState.sessionToken);
     }
     window.handleQuickLokasiRakChange = handleQuickLokasiRakChange;
+    window.handleBarangFormRackChange = handleBarangFormRackChange;
+    window.openAddRackModal = openAddRackModal;
+    window.closeAddRackModal = closeAddRackModal;
+    window.handleSaveNewRackModal = handleSaveNewRackModal;
 
     function renderMasterTable(resetPage) {
       populateMasterRackFilter();
@@ -5160,7 +5337,7 @@
           rackOpts.forEach(function (r) {
             optHtml += '<option value="' + escapeWmapHtml(r) + '"' + (curRak === r ? ' selected' : '') + '>' + escapeWmapHtml(r) + '</option>';
           });
-          optHtml += '<option value="__CUSTOM__">+ Ketik Rak Baru...</option>';
+          optHtml += '<option value="__CUSTOM__">+ Tambah Lokasi Rak Baru</option>';
           rakCellHtml = '<select onchange="handleQuickLokasiRakChange(\'' + escapeWmapHtml(row.kodeBarang) + '\', this)" ' +
             'class="text-[11px] font-semibold rounded-lg border px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-green-500 ' +
             (curRak ? 'bg-green-50 border-green-300 text-green-900' : 'bg-amber-50 border-amber-300 text-amber-800') + '">' +
@@ -5645,7 +5822,7 @@
         document.getElementById('barang-stok-waste').value = item.stokWaste || 0;
         populatePicSuggestions(item.picBarang || '');
         if (document.getElementById('barang-pic')) document.getElementById('barang-pic').value = item.picBarang || '';
-        if (document.getElementById('barang-lokasi-rak')) document.getElementById('barang-lokasi-rak').value = item.lokasiRak || '';
+        populateBarangRackSelect(item.lokasiRak || '');
         document.getElementById('barang-catatan').value = item.catatan || '';
         if (sumBox) {
           sumBox.classList.remove('hidden');
@@ -5662,7 +5839,7 @@
         document.getElementById('barang-stok-waste').value = 0;
         populatePicSuggestions('');
         if (document.getElementById('barang-pic')) document.getElementById('barang-pic').value = '';
-        if (document.getElementById('barang-lokasi-rak')) document.getElementById('barang-lokasi-rak').value = '';
+        populateBarangRackSelect('');
         if (sumBox) sumBox.classList.add('hidden');
       }
 
