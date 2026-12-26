@@ -678,39 +678,16 @@
                 </div>
               </div>
 
-              <!-- Laporan Dropdown -->
+              <!-- Laporan (Direct to Report Center) -->
               <div id="snav-group-laporan">
-                <button onclick="toggleSidebarDropdown('laporan'); switchTab('laporan');" id="snav-btn-laporan"
-                  class="sidebar-nav-item w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium">
-                  <span class="flex items-center gap-2.5 min-w-0">
-                    <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span class="sidebar-label truncate">Laporan</span>
-                  </span>
-                  <svg id="snav-chev-laporan" class="sidebar-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                <button onclick="switchTab('laporan')" id="snav-btn-laporan"
+                  class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
+                  <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
+                  <span class="sidebar-label truncate">Laporan</span>
                 </button>
-                <div id="snav-sub-laporan" class="sidebar-submenu hidden mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5">
-                  <button onclick="openLaporanSubmenu('outbound')" id="snav-sub-lap-outbound"
-                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Outbound</button>
-                  <button onclick="openLaporanSubmenu('produk_lokasi')" id="snav-sub-lap-produk_lokasi"
-                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Data Produk (Lokasi)</button>
-                  <button onclick="openLaporanSubmenu('stok')" id="snav-sub-lap-stok"
-                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Stok</button>
-                  <button onclick="openLaporanSubmenu('inbound')" id="snav-sub-lap-inbound"
-                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Inbound</button>
-                  <button onclick="openLaporanSubmenu('outbound_pending')" id="snav-sub-lap-outbound_pending"
-                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Outbound Pending</button>
-                  <button onclick="openLaporanSubmenu('return')" id="snav-sub-lap-return"
-                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Return</button>
-                  <button onclick="openLaporanSubmenu('cycle_count')" id="snav-sub-lap-cycle_count"
-                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Cycle Count</button>
-                  <button onclick="openLaporanSubmenu('stock_opname')" id="snav-sub-lap-stock_opname"
-                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Stock Opname</button>
-                </div>
               </div>
 
               <!-- Pengaturan Akses Dropdown -->
@@ -10628,15 +10605,7 @@
       toggleEl('snav-sub-master-pemasok', canInbound);
       toggleEl('snav-group-master', canMaster || canWmap || canInbound);
 
-      // Laporan Dropdown
-      toggleEl('snav-sub-lap-outbound', canTrxView);
-      toggleEl('snav-sub-lap-produk_lokasi', canMaster);
-      toggleEl('snav-sub-lap-stok', canAnalisis);
-      toggleEl('snav-sub-lap-inbound', canInbound);
-      toggleEl('snav-sub-lap-outbound_pending', canPicking);
-      toggleEl('snav-sub-lap-return', canTrxView);
-      toggleEl('snav-sub-lap-cycle_count', canCC);
-      toggleEl('snav-sub-lap-stock_opname', canCC);
+      // Laporan (Single Sidebar Item -> Report Center)
       toggleEl('snav-group-laporan', canTrxView || canMaster || canAnalisis || canInbound || canPicking || canCC);
 
       // Mobile Home View (Operasional Utama & Inventori)
