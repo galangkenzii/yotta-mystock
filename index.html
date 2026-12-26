@@ -754,8 +754,8 @@
 
     <!-- MAIN COLUMN: TOPBAR + CONTENT -->
     <div id="app-main-col" class="flex-1 flex flex-col min-w-0">
-      <!-- TOPBAR -->
-      <header id="app-topbar" class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+      <!-- TOPBAR (DESKTOP ONLY) -->
+      <header id="app-topbar" class="hidden md:block sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
         <div class="px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           <!-- Left: Collapse Trigger (Desktop) + Breadcrumb -->
           <div class="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -9593,7 +9593,9 @@
 
     function syncMobileProfileUI() {
       var el = function (id) { return document.getElementById(id); };
-      if (el('mob-greeting-name')) el('mob-greeting-name').textContent = mobileState.petugas || 'Tim Gudang';
+      var uName = (appState.currentUser && appState.currentUser.namaLengkap) ? String(appState.currentUser.namaLengkap).trim() : '';
+      var firstName = uName ? uName.split(/\s+/)[0] : (mobileState.petugas || 'Tim Gudang');
+      if (el('mob-greeting-name')) el('mob-greeting-name').textContent = firstName;
       var locLabel = (mobileState.lokasiGudang === 'Semua' ? 'Semua Gudang' : mobileState.lokasiGudang) + ' \u2022 ' + (mobileState.shift || 'Siang');
       if (el('mob-location-label')) el('mob-location-label').textContent = locLabel;
 
@@ -9963,6 +9965,11 @@
       }
       if (lblM) {
         lblM.textContent = u ? u.namaLengkap : 'Akun';
+      }
+      var mobGreet = document.getElementById('mob-greeting-name');
+      if (mobGreet) {
+        var uFirst = (u && u.namaLengkap) ? String(u.namaLengkap).trim().split(/\s+/)[0] : '';
+        mobGreet.textContent = uFirst || mobileState.petugas || 'Tim Gudang';
       }
       if (btnManageD) {
         if (isAdmin) btnManageD.classList.remove('hidden');
