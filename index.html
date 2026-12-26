@@ -4397,6 +4397,9 @@
         }
         return;
       }
+      if (appState.activeTab === 'picking' && tabName !== 'picking') {
+        if (typeof stopPickingLiveTracking === 'function') stopPickingLiveTracking(operationalState.currentOrder || '');
+      }
       appState.activeTab = tabName;
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -7559,10 +7562,12 @@
     }
 
     function closePickingWorkspace() {
+      var closingTR = operationalState.currentOrder || '';
       var modal = document.getElementById('modal-picking-workspace');
       if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
       operationalState.currentOrder = null;
       operationalState.currentItems = [];
+      if (typeof stopPickingLiveTracking === 'function') stopPickingLiveTracking(closingTR);
     }
 
     // Helper Terpadu: Evaluasi Picking Progress = (Jumlah Disiapkan / Total Permintaan) x 100%
@@ -7950,11 +7955,23 @@
       updateBatchPickingKPIs();
     }
 
+    function stopPickingLiveTracking(noTR) {
+      clearTimeout(livePickTrackTimer);
+      lastLivePickTrackSig = '';
+      if (!appState.sessionToken || typeof google === 'undefined' || !google.script || !google.script.run) return;
+      google.script.run
+        .withSuccessHandler(function () {
+          if (typeof wmapState !== 'undefined') wmapState.data = null;
+        })
+        .stopLivePickingActivity(appState.sessionToken, { noTransferRequest: noTR || '' });
+    }
+
     function closeBatchPickingWorkspace() {
       var modal = document.getElementById('modal-batch-picking-workspace');
       if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
       operationalState.batchTrList = [];
       operationalState.batchItems = [];
+      if (typeof stopPickingLiveTracking === 'function') stopPickingLiveTracking('');
     }
 
     function renderBatchPickingTable() {
@@ -9582,6 +9599,7 @@
     function handleLogout() {
       var tok = appState.sessionToken;
       if (tok && typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.stopLivePickingActivity(tok, {});
         google.script.run.logoutUser(tok);
       }
       appState.sessionToken = '';
@@ -10624,7 +10642,7 @@
         var rHtml = '';
         (wmapState.data.rackZones || []).forEach(function (z) {
           if (fRack !== 'Semua' && z.rackName !== fRack) return;
-          var workersHere = filteredActs.filter(function (a) { return a.activityStatus !== 'Selesai' && a.currentRack === z.rackName; });
+          var workersHere = filteredActs.filter(function (a) { return String(a.activityStatus || '').indexOf('Aktif') === 0 && a.currentRack === z.rackName; });
           var isSelected = wmapState.selectedRack === z.rackName && !wmapState.selectedEmployeeId;
           var cardClass = z.isUnmapped
             ? 'bg-amber-50/80 border-amber-300 text-amber-950'
@@ -10750,7 +10768,7 @@
       // Detail Rak terpilih
       var rackName = wmapState.selectedRack || ((wmapState.data.rackZones[0] && wmapState.data.rackZones[0].rackName) || 'Rak A');
       var zone = (wmapState.data.rackZones || []).find(function (z) { return z.rackName === rackName; });
-      var workers = filteredActs.filter(function (a) { return a.activityStatus !== 'Selesai' && a.currentRack === rackName; });
+      var workers = filteredActs.filter(function (a) { return String(a.activityStatus || '').indexOf('Aktif') === 0 && a.currentRack === rackName; });
 
       var rHtml = '<div class="border-b border-slate-100 pb-3 mb-3">' +
         '<span class="text-[10px] font-bold uppercase text-green-700">Detail Lokasi Rak</span>' +
@@ -10874,6 +10892,19 @@
 
     window.loadWarehouseMapData = loadWarehouseMapData;
     window.trackPickingItemFocus = trackPickingItemFocus;
+    window.stopPickingLiveTracking = stopPickingLiveTracking;
+
+    window.addEventListener('pagehide', function () {
+      if (appState.sessionToken && navigator.sendBeacon) {
+        try {
+          var body = JSON.stringify({
+            fn: 'stopLivePickingActivity',
+            args: [appState.sessionToken, { noTransferRequest: (operationalState && operationalState.currentOrder) || '' }]
+          });
+          navigator.sendBeacon('/api/rpc', new Blob([body], { type: 'application/json' }));
+        } catch (e) { }
+      }
+    });
     window.renderWarehouseMap = renderWarehouseMap;
     window.selectWmapRack = selectWmapRack;
     window.selectWmapEmployee = selectWmapEmployee;

@@ -48,7 +48,8 @@ const ALLOWED_RPC = {
 
   // Automatic Live Warehouse Map Monitoring
   getWarehouseMapData: wmap.getWarehouseMapData,
-  trackLivePickingActivity: wmap.trackLivePickingActivity
+  trackLivePickingActivity: wmap.trackLivePickingActivity,
+  stopLivePickingActivity: wmap.stopLivePickingActivity
 };
 
 module.exports = async function handler(req, res) {
