@@ -1,3 +1,3 @@
-# Catatan Revisi (Kosong)
+# Rencana Revisi & Pengembangan
 
-Semua rencana implementasi pada revisi terakhir telah diterapkan dan disinkronkan ke `prd.md`.
+*Belum ada rencana revisi aktif saat ini.*

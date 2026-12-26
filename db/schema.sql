@@ -281,3 +281,84 @@ CREATE TABLE IF NOT EXISTS login_activity_logs (
 );
 CREATE INDEX IF NOT EXISTS idx_lal_user ON login_activity_logs (LOWER(username));
 CREATE INDEX IF NOT EXISTS idx_lal_created ON login_activity_logs (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS purchase_orders (
+  po_ref VARCHAR(64) PRIMARY KEY,
+  po_number VARCHAR(100) NOT NULL UNIQUE,
+  po_date VARCHAR(40) NOT NULL DEFAULT '',
+  supplier_name VARCHAR(180) NOT NULL DEFAULT '-',
+  total_items INTEGER NOT NULL DEFAULT 0,
+  total_qty_po NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  total_qty_received NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  outstanding_qty NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  receive_status VARCHAR(32) NOT NULL DEFAULT 'Open',
+  imported_by VARCHAR(120) NOT NULL DEFAULT '',
+  created_at VARCHAR(40) NOT NULL DEFAULT '',
+  updated_at VARCHAR(40) NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS purchase_order_items (
+  id SERIAL PRIMARY KEY,
+  po_ref VARCHAR(64) NOT NULL,
+  kode_barang VARCHAR(64) NOT NULL,
+  nama_barang TEXT NOT NULL,
+  satuan VARCHAR(50) NOT NULL DEFAULT 'Pcs',
+  qty_po NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  qty_received NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  outstanding_qty NUMERIC(14, 2) NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_poi_ref ON purchase_order_items (po_ref);
+
+CREATE TABLE IF NOT EXISTS inbound_transactions (
+  id SERIAL PRIMARY KEY,
+  inbound_doc_no VARCHAR(64) NOT NULL UNIQUE,
+  po_ref VARCHAR(64) NOT NULL UNIQUE,
+  po_number VARCHAR(100) NOT NULL DEFAULT '',
+  supplier_name VARCHAR(180) NOT NULL DEFAULT '-',
+  po_date VARCHAR(40) NOT NULL DEFAULT '',
+  inbound_date VARCHAR(40) NOT NULL DEFAULT '',
+  total_qty_po NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  total_qty_received NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  outstanding_qty NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  receive_status VARCHAR(32) NOT NULL DEFAULT 'Open',
+  validation_status VARCHAR(40) NOT NULL DEFAULT 'Pending Validation',
+  driver_name VARCHAR(160) NOT NULL DEFAULT '',
+  driver_signature_data TEXT NOT NULL DEFAULT '',
+  driver_signed_at VARCHAR(40) NOT NULL DEFAULT '',
+  receiver_name VARCHAR(160) NOT NULL DEFAULT '',
+  receiver_signature_data TEXT NOT NULL DEFAULT '',
+  receiver_signed_at VARCHAR(40) NOT NULL DEFAULT '',
+  stock_applied BOOLEAN NOT NULL DEFAULT FALSE,
+  notes TEXT NOT NULL DEFAULT '',
+  created_by VARCHAR(120) NOT NULL DEFAULT '',
+  validated_by VARCHAR(120) NOT NULL DEFAULT '',
+  validated_at VARCHAR(40) NOT NULL DEFAULT '',
+  created_at VARCHAR(40) NOT NULL DEFAULT '',
+  updated_at VARCHAR(40) NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_inb_poref ON inbound_transactions (po_ref);
+
+CREATE TABLE IF NOT EXISTS inbound_items (
+  id SERIAL PRIMARY KEY,
+  inbound_doc_no VARCHAR(64) NOT NULL,
+  po_ref VARCHAR(64) NOT NULL,
+  kode_barang VARCHAR(64) NOT NULL,
+  nama_barang TEXT NOT NULL,
+  satuan VARCHAR(50) NOT NULL DEFAULT 'Pcs',
+  qty_po NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  qty_actual NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  outstanding_qty NUMERIC(14, 2) NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_inbi_doc ON inbound_items (inbound_doc_no);
+
+CREATE TABLE IF NOT EXISTS inbound_audit_logs (
+  id SERIAL PRIMARY KEY,
+  inbound_doc_no VARCHAR(64) NOT NULL DEFAULT '',
+  po_ref VARCHAR(64) NOT NULL DEFAULT '',
+  action VARCHAR(80) NOT NULL,
+  actor VARCHAR(120) NOT NULL DEFAULT '',
+  actor_role VARCHAR(64) NOT NULL DEFAULT '',
+  details TEXT NOT NULL DEFAULT '',
+  timestamp VARCHAR(40) NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_ial_poref ON inbound_audit_logs (po_ref);

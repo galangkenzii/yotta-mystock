@@ -6,6 +6,7 @@ const auth = require("../lib/wms-auth");
 const inv = require("../lib/wms-inventory");
 const ops = require("../lib/wms-ops");
 const wmap = require("../lib/wms-map");
+const inb = require("../lib/wms-inbound");
 
 const ALLOWED_RPC = {
   // Auth, RBAC & User Management
@@ -49,7 +50,13 @@ const ALLOWED_RPC = {
   // Automatic Live Warehouse Map Monitoring
   getWarehouseMapData: wmap.getWarehouseMapData,
   trackLivePickingActivity: wmap.trackLivePickingActivity,
-  stopLivePickingActivity: wmap.stopLivePickingActivity
+  stopLivePickingActivity: wmap.stopLivePickingActivity,
+
+  // Inbound PO, Partial Inbound & Digital Signature
+  getInboundDashboardData: inb.getInboundDashboardData,
+  importPurchaseOrder: inb.importPurchaseOrder,
+  saveInboundTransaction: inb.saveInboundTransaction,
+  correctInboundSignature: inb.correctInboundSignature
 };
 
 module.exports = async function handler(req, res) {
