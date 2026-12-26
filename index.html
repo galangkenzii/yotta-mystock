@@ -219,6 +219,23 @@
     .sidebar-nav-item.active svg {
       color: #ffffff;
     }
+    .sidebar-sub-item {
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    .sidebar-sub-item:hover {
+      background-color: #f0fdf4;
+      color: #166534;
+    }
+    .sidebar-sub-item.active {
+      background-color: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
+    #app-shell-layout.sidebar-collapsed .sidebar-submenu,
+    #app-shell-layout.sidebar-collapsed .sidebar-chevron {
+      display: none !important;
+    }
     .sig-pad-canvas {
       touch-action: none;
       cursor: crosshair;
@@ -544,14 +561,14 @@
           </button>
         </div>
 
-        <!-- Sidebar Navigation: Strictly 3 Categories & 8 Menus -->
-        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 custom-scrollbar">
-          <!-- KATEGORI 1: DASHBOARD -->
+        <!-- Sidebar Navigation: 4 Categories + Collapsible Dropdowns -->
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
+          <!-- 1. DASHBOARD -->
           <div>
-            <p class="sidebar-cat px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">DASHBOARD</p>
-            <div class="space-y-1">
+            <p class="sidebar-cat px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">DASHBOARD</p>
+            <div class="space-y-0.5">
               <button onclick="switchTab('overview')" id="snav-overview"
-                class="sidebar-nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium">
+                class="sidebar-nav-item active w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
                 <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -561,12 +578,12 @@
             </div>
           </div>
 
-          <!-- KATEGORI 2: OPERASIONAL -->
+          <!-- 2. OPERASIONAL -->
           <div>
-            <p class="sidebar-cat px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">OPERASIONAL</p>
-            <div class="space-y-1">
+            <p class="sidebar-cat px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">OPERASIONAL</p>
+            <div class="space-y-0.5">
               <button onclick="switchTab('inbound')" id="snav-inbound"
-                class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium">
+                class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
                 <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -575,7 +592,7 @@
               </button>
 
               <button onclick="switchTab('picking')" id="snav-picking"
-                class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium">
+                class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
                 <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -584,7 +601,7 @@
               </button>
 
               <button onclick="openOperationalTransaksiTab('Return')" id="snav-return"
-                class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium">
+                class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
                 <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -593,7 +610,7 @@
               </button>
 
               <button onclick="openOperationalTransaksiTab('Waste')" id="snav-waste"
-                class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium">
+                class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
                 <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -603,36 +620,125 @@
             </div>
           </div>
 
-          <!-- KATEGORI 3: SISTEM -->
+          <!-- 3. INVENTORY -->
           <div>
-            <p class="sidebar-cat px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">SISTEM</p>
+            <p class="sidebar-cat px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">INVENTORY</p>
+            <div class="space-y-0.5">
+              <button onclick="openInventoryView()" id="snav-inventory"
+                class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
+                <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <span class="sidebar-label truncate">Inventory</span>
+              </button>
+
+              <button onclick="switchTab('cyclecount')" id="snav-cyclecount"
+                class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
+                <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                <span class="sidebar-label truncate">Cycle Count</span>
+              </button>
+
+              <button onclick="switchTab('analisis')" id="snav-analisis"
+                class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
+                <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                <span class="sidebar-label truncate">Analisis Stok &amp; ROP</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. SISTEM (WITH DROPDOWNS) -->
+          <div>
+            <p class="sidebar-cat px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">SISTEM</p>
             <div class="space-y-1">
-              <button onclick="openLaporanHub()" id="snav-analisis"
-                class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium">
-                <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span class="sidebar-label truncate">Laporan</span>
-              </button>
+              <!-- Master Data Dropdown -->
+              <div id="snav-group-master">
+                <button onclick="toggleSidebarDropdown('master')" id="snav-btn-master"
+                  class="sidebar-nav-item w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                    </svg>
+                    <span class="sidebar-label truncate">Master Data</span>
+                  </span>
+                  <svg id="snav-chev-master" class="sidebar-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="snav-sub-master" class="sidebar-submenu hidden mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5">
+                  <button onclick="openMasterSubmenu('produk')" id="snav-sub-master-produk"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Produk</button>
+                  <button onclick="openMasterSubmenu('lokasi')" id="snav-sub-master-lokasi"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Lokasi</button>
+                  <button onclick="openMasterSubmenu('pemasok')" id="snav-sub-master-pemasok"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Pemasok</button>
+                </div>
+              </div>
 
-              <button onclick="switchTab('master')" id="snav-master"
-                class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium">
-                <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-                </svg>
-                <span class="sidebar-label truncate">Master Data</span>
-              </button>
+              <!-- Laporan Dropdown -->
+              <div id="snav-group-laporan">
+                <button onclick="toggleSidebarDropdown('laporan')" id="snav-btn-laporan"
+                  class="sidebar-nav-item w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="sidebar-label truncate">Laporan</span>
+                  </span>
+                  <svg id="snav-chev-laporan" class="sidebar-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="snav-sub-laporan" class="sidebar-submenu hidden mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5">
+                  <button onclick="openLaporanSubmenu('outbound')" id="snav-sub-lap-outbound"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Outbound</button>
+                  <button onclick="openLaporanSubmenu('produk_lokasi')" id="snav-sub-lap-produk_lokasi"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Data Produk (Lokasi)</button>
+                  <button onclick="openLaporanSubmenu('stok')" id="snav-sub-lap-stok"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Stok</button>
+                  <button onclick="openLaporanSubmenu('inbound')" id="snav-sub-lap-inbound"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Inbound</button>
+                  <button onclick="openLaporanSubmenu('outbound_pending')" id="snav-sub-lap-outbound_pending"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Outbound Pending</button>
+                  <button onclick="openLaporanSubmenu('return')" id="snav-sub-lap-return"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Return</button>
+                  <button onclick="openLaporanSubmenu('cycle_count')" id="snav-sub-lap-cycle_count"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Cycle Count</button>
+                  <button onclick="openLaporanSubmenu('stock_opname')" id="snav-sub-lap-stock_opname"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Laporan Stock Opname</button>
+                </div>
+              </div>
 
-              <button onclick="openManageUsersModal()" id="snav-users"
-                class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium">
-                <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <span class="sidebar-label truncate">Management Akses</span>
-              </button>
+              <!-- Pengaturan Akses Dropdown -->
+              <div id="snav-group-akses">
+                <button onclick="toggleSidebarDropdown('akses')" id="snav-btn-akses"
+                  class="sidebar-nav-item w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span class="sidebar-label truncate">Pengaturan Akses</span>
+                  </span>
+                  <svg id="snav-chev-akses" class="sidebar-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="snav-sub-akses" class="sidebar-submenu hidden mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5">
+                  <button onclick="openAksesSubmenu('users')" id="snav-sub-akses-users"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Manajemen Pengguna</button>
+                  <button onclick="openAksesSubmenu('logs')" id="snav-sub-akses-logs"
+                    class="sidebar-sub-item w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium block truncate">Riwayat Aktivitas</button>
+                </div>
+              </div>
             </div>
           </div>
         </nav>
@@ -4861,33 +4967,38 @@
       }
       appState.activeTab = tabName;
 
-      document.querySelectorAll('.sidebar-nav-item').forEach(btn => {
+      document.querySelectorAll('.sidebar-nav-item, .sidebar-sub-item').forEach(btn => {
         btn.classList.remove('active');
       });
       var snavMap = {
         overview: 'snav-overview',
-        warehousemap: 'snav-overview',
-        inbound: 'snav-inbound',
-        picking: 'snav-picking',
-        transaksi: (window._activeOperationalTrxKind === 'Waste') ? 'snav-waste' : (window._activeOperationalTrxKind === 'Return' ? 'snav-return' : 'snav-analisis'),
-        analisis: 'snav-analisis',
-        cyclecount: 'snav-analisis',
-        master: 'snav-master'
+        warehousemap: 'snav-sub-master-lokasi',
+        inbound: window._activeSidebarSubId || 'snav-inbound',
+        picking: window._activeSidebarSubId || 'snav-picking',
+        transaksi: window._activeSidebarSubId || ((window._activeOperationalTrxKind === 'Waste') ? 'snav-waste' : (window._activeOperationalTrxKind === 'Return' ? 'snav-return' : 'snav-sub-lap-outbound')),
+        analisis: window._activeSidebarSubId || 'snav-analisis',
+        cyclecount: window._activeSidebarSubId || 'snav-cyclecount',
+        master: window._activeSidebarSubId || 'snav-inventory'
       };
-      var activeSnav = document.getElementById(snavMap[tabName] || ('snav-' + tabName));
+      var activeSnavId = snavMap[tabName] || ('snav-' + tabName);
+      var activeSnav = document.getElementById(activeSnavId);
       if (activeSnav) activeSnav.classList.add('active');
+      if (activeSnavId.indexOf('snav-sub-master-') === 0) toggleSidebarDropdown('master', true);
+      else if (activeSnavId.indexOf('snav-sub-lap-') === 0) toggleSidebarDropdown('laporan', true);
       var breadcrumbMap = {
         overview: 'Dashboard / Overview',
-        warehousemap: 'Dashboard / Warehouse Map',
+        warehousemap: 'Sistem / Master Data / Lokasi',
         inbound: 'Operasional / Inbound',
         picking: 'Operasional / Outbound',
         transaksi: window._activeOperationalTrxKind ? ('Operasional / ' + window._activeOperationalTrxKind) : 'Sistem / Laporan / Transaksi',
-        analisis: 'Sistem / Laporan',
-        cyclecount: 'Sistem / Laporan / Cycle Count',
-        master: 'Sistem / Master Data'
+        analisis: 'Inventory / Analisis Stok & ROP',
+        cyclecount: 'Inventory / Cycle Count',
+        master: 'Inventory / Inventory'
       };
       var bcEl = document.getElementById('topbar-breadcrumb');
-      if (bcEl) bcEl.textContent = breadcrumbMap[tabName] || 'Dashboard';
+      if (bcEl) bcEl.textContent = window._customBreadcrumb || breadcrumbMap[tabName] || 'Dashboard';
+      window._activeSidebarSubId = '';
+      window._customBreadcrumb = '';
       if (window.innerWidth < 768 && typeof toggleMobileSidebarDrawer === 'function') {
         toggleMobileSidebarDrawer(false);
       }
@@ -10425,7 +10536,7 @@
       var u = appState.currentUser;
       if (!u) return;
 
-      // 1. Navigasi Menu Sidebar, Desktop & Mobile
+      // 1. Navigasi Menu Sidebar, Desktop & Mobile (RBAC)
       var menuKeys = ['overview', 'inbound', 'warehousemap', 'master', 'transaksi', 'cyclecount', 'analisis', 'picking'];
       menuKeys.forEach(function (mKey) {
         var canView = hasMenuPermission(mKey, 'view');
@@ -10439,13 +10550,48 @@
           el.classList.toggle('hidden', !canView);
         });
       });
+      var canOverview = hasMenuPermission('overview', 'view');
+      var canInbound = hasMenuPermission('inbound', 'view');
+      var canPicking = hasMenuPermission('picking', 'view');
       var canTrxView = hasMenuPermission('transaksi', 'view');
-      var sRet = document.getElementById('snav-return');
-      if (sRet) sRet.classList.toggle('hidden', !canTrxView);
-      var sWst = document.getElementById('snav-waste');
-      if (sWst) sWst.classList.toggle('hidden', !canTrxView);
-      var sUsr = document.getElementById('snav-users');
-      if (sUsr) sUsr.classList.toggle('hidden', String(u.role || '').trim().toLowerCase() !== 'admin');
+      var canMaster = hasMenuPermission('master', 'view');
+      var canWmap = hasMenuPermission('warehousemap', 'view');
+      var canCC = hasMenuPermission('cyclecount', 'view');
+      var canAnalisis = hasMenuPermission('analisis', 'view');
+      var isAdminRole = String(u.role || '').trim().toLowerCase() === 'admin';
+
+      var toggleEl = function (id, show) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !show);
+      };
+      toggleEl('snav-overview', canOverview);
+      toggleEl('snav-inbound', canInbound);
+      toggleEl('snav-picking', canPicking);
+      toggleEl('snav-return', canTrxView);
+      toggleEl('snav-waste', canTrxView);
+      toggleEl('snav-inventory', canMaster);
+      toggleEl('snav-cyclecount', canCC);
+      toggleEl('snav-analisis', canAnalisis);
+
+      // Master Data Dropdown
+      toggleEl('snav-sub-master-produk', canMaster);
+      toggleEl('snav-sub-master-lokasi', canWmap);
+      toggleEl('snav-sub-master-pemasok', canInbound);
+      toggleEl('snav-group-master', canMaster || canWmap || canInbound);
+
+      // Laporan Dropdown
+      toggleEl('snav-sub-lap-outbound', canTrxView);
+      toggleEl('snav-sub-lap-produk_lokasi', canMaster);
+      toggleEl('snav-sub-lap-stok', canAnalisis);
+      toggleEl('snav-sub-lap-inbound', canInbound);
+      toggleEl('snav-sub-lap-outbound_pending', canPicking);
+      toggleEl('snav-sub-lap-return', canTrxView);
+      toggleEl('snav-sub-lap-cycle_count', canCC);
+      toggleEl('snav-sub-lap-stock_opname', canCC);
+      toggleEl('snav-group-laporan', canTrxView || canMaster || canAnalisis || canInbound || canPicking || canCC);
+
+      // Pengaturan Akses Dropdown (Admin only)
+      toggleEl('snav-group-akses', isAdminRole);
 
       // Pastikan activeTab saat ini diizinkan
       if (appState.activeTab && !hasMenuPermission(appState.activeTab, 'view')) {
@@ -11481,8 +11627,90 @@
       }
     }
 
+    function toggleSidebarDropdown(groupKey, forceOpen) {
+      var shell = document.getElementById('app-shell-layout');
+      if (shell && shell.classList.contains('sidebar-collapsed')) {
+        shell.classList.remove('sidebar-collapsed');
+      }
+      var sub = document.getElementById('snav-sub-' + groupKey);
+      var chev = document.getElementById('snav-chev-' + groupKey);
+      if (!sub) return;
+      var willOpen = typeof forceOpen === 'boolean' ? forceOpen : sub.classList.contains('hidden');
+      sub.classList.toggle('hidden', !willOpen);
+      if (chev) chev.classList.toggle('rotate-180', willOpen);
+    }
+
+    function openInventoryView() {
+      window._activeOperationalTrxKind = '';
+      window._activeSidebarSubId = 'snav-inventory';
+      window._customBreadcrumb = 'Inventory / Inventory';
+      switchTab('master');
+    }
+
+    function openMasterSubmenu(sub) {
+      window._activeOperationalTrxKind = '';
+      if (sub === 'produk') {
+        window._activeSidebarSubId = 'snav-sub-master-produk';
+        window._customBreadcrumb = 'Sistem / Master Data / Produk';
+        switchTab('master');
+      } else if (sub === 'lokasi') {
+        window._activeSidebarSubId = 'snav-sub-master-lokasi';
+        window._customBreadcrumb = 'Sistem / Master Data / Lokasi';
+        switchTab('warehousemap');
+      } else if (sub === 'pemasok') {
+        window._activeSidebarSubId = 'snav-sub-master-pemasok';
+        window._customBreadcrumb = 'Sistem / Master Data / Pemasok';
+        switchTab('inbound');
+      }
+    }
+
+    function openLaporanSubmenu(sub) {
+      window._activeOperationalTrxKind = '';
+      window._activeSidebarSubId = 'snav-sub-lap-' + sub;
+      if (sub === 'outbound') {
+        window._customBreadcrumb = 'Sistem / Laporan / Laporan Outbound';
+        switchTab('transaksi');
+        var selOut = document.getElementById('filter-trx-jenis');
+        if (selOut) { selOut.value = 'Keluar'; if (typeof renderTransaksiTable === 'function') renderTransaksiTable(); }
+      } else if (sub === 'produk_lokasi') {
+        window._customBreadcrumb = 'Sistem / Laporan / Data Produk (Lengkap dengan Lokasi)';
+        switchTab('master');
+      } else if (sub === 'stok') {
+        window._customBreadcrumb = 'Sistem / Laporan / Laporan Stok';
+        switchTab('analisis');
+      } else if (sub === 'inbound') {
+        window._customBreadcrumb = 'Sistem / Laporan / Laporan Inbound';
+        switchTab('inbound');
+      } else if (sub === 'outbound_pending') {
+        window._customBreadcrumb = 'Sistem / Laporan / Laporan Outbound Pending';
+        switchTab('picking');
+      } else if (sub === 'return') {
+        window._customBreadcrumb = 'Sistem / Laporan / Laporan Return';
+        switchTab('transaksi');
+        var selRet = document.getElementById('filter-trx-jenis');
+        if (selRet) { selRet.value = 'Return'; if (typeof renderTransaksiTable === 'function') renderTransaksiTable(); }
+      } else if (sub === 'cycle_count') {
+        window._customBreadcrumb = 'Sistem / Laporan / Laporan Cycle Count';
+        switchTab('cyclecount');
+      } else if (sub === 'stock_opname') {
+        window._customBreadcrumb = 'Sistem / Laporan / Laporan Stock Opname';
+        switchTab('cyclecount');
+      }
+    }
+
+    function openAksesSubmenu(tab) {
+      toggleSidebarDropdown('akses', true);
+      document.querySelectorAll('.sidebar-sub-item').forEach(function (b) { b.classList.remove('active'); });
+      var el = document.getElementById('snav-sub-akses-' + tab);
+      if (el) el.classList.add('active');
+      if (typeof openManageUsersModal === 'function') openManageUsersModal();
+      if (typeof switchManageUsersTab === 'function') switchManageUsersTab(tab === 'logs' ? 'logs' : 'users');
+      if (window.innerWidth < 768 && typeof toggleMobileSidebarDrawer === 'function') toggleMobileSidebarDrawer(false);
+    }
+
     function openOperationalTransaksiTab(jenis) {
       window._activeOperationalTrxKind = jenis;
+      window._activeSidebarSubId = '';
       switchTab('transaksi');
       var sel = document.getElementById('filter-trx-jenis');
       if (sel) {
@@ -12110,6 +12338,11 @@
       win.document.close();
     }
 
+    window.toggleSidebarDropdown = toggleSidebarDropdown;
+    window.openInventoryView = openInventoryView;
+    window.openMasterSubmenu = openMasterSubmenu;
+    window.openLaporanSubmenu = openLaporanSubmenu;
+    window.openAksesSubmenu = openAksesSubmenu;
     window.toggleDesktopSidebar = toggleDesktopSidebar;
     window.toggleMobileSidebarDrawer = toggleMobileSidebarDrawer;
     window.openOperationalTransaksiTab = openOperationalTransaksiTab;
