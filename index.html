@@ -9432,12 +9432,21 @@
       }
     }
 
+    function isPickingModalCurrentlyOpen() {
+      var m1 = document.getElementById('modal-picking-workspace');
+      var m2 = document.getElementById('modal-batch-picking-workspace');
+      return Boolean((m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')));
+    }
+
     function unlockWmsAppShell() {
       document.body.setAttribute('data-auth', '1');
       var screen = document.getElementById('auth-login-screen');
       if (screen) screen.classList.add('hidden');
       syncUserAccountUI();
       initMobileProfile();
+      if (appState.sessionToken && typeof google !== 'undefined' && google.script && google.script.run && !isPickingModalCurrentlyOpen()) {
+        google.script.run.stopLivePickingActivity(appState.sessionToken, {});
+      }
       refreshData(false);
       startIdleSessionWatcher();
     }
@@ -9682,7 +9691,7 @@
                 handleSessionExpired(res.message);
               }
             })
-            .heartbeatSession(appState.sessionToken);
+            .heartbeatSession(appState.sessionToken, { isPicking: isPickingModalCurrentlyOpen() });
         }
       }, 10000);
       setInterval(function () {
@@ -10567,7 +10576,7 @@
       if (!wmapState.heartbeatTimer) {
         wmapState.heartbeatTimer = setInterval(function () {
           if (appState.sessionToken && typeof google !== 'undefined' && google.script && google.script.run) {
-            google.script.run.withSuccessHandler(function () { }).heartbeatSession(appState.sessionToken);
+            google.script.run.withSuccessHandler(function () { }).heartbeatSession(appState.sessionToken, { isPicking: isPickingModalCurrentlyOpen() });
           }
         }, 30000);
       }
