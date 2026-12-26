@@ -47,7 +47,8 @@ const ALLOWED_RPC = {
   deleteMultiplePickingLists: ops.deleteMultiplePickingLists,
 
   // Automatic Live Warehouse Map Monitoring
-  getWarehouseMapData: wmap.getWarehouseMapData
+  getWarehouseMapData: wmap.getWarehouseMapData,
+  trackLivePickingActivity: wmap.trackLivePickingActivity
 };
 
 module.exports = async function handler(req, res) {

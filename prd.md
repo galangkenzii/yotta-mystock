@@ -203,6 +203,9 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - Transfer Request: `TF-YYYYMM-XXXX` (atau nomor resmi Yotta: `TF2026XXXXXXXX`)
 
 ## LOG PEMBARUAN RESMI
+- **v6.3.0 (Picking Order Ringkas, Tracking Lokasi Rak Per-SKU & Real-Time Warehouse Map):**
+  - **Penyederhanaan Tabel Picking Order (`index.html`):** Menghapus kolom `Ready Stock`, `Maksimal`, dan `Shortage`; mengganti susunan menjadi `SKU / Kode | Nama Barang | Lokasi Rak | Permintaan | Qty Diambil | Status`, disertai badge **`SHORTAGE (S)`** otomatis hanya untuk SKU yang stoknya kurang serta validasi anti-melebihi stok tersedia.
+  - **Live User & Rack Tracking (`lib/wms-map.js`, `lib/wms-ops.js`, `api/rpc.js`, `index.html`):** Menambahkan RPC `trackLivePickingActivity` yang dipanggil otomatis saat petugas mengklik/mengisi `Qty Diambil` pada sebuah SKU (`onfocus` / `oninput`). Identitas user diambil dari `sessionToken`, lokasi rak dari `master_barang.lokasi_rak`, dan status/lokasi pada **Warehouse Map** otomatis diperbarui secara real-time (auto-sync 5 detik) serta dibersihkan saat order berpindah tahap atau dihapus.
 - **v6.2.1 (Perbaikan Warehouse Map Real-Time, Indikator Packing/Checker & Scroll Panel Detail):**
   - **Deteksi Rak & Karyawan Akurat (`lib/wms-ops.js`, `lib/wms-map.js`):** Memperbaiki `saveBatchPickingProgress` agar meneruskan item yang baru di-picking ke `syncAutoEmployeeActivityTx`, memperluas pencocokan akun karyawan (username, nama lengkap, nama PIC, nama depan), serta meresolusi `lokasi_rak` secara live dari `master_barang` dan `detail_picking_list`. Badge avatar di denah menampilkan inisial karyawan, aktivitas (`Picking`/`Packing`/`Checker`), dan nomor order.
   - **Indikator `PACKING` & `CHECKER` (`lib/wms-map.js`, `index.html`):** Menambahkan 2 kartu KPI baru (**Packing** & **Checker**) secara real-time di dashboard Warehouse Map melengkapi 7 kartu yang sudah ada.

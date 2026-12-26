@@ -2191,7 +2191,7 @@
             &amp; lokasi rak dari Master Inventory secara real-time.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="wmap-last-sync" class="text-[10px] text-slate-400 font-medium">Auto-sync 15 dtk</span>
+          <span id="wmap-last-sync" class="text-[10px] text-slate-400 font-medium">Auto-sync 5 dtk</span>
           <button type="button" onclick="loadWarehouseMapData(true)"
             class="px-3 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2727,12 +2727,10 @@
           <table class="w-full text-xs">
             <thead class="bg-slate-100 text-slate-700 uppercase text-[9px] font-bold">
               <tr>
-                <th class="px-3 py-2 text-left">Nama Produk</th>
-                <th class="px-2 py-2 text-center">Sat</th>
+                <th class="px-2.5 py-2 text-left">SKU / Kode</th>
+                <th class="px-3 py-2 text-left">Nama Barang</th>
+                <th class="px-2 py-2 text-center">Lokasi Rak</th>
                 <th class="px-2 py-2 text-center">Permintaan</th>
-                <th class="px-2 py-2 text-center text-green-700">Ready Stock</th>
-                <th class="px-2 py-2 text-center text-rose-600">Shortage</th>
-                <th class="px-2 py-2 text-center text-green-700">Maksimal</th>
                 <th class="px-2 py-2 text-center font-bold text-amber-800 bg-amber-50">Qty Diambil</th>
                 <th class="px-2 py-2 text-center">Status</th>
               </tr>
@@ -7551,7 +7549,10 @@
         if (el('ws-origin')) el('ws-origin').textContent = picking.originBranch || 'Gudang Pusat';
         if (el('ws-destination')) el('ws-destination').textContent = picking.destinationBranch || '-';
         var picInp = el('ws-pic-input');
-        if (picInp) picInp.value = picking.picPicking !== '-' ? picking.picPicking : '';
+        if (picInp) {
+          var curUserLabel = (appState.currentUser && (appState.currentUser.namaLengkap || appState.currentUser.username)) || '';
+          picInp.value = (picking.picPicking && picking.picPicking !== '-') ? picking.picPicking : curUserLabel;
+        }
       }
 
       loadPickingItems(noTR);
@@ -7631,8 +7632,9 @@
         var progInfo = evaluatePickingProgress(qSiap, qMinta);
 
         return {
-          kodeBarang: d.kodeBarang,
+          kodeBarang: d.kodeBarang || (b ? b.kodeBarang : ''),
           namaBarang: d.namaBarang,
+          lokasiRak: b ? (b.lokasiRak || '') : '',
           satuan: d.satuan || 'Pcs',
           qtyPermintaan: qMinta,
           readyStock: readyStock,
@@ -7647,29 +7649,65 @@
       updatePickingKPIs();
     }
 
+    var livePickTrackTimer = null;
+    var lastLivePickTrackSig = '';
+    function trackPickingItemFocus(idx) {
+      if (!operationalState.currentOrder || !operationalState.currentItems || idx >= operationalState.currentItems.length) return;
+      if (!appState.sessionToken || typeof google === 'undefined' || !google.script || !google.script.run) return;
+      var itm = operationalState.currentItems[idx];
+      var noTR = operationalState.currentOrder;
+      var sig = noTR + '|' + (itm.kodeBarang || itm.namaBarang) + '|' + (Number(itm.qtyDisiapkan) || 0);
+      if (sig === lastLivePickTrackSig) return;
+      clearTimeout(livePickTrackTimer);
+      livePickTrackTimer = setTimeout(function () {
+        lastLivePickTrackSig = sig;
+        google.script.run
+          .withSuccessHandler(function () {
+            if (typeof wmapState !== 'undefined') wmapState.data = null;
+          })
+          .trackLivePickingActivity(appState.sessionToken, {
+            noTransferRequest: noTR,
+            kodeBarang: itm.kodeBarang || '',
+            namaBarang: itm.namaBarang || '',
+            qty: Number(itm.qtyDisiapkan) || 0
+          });
+      }, 250);
+    }
+
     function renderPickingItemsTable() {
       var tbody = document.getElementById('ws-produk-body');
       if (!tbody) return;
       var items = operationalState.currentItems;
       if (!items || items.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-slate-400">Tidak ada item pesanan.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada item pesanan.</td></tr>';
         return;
       }
 
       tbody.innerHTML = items.map(function (itm, idx) {
-        var sc = itm.shortage > 0 ? 'text-rose-600 font-bold' : 'text-slate-300';
         var progInfo = evaluatePickingProgress(itm.qtyDisiapkan, itm.qtyPermintaan);
         var isOver = progInfo.state === 'over' || itm.qtyDisiapkan > itm.readyStock;
         var inputBorder = isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-amber-300 text-amber-900 focus:ring-amber-500';
+        var mb = (appState.barangList || []).find(function (x) {
+          return (itm.kodeBarang && String(x.kodeBarang || '').trim().toUpperCase() === String(itm.kodeBarang || '').trim().toUpperCase()) ||
+            String(x.namaBarang || '').trim().toLowerCase() === String(itm.namaBarang || '').trim().toLowerCase();
+        });
+        var rakLabel = (itm.lokasiRak || (mb && mb.lokasiRak) || '').trim();
+        var rakBadge = rakLabel
+          ? '<span class="inline-block px-2 py-0.5 rounded-lg bg-green-50 border border-green-200 text-green-800 text-[10px] font-bold">' + escapeWmapHtml(rakLabel) + '</span>'
+          : '<span class="inline-block px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 text-[10px]">Belum Diatur</span>';
+        var shortageBadge = itm.shortage > 0
+          ? ' <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-100 border border-rose-300 text-rose-700 text-[9px] font-black ml-1" title="Stok tersedia kurang (' + itm.readyStock + ' dari ' + itm.qtyPermintaan + ')">SHORTAGE (S)</span>'
+          : '';
+        var picSub = mb && mb.picBarang ? '<span class="block text-[10px] text-green-700 font-semibold">PIC: ' + escapeWmapHtml(mb.picBarang) + '</span>' : '';
+
         return '<tr class="border-b border-slate-100 hover:bg-slate-50">' +
-          '<td class="px-3 py-2 font-medium text-slate-800 text-xs">' + itm.namaBarang + (function () { var mb = (appState.barangList || []).find(function (x) { return String(x.kodeBarang || '').trim().toUpperCase() === String(itm.kodeBarang || '').trim().toUpperCase() || String(x.namaBarang || '').trim().toLowerCase() === String(itm.namaBarang || '').trim().toLowerCase(); }); return mb && mb.picBarang ? '<span class="block text-[10px] text-green-700 font-semibold">PIC: ' + mb.picBarang + '</span>' : ''; })() + '</td>' +
-          '<td class="px-2 py-2 text-center text-slate-500 text-xs">' + itm.satuan + '</td>' +
-          '<td class="px-2 py-2 text-center font-bold text-slate-800">' + itm.qtyPermintaan + '</td>' +
-          '<td class="px-2 py-2 text-center text-green-700 font-bold">' + itm.readyStock + '</td>' +
-          '<td class="px-2 py-2 text-center ' + sc + '">' + (itm.shortage > 0 ? itm.shortage : '-') + '</td>' +
-          '<td class="px-2 py-2 text-center text-green-700 font-bold">' + itm.qtyMaksimal + '</td>' +
+          '<td class="px-2.5 py-2 font-bold text-slate-700 text-[11px] whitespace-nowrap">' + escapeWmapHtml(itm.kodeBarang || (mb && mb.kodeBarang) || '-') + '</td>' +
+          '<td class="px-3 py-2 font-medium text-slate-800 text-xs">' + escapeWmapHtml(itm.namaBarang) + shortageBadge + picSub + '</td>' +
+          '<td class="px-2 py-2 text-center whitespace-nowrap">' + rakBadge + '</td>' +
+          '<td class="px-2 py-2 text-center font-bold text-slate-800 whitespace-nowrap">' + itm.qtyPermintaan + ' <span class="text-[10px] font-normal text-slate-500">' + escapeWmapHtml(itm.satuan) + '</span></td>' +
           '<td class="px-2 py-2 text-center bg-amber-50/50">' +
           '<input type="number" min="0" value="' + itm.qtyDisiapkan + '" ' +
+          'onfocus="trackPickingItemFocus(' + idx + ')" ' +
           'oninput="handlePickingQtyChange(' + idx + ', this.value, this)" ' +
           'onchange="handlePickingQtyChange(' + idx + ', this.value, this)" ' +
           'class="w-16 text-center font-bold px-1 py-0.5 rounded border focus:outline-none focus:ring-2 ' + inputBorder + '">' +
@@ -7703,6 +7741,7 @@
       }
 
       updatePickingKPIs();
+      trackPickingItemFocus(idx);
     }
 
     function updatePickingKPIs() {
@@ -7753,10 +7792,10 @@
       }
       var noTR = operationalState.currentOrder;
       var picInp = document.getElementById('ws-pic-input');
-      var pic = picInp ? picInp.value.trim() : '';
+      var pic = (picInp ? picInp.value.trim() : '') || (appState.currentUser && appState.currentUser.username) || '';
 
       var itemsUpdate = (operationalState.currentItems || []).map(function (it) {
-        return { namaBarang: it.namaBarang, qtyDisiapkan: it.qtyDisiapkan };
+        return { kodeBarang: it.kodeBarang || '', namaBarang: it.namaBarang, qtyDisiapkan: it.qtyDisiapkan };
       });
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -7780,7 +7819,7 @@
       }
 
       var noTR = operationalState.currentOrder;
-      var pic = (document.getElementById('ws-pic-input') ? document.getElementById('ws-pic-input').value.trim() : '') || 'Tim Picking';
+      var pic = (document.getElementById('ws-pic-input') ? document.getElementById('ws-pic-input').value.trim() : '') || (appState.currentUser && appState.currentUser.username) || 'Tim Picking';
 
       savePickingProgressBackend(true);
 
@@ -10477,7 +10516,7 @@
           if (appState.sessionToken && appState.activeTab === 'warehousemap') {
             loadWarehouseMapData(true, true);
           }
-        }, 15000);
+        }, 5000);
       }
     }
 
@@ -10834,6 +10873,7 @@
     }
 
     window.loadWarehouseMapData = loadWarehouseMapData;
+    window.trackPickingItemFocus = trackPickingItemFocus;
     window.renderWarehouseMap = renderWarehouseMap;
     window.selectWmapRack = selectWmapRack;
     window.selectWmapEmployee = selectWmapEmployee;
