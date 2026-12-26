@@ -2191,7 +2191,7 @@
             &amp; lokasi rak dari Master Inventory secara real-time.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="wmap-last-sync" class="text-[10px] text-slate-400 font-medium">Auto-sync 5 dtk</span>
+          <span id="wmap-last-sync" class="text-[10px] text-slate-400 font-medium">Auto-sync 3 dtk</span>
           <button type="button" onclick="loadWarehouseMapData(true)"
             class="px-3 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -10516,7 +10516,7 @@
           if (appState.sessionToken && appState.activeTab === 'warehousemap') {
             loadWarehouseMapData(true, true);
           }
-        }, 5000);
+        }, 3000);
       }
     }
 
