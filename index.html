@@ -2649,20 +2649,20 @@
   <div id="modal-picking-workspace"
     class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 max-h-[95vh] flex flex-col">
-      <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between flex-shrink-0 rounded-t-2xl">
+      <div class="bg-green-800 text-white px-4 py-3 flex items-center justify-between flex-shrink-0 rounded-t-2xl">
         <div>
-          <span class="text-[10px] uppercase font-bold tracking-wider bg-amber-700/80 px-2 py-0.5 rounded">Tahap 1:
+          <span class="text-[10px] uppercase font-bold tracking-wider bg-green-900/80 px-2 py-0.5 rounded">Tahap 1:
             Pengambilan Barang</span>
           <h3 id="ws-no-tr" class="font-bold text-sm mt-0.5">Picking Workspace</h3>
         </div>
         <button onclick="closePickingWorkspace()"
-          class="text-amber-100 hover:text-white p-1 text-lg font-bold leading-none">&times;</button>
+          class="text-green-100 hover:text-white p-1 text-lg font-bold leading-none">&times;</button>
       </div>
 
       <div class="overflow-y-auto flex-1 custom-scrollbar p-3 sm:p-4 space-y-3 sm:space-y-4">
         <!-- Informasi Transaksi -->
         <div
-          class="bg-amber-50/50 p-3 rounded-xl border border-amber-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          class="bg-green-50/60 p-3 rounded-xl border border-green-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div><span class="text-slate-500 block text-[10px]">Tanggal Permintaan:</span> <span id="ws-tanggal"
               class="font-bold text-slate-800">-</span></div>
           <div><span class="text-slate-500 block text-[10px]">Batas Dibutuhkan:</span> <span id="ws-reqdate"
@@ -2687,24 +2687,24 @@
             <span class="text-[9px] font-bold text-rose-600 uppercase">Shortage (Kekurangan)</span>
             <p id="ws-kpi-shortage" class="text-lg font-black text-rose-700">0</p>
           </div>
-          <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-            <span class="text-[9px] font-bold text-amber-700 uppercase">Total Diambil</span>
-            <p id="ws-kpi-siap" class="text-lg font-black text-amber-800">0</p>
+          <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+            <span class="text-[9px] font-bold text-emerald-700 uppercase">Total Diambil</span>
+            <p id="ws-kpi-siap" class="text-lg font-black text-emerald-800">0</p>
           </div>
         </div>
 
         <!-- Dual Progress Indicators (Terpisah) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+          <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-bold text-amber-900 uppercase">Picking Progress (Kerja Tim Gudang)</span>
-              <span id="ws-progress-pct" class="text-xs font-black text-amber-800">0%</span>
+              <span class="text-[10px] font-bold text-emerald-900 uppercase">Picking Progress (Kerja Tim Gudang)</span>
+              <span id="ws-progress-pct" class="text-xs font-black text-emerald-800">0%</span>
             </div>
-            <div class="w-full bg-amber-200/70 rounded-full h-2.5 overflow-hidden">
-              <div id="ws-progress-bar" class="bg-amber-600 h-2.5 rounded-full transition-all" style="width: 0%">
+            <div class="w-full bg-emerald-200/70 rounded-full h-2.5 overflow-hidden">
+              <div id="ws-progress-bar" class="bg-emerald-700 h-2.5 rounded-full transition-all" style="width: 0%">
               </div>
             </div>
-            <p class="text-[10px] text-amber-700 mt-1">Mengukur penyelesaian pengambilan terhadap stok maksimal yang
+            <p class="text-[10px] text-emerald-700 mt-1">Mengukur penyelesaian pengambilan terhadap stok maksimal yang
               tersedia</p>
           </div>
           <div class="bg-green-50/70 p-3 rounded-xl border border-green-200">
@@ -2731,7 +2731,7 @@
                 <th class="px-3 py-2 text-left">Nama Barang</th>
                 <th class="px-2 py-2 text-center">Lokasi Rak</th>
                 <th class="px-2 py-2 text-center">Permintaan</th>
-                <th class="px-2 py-2 text-center font-bold text-amber-800 bg-amber-50">Qty Diambil</th>
+                <th class="px-2 py-2 text-center font-bold text-green-800 bg-green-50">Qty Diambil</th>
                 <th class="px-2 py-2 text-center">Status</th>
               </tr>
             </thead>
@@ -2742,7 +2742,7 @@
         <div>
           <label class="text-[10px] font-bold text-slate-700 uppercase">Nama Petugas Picking (PIC)</label>
           <input type="text" id="ws-pic-input" placeholder="Nama petugas yang mengambil barang..."
-            class="mt-1 w-full sm:w-72 px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+            class="mt-1 w-full sm:w-72 px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-green-600 bg-white">
         </div>
       </div>
 
@@ -2769,14 +2769,14 @@
   <div id="modal-batch-picking-workspace"
     class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 max-h-[95vh] flex flex-col">
-      <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between flex-shrink-0 rounded-t-2xl">
+      <div class="bg-green-800 text-white px-4 py-3 flex items-center justify-between flex-shrink-0 rounded-t-2xl">
         <div>
-          <span class="text-[10px] uppercase font-bold tracking-wider bg-amber-700/80 px-2 py-0.5 rounded">Tahap 1:
+          <span class="text-[10px] uppercase font-bold tracking-wider bg-green-900/80 px-2 py-0.5 rounded">Tahap 1:
             Picking Gabungan (Batch)</span>
           <h3 id="batch-ws-title" class="font-bold text-sm mt-0.5">Rangkuman Pengambilan Barang Gudang</h3>
         </div>
         <button onclick="closeBatchPickingWorkspace()"
-          class="text-amber-100 hover:text-white p-1 text-lg font-bold leading-none">&times;</button>
+          class="text-green-100 hover:text-white p-1 text-lg font-bold leading-none">&times;</button>
       </div>
 
       <div class="overflow-y-auto flex-1 custom-scrollbar p-3 sm:p-4 space-y-3 sm:space-y-4">
@@ -2794,24 +2794,24 @@
             <span class="text-[9px] font-bold text-rose-600 uppercase">Kekurangan Stok</span>
             <p id="batch-kpi-shortage" class="text-lg font-black text-rose-700">0</p>
           </div>
-          <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-            <span class="text-[9px] font-bold text-amber-700 uppercase">Total Disiapkan</span>
-            <p id="batch-kpi-siap" class="text-lg font-black text-amber-800">0</p>
+          <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+            <span class="text-[9px] font-bold text-emerald-700 uppercase">Total Disiapkan</span>
+            <p id="batch-kpi-siap" class="text-lg font-black text-emerald-800">0</p>
           </div>
         </div>
 
         <!-- Dual Progress Indicators (Terpisah) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+          <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-bold text-amber-900 uppercase">Picking Progress (Kerja Tim Gudang)</span>
-              <span id="batch-progress-pct" class="text-xs font-black text-amber-800">0%</span>
+              <span class="text-[10px] font-bold text-emerald-900 uppercase">Picking Progress (Kerja Tim Gudang)</span>
+              <span id="batch-progress-pct" class="text-xs font-black text-emerald-800">0%</span>
             </div>
-            <div class="w-full bg-amber-200/70 rounded-full h-2.5 overflow-hidden">
-              <div id="batch-progress-bar" class="bg-amber-600 h-2.5 rounded-full transition-all" style="width: 0%">
+            <div class="w-full bg-emerald-200/70 rounded-full h-2.5 overflow-hidden">
+              <div id="batch-progress-bar" class="bg-emerald-700 h-2.5 rounded-full transition-all" style="width: 0%">
               </div>
             </div>
-            <p class="text-[10px] text-amber-700 mt-1">Berdasarkan jumlah maksimal yang dapat diambil dari stok</p>
+            <p class="text-[10px] text-emerald-700 mt-1">Berdasarkan jumlah maksimal yang dapat diambil dari stok</p>
           </div>
           <div class="bg-green-50/70 p-3 rounded-xl border border-green-200">
             <div class="flex items-center justify-between mb-1.5">
@@ -7686,7 +7686,7 @@
       tbody.innerHTML = items.map(function (itm, idx) {
         var progInfo = evaluatePickingProgress(itm.qtyDisiapkan, itm.qtyPermintaan);
         var isOver = progInfo.state === 'over' || itm.qtyDisiapkan > itm.readyStock;
-        var inputBorder = isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-amber-300 text-amber-900 focus:ring-amber-500';
+        var inputBorder = isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-green-300 text-green-900 focus:ring-green-600';
         var mb = (appState.barangList || []).find(function (x) {
           return (itm.kodeBarang && String(x.kodeBarang || '').trim().toUpperCase() === String(itm.kodeBarang || '').trim().toUpperCase()) ||
             String(x.namaBarang || '').trim().toLowerCase() === String(itm.namaBarang || '').trim().toLowerCase();
@@ -7705,7 +7705,7 @@
           '<td class="px-3 py-2 font-medium text-slate-800 text-xs">' + escapeWmapHtml(itm.namaBarang) + shortageBadge + picSub + '</td>' +
           '<td class="px-2 py-2 text-center whitespace-nowrap">' + rakBadge + '</td>' +
           '<td class="px-2 py-2 text-center font-bold text-slate-800 whitespace-nowrap">' + itm.qtyPermintaan + ' <span class="text-[10px] font-normal text-slate-500">' + escapeWmapHtml(itm.satuan) + '</span></td>' +
-          '<td class="px-2 py-2 text-center bg-amber-50/50">' +
+          '<td class="px-2 py-2 text-center bg-green-50/50">' +
           '<input type="number" min="0" value="' + itm.qtyDisiapkan + '" ' +
           'onfocus="trackPickingItemFocus(' + idx + ')" ' +
           'oninput="handlePickingQtyChange(' + idx + ', this.value, this)" ' +
@@ -7737,7 +7737,7 @@
       if (inputEl) {
         var isOver = progInfo.state === 'over' || qty > itm.readyStock;
         inputEl.className = 'w-16 text-center font-bold px-1 py-0.5 rounded border focus:outline-none focus:ring-2 ' +
-          (isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-amber-300 text-amber-900 focus:ring-amber-500');
+          (isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-green-300 text-green-900 focus:ring-green-600');
       }
 
       updatePickingKPIs();
@@ -7970,13 +7970,13 @@
         var sc = itm.shortage > 0 ? 'text-rose-600 font-bold' : 'text-slate-300';
         var progInfo = evaluatePickingProgress(itm.qtyDisiapkan, itm.totalPermintaan);
         var isOver = progInfo.state === 'over' || itm.qtyDisiapkan > itm.readyStock;
-        var inputBorder = isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-amber-300 text-amber-900 focus:ring-amber-500';
+        var inputBorder = isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-green-300 text-green-900 focus:ring-green-600';
         return '<tr class="border-b border-slate-100 hover:bg-slate-50">' +
           '<td class="px-3 py-2 font-semibold text-slate-900 text-xs">' + itm.namaBarang + '</td>' +
           '<td class="px-2 py-2 text-center text-slate-500 text-xs">' + itm.satuan + '</td>' +
           '<td class="px-2 py-2 text-center font-bold text-slate-800">' + itm.totalPermintaan + '</td>' +
           '<td class="px-2 py-2 text-center text-green-700 font-bold">' + itm.readyStock + '</td>' +
-          '<td class="px-2 py-2 text-center bg-amber-50/50">' +
+          '<td class="px-2 py-2 text-center bg-green-50/50">' +
           '<input type="number" min="0" value="' + itm.qtyDisiapkan + '" ' +
           'oninput="handleBatchPickingQtyChange(' + idx + ', this.value, this)" ' +
           'onchange="handleBatchPickingQtyChange(' + idx + ', this.value, this)" ' +
@@ -8009,7 +8009,7 @@
       if (inputEl) {
         var isOver = progInfo.state === 'over' || qty > itm.readyStock;
         inputEl.className = 'w-20 text-center font-bold px-1.5 py-1 rounded border focus:outline-none focus:ring-2 ' +
-          (isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-amber-300 text-amber-900 focus:ring-amber-500');
+          (isOver ? 'border-rose-500 bg-rose-50 text-rose-800 focus:ring-rose-500' : 'border-green-300 text-green-900 focus:ring-green-600');
       }
 
       updateBatchPickingKPIs();
