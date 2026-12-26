@@ -923,7 +923,7 @@
 
         <div class="grid grid-cols-3 gap-2.5">
           <!-- 1. Inbound -->
-          <button onclick="openModalTransaksi('Masuk')"
+          <button id="mob-op-inbound" onclick="openModalTransaksi('Masuk')"
             class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-green-300 active:scale-95 transition flex flex-col items-center text-center">
             <div class="w-11 h-11 rounded-xl bg-green-50 text-green-800 flex items-center justify-center mb-2">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -936,7 +936,7 @@
           </button>
 
           <!-- 2. Picking -->
-          <button onclick="openMobileTaskModal('Picking')"
+          <button id="mob-op-picking" onclick="openMobileTaskModal('Picking')"
             class="relative bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-green-300 active:scale-95 transition flex flex-col items-center text-center">
             <span id="mob-badge-picking"
               class="hidden absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
@@ -951,7 +951,7 @@
           </button>
 
           <!-- 3. Packing -->
-          <button onclick="openMobileTaskModal('Packing')"
+          <button id="mob-op-packing" onclick="openMobileTaskModal('Packing')"
             class="relative bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-green-300 active:scale-95 transition flex flex-col items-center text-center">
             <span id="mob-badge-packing"
               class="hidden absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-green-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
@@ -966,7 +966,7 @@
           </button>
 
           <!-- 4. Checker -->
-          <button onclick="openMobileTaskModal('Checker')"
+          <button id="mob-op-checker" onclick="openMobileTaskModal('Checker')"
             class="relative bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-green-300 active:scale-95 transition flex flex-col items-center text-center">
             <span id="mob-badge-checker"
               class="hidden absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
@@ -981,7 +981,7 @@
           </button>
 
           <!-- 5. Return -->
-          <button onclick="openModalTransaksi('Return')"
+          <button id="mob-op-return" onclick="openModalTransaksi('Return')"
             class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-green-300 active:scale-95 transition flex flex-col items-center text-center">
             <div class="w-11 h-11 rounded-xl bg-green-50 text-green-800 flex items-center justify-center mb-2">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -993,17 +993,17 @@
             <span class="text-[11px] text-slate-500">Kembali</span>
           </button>
 
-          <!-- 6. Batal (Placeholder non-aktif sesuai arahan) -->
-          <button onclick="showToast('Fitur Batal (Restock) belum diaktifkan untuk sementara.', 'info')"
-            class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-slate-300 active:scale-95 transition flex flex-col items-center text-center">
+          <!-- 6. Waste -->
+          <button id="mob-op-waste" onclick="openModalTransaksi('Waste')"
+            class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-green-300 active:scale-95 transition flex flex-col items-center text-center">
             <div class="w-11 h-11 rounded-xl bg-green-50 text-green-800 flex items-center justify-center mb-2">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </div>
-            <span class="text-xs font-bold text-slate-900">Batal</span>
-            <span class="text-[11px] text-slate-500">Restock</span>
+            <span class="text-xs font-bold text-slate-900">Waste</span>
+            <span class="text-[11px] text-slate-500">Barang Rusak</span>
           </button>
         </div>
       </div>
@@ -1022,7 +1022,7 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <!-- Cycle Count -->
-          <button onclick="switchMobileDashboardTab('cyclecount')"
+          <button id="mob-inv-cyclecount" onclick="switchMobileDashboardTab('cyclecount')"
             class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm hover:border-green-300 active:scale-95 transition flex flex-col items-center text-center">
             <div class="w-11 h-11 rounded-xl bg-green-50 text-green-800 flex items-center justify-center mb-2">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1035,7 +1035,7 @@
           </button>
 
           <!-- Transaksi & History -->
-          <button onclick="switchMobileDashboardTab('transaksi')"
+          <button id="mob-inv-transaksi" onclick="switchMobileDashboardTab('transaksi')"
             class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm hover:border-green-300 active:scale-95 transition flex flex-col items-center text-center">
             <div class="w-11 h-11 rounded-xl bg-green-50 text-green-800 flex items-center justify-center mb-2">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1048,7 +1048,7 @@
           </button>
 
           <!-- Warehouse Map -->
-          <button onclick="switchMobileDashboardTab('warehousemap')"
+          <button id="mob-inv-warehousemap" onclick="switchMobileDashboardTab('warehousemap')"
             class="col-span-2 bg-gradient-to-r from-green-800 to-green-700 text-white rounded-2xl p-3.5 shadow-sm hover:brightness-105 active:scale-95 transition flex items-center justify-between">
             <div class="flex items-center gap-3 text-left">
               <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
@@ -1786,7 +1786,7 @@
               </svg>
               <span>Export CSV</span>
             </button>
-            <button onclick="openModalTransaksi('Masuk')"
+            <button onclick="openModalTransaksi('Return')"
               class="text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-green-600 hover:bg-green-700 active:scale-95 text-white flex items-center justify-center gap-1 shadow-sm transition">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -6689,11 +6689,27 @@
       }
     }
 
-    function openModalTransaksi(defaultJenis = 'Masuk') {
-      if (typeof hasMenuPermission === 'function' && !hasMenuPermission('transaksi', 'create')) {
-        showToast('Akses ditolak: Anda tidak memiliki izin untuk menambahkan Transaksi Stok.', 'error');
+    function openModalTransaksi(defaultJenis = 'Return') {
+      var reqMenu = defaultJenis === 'Masuk' ? 'inbound' : (defaultJenis === 'Keluar' ? 'picking' : 'transaksi');
+      if (typeof hasMenuPermission === 'function' && !hasMenuPermission(reqMenu, 'create')) {
+        var menuLabel = reqMenu === 'inbound' ? 'Inbound' : (reqMenu === 'picking' ? 'Operasional Gudang' : 'Transaksi Stok (Return & Waste)');
+        showToast('Akses ditolak: Anda tidak memiliki izin tambah pada menu ' + menuLabel + '.', 'error');
         return;
       }
+      var canInboundCreate = typeof hasMenuPermission !== 'function' || hasMenuPermission('inbound', 'create');
+      var canPickCreate = typeof hasMenuPermission !== 'function' || hasMenuPermission('picking', 'create');
+      var canTrxCreate = typeof hasMenuPermission !== 'function' || hasMenuPermission('transaksi', 'create');
+      var optMap = {
+        'trx-opt-masuk': canInboundCreate,
+        'trx-opt-keluar': canPickCreate,
+        'trx-opt-return': canTrxCreate,
+        'trx-opt-waste': canTrxCreate,
+        'trx-opt-transfer': canTrxCreate
+      };
+      Object.keys(optMap).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !optMap[id]);
+      });
       const modal = document.getElementById('modal-transaksi');
       selectTrxType(defaultJenis);
       document.getElementById('form-transaksi').reset();
@@ -10492,7 +10508,7 @@
       { key: 'warehousemap', label: 'Warehouse Map', desc: 'Live Team Order Monitoring & Peta Gudang', actions: ['view', 'create', 'update', 'delete'] },
       { key: 'inbound', label: 'Inbound (PO & Penerimaan)', desc: 'Import PO, Partial Inbound & Tanda Tangan', actions: ['view', 'create', 'update', 'delete'] },
       { key: 'master', label: 'Master Data', desc: 'Katalog produk & data barang', actions: ['view', 'create', 'update', 'delete'] },
-      { key: 'transaksi', label: 'Transaksi Stok', desc: 'Mutasi Masuk, Keluar, Return & Waste', actions: ['view', 'create', 'update', 'delete'] },
+      { key: 'transaksi', label: 'Transaksi Stok', desc: 'Mutasi Return & Waste', actions: ['view', 'create', 'update', 'delete'] },
       { key: 'cyclecount', label: 'Cycle Count (Opname)', desc: 'Audit fisik & penyesuaian stok', actions: ['view', 'create', 'update', 'delete'] },
       { key: 'analisis', label: 'Analisis Stok', desc: 'Laporan perputaran & forecasting ROP', actions: ['view'] },
       { key: 'picking', label: 'Operasional Gudang', desc: 'Picking, Packing, Checker & Surat Jalan', actions: ['view', 'create', 'update', 'delete'] }
@@ -10588,6 +10604,17 @@
       toggleEl('snav-sub-lap-stock_opname', canCC);
       toggleEl('snav-group-laporan', canTrxView || canMaster || canAnalisis || canInbound || canPicking || canCC);
 
+      // Mobile Home View (Operasional Utama & Inventori)
+      toggleEl('mob-op-inbound', canInbound);
+      toggleEl('mob-op-picking', canPicking);
+      toggleEl('mob-op-packing', canPicking);
+      toggleEl('mob-op-checker', canPicking);
+      toggleEl('mob-op-return', canTrxView);
+      toggleEl('mob-op-waste', canTrxView);
+      toggleEl('mob-inv-cyclecount', canCC);
+      toggleEl('mob-inv-transaksi', canTrxView);
+      toggleEl('mob-inv-warehousemap', canWmap);
+
       // Pengaturan Akses Dropdown (Admin only)
       toggleEl('snav-group-akses', isAdminRole);
 
@@ -10656,7 +10683,10 @@
         b.classList.toggle('hidden', !canCreateMaster);
       });
       document.querySelectorAll('button[onclick*="openModalTransaksi("]').forEach(function (b) {
-        b.classList.toggle('hidden', !canCreateTrx);
+        var oc = b.getAttribute('onclick') || '';
+        if (oc.indexOf("'Masuk'") !== -1) b.classList.toggle('hidden', !hasMenuPermission('inbound', 'create'));
+        else if (oc.indexOf("'Keluar'") !== -1) b.classList.toggle('hidden', !canCreatePick);
+        else b.classList.toggle('hidden', !canCreateTrx);
       });
       document.querySelectorAll('button[onclick*="openModalCycleCount("]').forEach(function (b) {
         b.classList.toggle('hidden', !canCreateCC);
