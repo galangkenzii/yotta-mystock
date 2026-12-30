@@ -12,6 +12,7 @@ const ALLOWED_RPC = {
   // Auth, RBAC & User Management
   getUserListForLogin: auth.getUserListForLogin,
   loginWithPassword: auth.loginWithPassword,
+  loginDemoAccount: auth.loginDemoAccount,
   getSessionUser: auth.getSessionUser,
   heartbeatSession: auth.heartbeatSession,
   logoutUser: auth.logoutUser,
@@ -87,6 +88,11 @@ module.exports = async function handler(req, res) {
       const fwd = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim();
       const ip = fwd || String((req.socket && req.socket.remoteAddress) || "").replace(/^::ffff:/, "") || "-";
       finalArgs = [args[0], args[1], Boolean(args[2]), { userAgent: ua, ipAddress: ip }];
+    } else if (fnName === "loginDemoAccount") {
+      const ua = String(req.headers["user-agent"] || "");
+      const fwd = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim();
+      const ip = fwd || String((req.socket && req.socket.remoteAddress) || "").replace(/^::ffff:/, "") || "-";
+      finalArgs = [{ userAgent: ua, ipAddress: ip }];
     }
 
     const result = await ALLOWED_RPC[fnName].apply(null, finalArgs);

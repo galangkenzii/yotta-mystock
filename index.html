@@ -455,6 +455,23 @@
               <span id="login-btn-text">Masuk</span>
             </button>
 
+            <!-- Divider & Demo Button -->
+            <div class="relative flex items-center py-0.5">
+              <div class="flex-grow border-t border-slate-200"></div>
+              <span class="flex-shrink mx-3 text-[11px] font-medium text-slate-400">atau masuk dengan</span>
+              <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <button type="button" id="btn-demo-login" onclick="handleDemoLogin()"
+              class="w-full py-2.5 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-600/60 font-bold text-sm transition active:scale-[0.99] flex items-center justify-center gap-2 shadow-xs">
+              <span id="demo-login-spinner"
+                class="hidden w-4 h-4 border-2 border-blue-700 border-t-transparent rounded-full animate-spin"></span>
+              <svg class="w-4 h-4 text-blue-700" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+              </svg>
+              <span id="demo-login-text">Akun Uji Coba</span>
+            </button>
+
             <div class="rounded-xl bg-blue-50/80 border border-blue-100 p-3 flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-blue-900 text-white flex items-center justify-center flex-shrink-0">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -885,6 +902,10 @@
           </div>
         </div>
       </header>
+      <!-- Banner Mode Demo (Read-Only) -->
+      <div id="demo-mode-banner" class="hidden bg-sky-50 border-b border-sky-200 px-4 py-1.5 text-center text-[11px] sm:text-xs font-semibold text-blue-900">
+        Mode Demo (Read-Only) &mdash; Anda dapat menjelajahi seluruh fitur &amp; unduh laporan Excel/PDF. Perubahan data dinonaktifkan.
+      </div>
 
   <!-- NOTIFIKASI TOAST BANNER -->
   <div id="toast-container"
@@ -10043,6 +10064,9 @@
       var btnManageD = document.getElementById('btn-manage-users-desktop');
       var btnManageM = document.getElementById('btn-manage-users-mobile');
       var isAdmin = u && String(u.role || '').toLowerCase() === 'admin';
+      var isDemo = u && String(u.role || '').toLowerCase() === 'demo';
+      var demoBanner = document.getElementById('demo-mode-banner');
+      if (demoBanner) demoBanner.classList.toggle('hidden', !isDemo);
       if (lblD) {
         lblD.textContent = u ? (u.namaLengkap + ' (' + u.role + ')') : 'Pilih Akun';
       }
@@ -10205,6 +10229,41 @@
           showToast('Gagal terhubung ke server: ' + (err && err.message ? err.message : err), 'error');
         })
         .loginWithPassword(creds.identifier, creds.password, true);
+    }
+
+    function handleDemoLogin() {
+      var btn = document.getElementById('btn-demo-login');
+      var spinner = document.getElementById('demo-login-spinner');
+      var txt = document.getElementById('demo-login-text');
+      var errBox = document.getElementById('auth-login-error');
+      var errText = document.getElementById('auth-login-error-text');
+      if (errBox) errBox.classList.add('hidden');
+      if (btn) btn.disabled = true;
+      if (spinner) spinner.classList.remove('hidden');
+      if (txt) txt.textContent = 'Membuka Demo...';
+
+      var resetDemoBtn = function () {
+        if (btn) btn.disabled = false;
+        if (spinner) spinner.classList.add('hidden');
+        if (txt) txt.textContent = 'Akun Uji Coba';
+      };
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          resetDemoBtn();
+          if (res && res.success) {
+            completeLoginSuccess(res);
+          } else {
+            if (errText) errText.textContent = (res && res.message) || 'Gagal membuka akun demo.';
+            if (errBox) errBox.classList.remove('hidden');
+          }
+        })
+        .withFailureHandler(function (err) {
+          resetDemoBtn();
+          if (errText) errText.textContent = 'Gagal terhubung ke server: ' + (err && err.message ? err.message : err);
+          if (errBox) errBox.classList.remove('hidden');
+        })
+        .loginDemoAccount();
     }
 
     function completeLoginSuccess(res) {
