@@ -2945,164 +2945,183 @@
 
 
     <!-- ============================================================== -->
-    <!-- TAB MONITORING RETURN & WASTE (TERPISAH + FOTO + LAPORAN EXCEL) -->
+    <!-- TAB RETURN (HALAMAN MANDIRI + RIWAYAT TRANSAKSI SEPERTI INBOUND) -->
     <!-- ============================================================== -->
-    <section id="section-return-waste" class="tab-section hidden space-y-4 sm:space-y-6">
+    <section id="section-return" class="tab-section hidden space-y-4 sm:space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Monitoring Return &amp; Waste</p>
-          <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Monitoring Return &amp; Waste</h2>
-          <p class="text-xs text-slate-500">Pemisahan data Return (GOOD vs WASTE) &amp; Waste internal gudang lengkap dengan dokumentasi foto</p>
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Return</p>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Return &mdash; Penerimaan Barang Retur</h2>
+          <p class="text-xs text-slate-500">Riwayat penerimaan retur outlet dengan pemeriksaan kondisi GOOD vs WASTE dan bukti foto</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportRwExcel('return')"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-200 text-xs sm:text-sm font-bold shadow-xs transition">
+            Unduh Excel
+          </button>
           <button id="btn-rw-add-return" onclick="openReturnReceiptModal()"
-            class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+            class="px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
             + Terima Return
           </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Transaksi</p>
+          <p id="rw-sum-ret-count" class="text-2xl font-black text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Dokumen Return tercatat</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Total Diterima</p>
+          <p id="rw-sum-ret-total" class="text-2xl font-black text-blue-900 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Unit diterima dari outlet</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-sky-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-sky-600">GOOD (Layak Jual)</p>
+          <p id="rw-sum-ret-good" class="text-2xl font-black text-sky-700 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Kembali ke stok tersedia</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600">WASTE (Dari Return)</p>
+          <p id="rw-sum-ret-waste" class="text-2xl font-black text-rose-700 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Masuk Waste sumber Return</p>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input id="rw-ret-filter-q" type="text" placeholder="Cari No. Transaksi / Barang / Petugas..." oninput="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+          <input id="rw-ret-filter-date" type="date" onchange="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+          <input id="rw-ret-filter-outlet" type="text" placeholder="Filter Outlet Asal..." oninput="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+          <button onclick="resetRwFilters('return')"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <!-- Riwayat Transaksi Return (Inbound Style) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Riwayat Transaksi Return</h3>
+          <span class="text-[11px] text-slate-400">Klik nomor transaksi untuk melihat detail &amp; foto</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                <th class="px-3 py-3 whitespace-nowrap">No. Transaksi</th>
+                <th class="px-3 py-3 whitespace-nowrap">Tanggal &amp; Waktu</th>
+                <th class="px-3 py-3 whitespace-nowrap">Outlet Asal</th>
+                <th class="px-3 py-3 whitespace-nowrap">Nama Barang</th>
+                <th class="px-3 py-3 text-right whitespace-nowrap">Jumlah</th>
+                <th class="px-3 py-3 text-right whitespace-nowrap">GOOD</th>
+                <th class="px-3 py-3 text-right whitespace-nowrap">WASTE</th>
+                <th class="px-3 py-3 whitespace-nowrap">Petugas</th>
+                <th class="px-3 py-3 whitespace-nowrap">Status</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rw-ret-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Memuat riwayat transaksi Return...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB WASTE (HALAMAN MANDIRI + RIWAYAT TRANSAKSI SEPERTI INBOUND) -->
+    <!-- ============================================================== -->
+    <section id="section-waste" class="tab-section hidden space-y-4 sm:space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Waste</p>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Waste &mdash; Pencatatan Barang Rusak</h2>
+          <p class="text-xs text-slate-500">Riwayat Waste internal gudang &amp; Waste dari Return (dipisahkan jelas berdasarkan sumber)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportRwExcel('waste')"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold shadow-xs transition">
+            Unduh Excel
+          </button>
           <button id="btn-rw-add-waste" onclick="openWarehouseWasteModal()"
-            class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+            class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
             + Catat Waste Gudang
           </button>
-          <button onclick="openRwNotificationsModal()"
-            class="px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold flex items-center gap-1.5 transition">
-            <span>🔔</span> Notifikasi
-          </button>
         </div>
       </div>
 
-      <!-- Tabs A & B -->
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 p-2 shadow-xs">
-        <div class="flex items-center gap-1.5">
-          <button id="rw-tab-return" onclick="switchRwSubTab('return')"
-            class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-800 text-white shadow-xs transition">
-            Tab A &mdash; Monitoring Return
-          </button>
-          <button id="rw-tab-waste" onclick="switchRwSubTab('waste')"
-            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
-            Tab B &mdash; Monitoring Waste Gudang
-          </button>
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Total Waste (Gabungan)</p>
+          <p id="rw-sum-wst-all" class="text-2xl font-black text-rose-700 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Seluruh unit Waste tercatat</p>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="exportRwExcel('return')"
-            class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition">
-            Unduh Excel Return
-          </button>
-          <button onclick="exportRwExcel('waste')"
-            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
-            Unduh Excel Waste
-          </button>
+        <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Waste dari Return</p>
+          <p id="rw-sum-wst-return" class="text-2xl font-black text-amber-700 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Sumber transaksi Return outlet</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Waste Internal Gudang</p>
+          <p id="rw-sum-wst-gudang" class="text-2xl font-black text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Mengurangi stok gudang asal</p>
         </div>
       </div>
 
-      <!-- TAB A: MONITORING RETURN -->
-      <div id="rw-panel-return" class="space-y-4">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase text-slate-400">Total Transaksi</p>
-            <p id="rw-sum-ret-count" class="text-2xl font-black text-slate-900 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase text-blue-600">Total Diterima</p>
-            <p id="rw-sum-ret-total" class="text-2xl font-black text-blue-900 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-sky-200 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase text-sky-600">Total GOOD (Layak Jual)</p>
-            <p id="rw-sum-ret-good" class="text-2xl font-black text-sky-700 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase text-rose-600">Total WASTE (Dari Return)</p>
-            <p id="rw-sum-ret-waste" class="text-2xl font-black text-rose-700 mt-1">0</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-          <input id="rw-ret-filter-q" type="text" placeholder="Cari ID / Outlet / Barang / Petugas..." oninput="renderRwMonitoring()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
-          <input id="rw-ret-filter-date" type="date" onchange="renderRwMonitoring()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
-          <input id="rw-ret-filter-outlet" type="text" placeholder="Filter Outlet..." oninput="renderRwMonitoring()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
-          <button onclick="resetRwFilters('return')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Reset Filter</button>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
-                <tr>
-                  <th class="px-3 py-3 whitespace-nowrap">No. Return</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Foto</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Outlet Asal</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Barang</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Diterima</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">GOOD</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">WASTE</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Petugas</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Tanggal</th>
-                  <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="rw-ret-tbody" class="divide-y divide-slate-100">
-                <tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Memuat data Return...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB B: MONITORING WASTE GUDANG & SUMBER -->
-      <div id="rw-panel-waste" class="hidden space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase text-rose-600">Total Waste (Gabungan)</p>
-            <p id="rw-sum-wst-all" class="text-2xl font-black text-rose-700 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase text-amber-600">Waste dari Return</p>
-            <p id="rw-sum-wst-return" class="text-2xl font-black text-amber-700 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase text-slate-500">Waste Internal Gudang</p>
-            <p id="rw-sum-wst-gudang" class="text-2xl font-black text-slate-900 mt-1">0</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-          <input id="rw-wst-filter-q" type="text" placeholder="Cari ID / Barang / Penyebab / Petugas..." oninput="renderRwMonitoring()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input id="rw-wst-filter-q" type="text" placeholder="Cari No. Transaksi / Barang / Petugas..." oninput="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/30">
           <input id="rw-wst-filter-date" type="date" onchange="renderRwMonitoring()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/30">
           <select id="rw-wst-filter-sumber" onchange="renderRwMonitoring()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30">
             <option value="">Semua Sumber Waste</option>
             <option value="GUDANG">Waste Internal Gudang</option>
             <option value="RETURN">Waste dari Return</option>
           </select>
-          <button onclick="resetRwFilters('waste')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Reset Filter</button>
+          <button onclick="resetRwFilters('waste')"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Reset Filter
+          </button>
         </div>
+      </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
-                <tr>
-                  <th class="px-3 py-3 whitespace-nowrap">No. Waste</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Sumber</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Foto</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Barang</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Qty Waste</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Lokasi / Rak</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Petugas</th>
-                  <th class="px-3 py-3">Catatan Penyebab</th>
-                  <th class="px-3 py-3 whitespace-nowrap">Tanggal</th>
-                  <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="rw-wst-tbody" class="divide-y divide-slate-100">
-                <tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Memuat data Waste...</td></tr>
-              </tbody>
-            </table>
-          </div>
+      <!-- Riwayat Transaksi Waste (Inbound Style) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Riwayat Transaksi Waste</h3>
+          <span class="text-[11px] text-slate-400">Klik nomor transaksi untuk melihat detail &amp; foto</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                <th class="px-3 py-3 whitespace-nowrap">No. Transaksi</th>
+                <th class="px-3 py-3 whitespace-nowrap">Sumber</th>
+                <th class="px-3 py-3 whitespace-nowrap">Tanggal &amp; Waktu</th>
+                <th class="px-3 py-3 whitespace-nowrap">Nama Barang</th>
+                <th class="px-3 py-3 text-right whitespace-nowrap">Jumlah</th>
+                <th class="px-3 py-3 whitespace-nowrap">Lokasi / Rak</th>
+                <th class="px-3 py-3 whitespace-nowrap">Petugas</th>
+                <th class="px-3 py-3 whitespace-nowrap">Status</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rw-wst-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Memuat riwayat transaksi Waste...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -5216,6 +5235,8 @@
       var snavMap = {
         overview: 'snav-overview',
         warehousemap: 'snav-sub-master-lokasi',
+        return: 'snav-return',
+        waste: 'snav-waste',
         inbound: window._activeSidebarSubId || 'snav-inbound',
         picking: window._activeSidebarSubId || 'snav-picking',
         transaksi: window._activeSidebarSubId || ((window._activeOperationalTrxKind === 'Waste') ? 'snav-waste' : (window._activeOperationalTrxKind === 'Return' ? 'snav-return' : 'snav-sub-lap-outbound')),
@@ -5232,7 +5253,8 @@
       var breadcrumbMap = {
         overview: 'Dashboard / Overview',
         warehousemap: 'Sistem / Master Data / Lokasi',
-        returnwaste: 'Operasional / Monitoring Return & Waste',
+        return: 'Operasional / Return',
+        waste: 'Operasional / Waste',
         inbound: 'Operasional / Inbound',
         picking: 'Operasional / Outbound',
         transaksi: window._activeOperationalTrxKind ? ('Operasional / ' + window._activeOperationalTrxKind) : 'Sistem / Laporan / Transaksi',
@@ -5273,7 +5295,7 @@
 
       if (tabName === 'overview') renderOverview();
       else if (tabName === 'warehousemap') loadWarehouseMapData();
-      else if (tabName === 'returnwaste') loadReturnWasteMonitoring();
+      else if (tabName === 'return' || tabName === 'waste') loadReturnWasteMonitoring();
       else if (tabName === 'inbound') loadInboundDashboard();
       else if (tabName === 'laporan') renderReportCenter();
       else if (tabName === 'master') renderMasterTable();
@@ -10815,6 +10837,10 @@
       if (String(u.role || '').trim().toLowerCase() === 'admin') return true;
       var perms = u.permissions || {};
       if (!perms || Object.keys(perms).length === 0) return true;
+      if (menuKey === 'return' || menuKey === 'waste' || menuKey === 'returnwaste') {
+        var trxPerm = perms['transaksi'];
+        return Boolean(trxPerm && trxPerm[actionKey || 'view']);
+      }
       if (menuKey === 'laporan') {
         return ['transaksi', 'master', 'analisis', 'inbound', 'picking', 'cyclecount'].some(function (k) {
           return perms[k] && Boolean(perms[k].view);
@@ -13042,14 +13068,13 @@
     } catch (e) {}
 
     function openReturnWasteTab(sub) {
-      rwState.subTab = sub === 'waste' ? 'waste' : 'return';
+      var target = sub === 'waste' ? 'waste' : 'return';
+      rwState.subTab = target;
       if (typeof hasMenuPermission === 'function' && !hasMenuPermission('transaksi', 'view')) {
-        showToast('Akses ditolak: Anda tidak memiliki izin melihat Return & Waste.', 'error');
+        showToast('Akses ditolak: Anda tidak memiliki izin melihat menu ' + (target === 'waste' ? 'Waste' : 'Return') + '.', 'error');
         return;
       }
-      window._activeSidebarSubId = sub === 'waste' ? 'snav-waste' : 'snav-return';
-      switchTab('returnwaste');
-      switchRwSubTab(rwState.subTab);
+      switchTab(target);
     }
 
     function switchRwSubTab(sub) {
@@ -13179,7 +13204,7 @@
           showToast(res.message || 'Return tersimpan!', 'success');
           closeReturnReceiptModal();
           if (typeof refreshData === 'function') refreshData(false);
-          if (appState.activeTab === 'returnwaste') loadReturnWasteMonitoring();
+          if (appState.activeTab === 'return' || appState.activeTab === 'waste') loadReturnWasteMonitoring();
           pollRwNotifications();
         })
         .withFailureHandler(function (err) {
@@ -13251,7 +13276,7 @@
           showToast(res.message || 'Waste Gudang tersimpan!', 'success');
           closeWarehouseWasteModal();
           if (typeof refreshData === 'function') refreshData(false);
-          if (appState.activeTab === 'returnwaste') loadReturnWasteMonitoring();
+          if (appState.activeTab === 'return' || appState.activeTab === 'waste') loadReturnWasteMonitoring();
           pollRwNotifications();
         })
         .withFailureHandler(function (err) {
@@ -13309,61 +13334,65 @@
     function renderRwMonitoring() {
       var rBody = document.getElementById('rw-ret-tbody');
       if (rBody) {
-        var rq = String((document.getElementById('rw-ret-filter-q') || {}).value || '').toLowerCase();
-        var rd = String((document.getElementById('rw-ret-filter-date') || {}).value || '');
-        var ro = String((document.getElementById('rw-ret-filter-outlet') || {}).value || '').toLowerCase();
+        var rq = String((document.getElementById('rw-ret-filter-q') || {}).value || '').toLowerCase().trim();
+        var rd = String((document.getElementById('rw-ret-filter-date') || {}).value || '').trim();
+        var ro = String((document.getElementById('rw-ret-filter-outlet') || {}).value || '').toLowerCase().trim();
         var rRows = (rwState.returnList || []).filter(function (r) {
-          if (rq && (r.idReturn + ' ' + r.outletAsal + ' ' + r.namaBarang + ' ' + r.petugas).toLowerCase().indexOf(rq) === -1) return false;
+          if (rq && (r.idReturn + ' ' + r.outletAsal + ' ' + r.namaBarang + ' ' + r.kodeBarang + ' ' + r.petugas).toLowerCase().indexOf(rq) === -1) return false;
           if (rd && String(r.tanggalTerima || '').slice(0, 10) !== rd) return false;
           if (ro && String(r.outletAsal || '').toLowerCase().indexOf(ro) === -1) return false;
           return true;
         });
         rBody.innerHTML = rRows.length === 0
-          ? '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Belum ada data Return tercatat.</td></tr>'
+          ? '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Belum ada data transaksi Return yang sesuai filter.</td></tr>'
           : rRows.map(function (r) {
-            return '<tr class="hover:bg-slate-50">' +
-              '<td class="px-3 py-2 font-bold text-blue-800 whitespace-nowrap">' + escapeHtml(r.idReturn) + '</td>' +
-              '<td class="px-3 py-2">' + (r.fotoData ? '<img src="' + r.fotoData + '" onclick="openRwDetailModal(\'return\',\'' + escapeHtml(r.idReturn) + '\')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer">' : '-') + '</td>' +
-              '<td class="px-3 py-2 font-semibold">' + escapeHtml(r.outletAsal) + '</td>' +
-              '<td class="px-3 py-2">' + escapeHtml(r.namaBarang) + '</td>' +
-              '<td class="px-3 py-2 text-right font-bold">' + r.qtyDiterima + ' ' + escapeHtml(r.satuan) + '</td>' +
-              '<td class="px-3 py-2 text-right font-bold text-sky-700">' + r.qtyGood + '</td>' +
-              '<td class="px-3 py-2 text-right font-bold text-rose-700">' + r.qtyWaste + '</td>' +
-              '<td class="px-3 py-2 whitespace-nowrap">' + escapeHtml(r.petugas) + '</td>' +
-              '<td class="px-3 py-2 text-slate-500 whitespace-nowrap">' + escapeHtml(r.tanggalTerima) + '</td>' +
-              '<td class="px-3 py-2 text-center"><button onclick="openRwDetailModal(\'return\',\'' + escapeHtml(r.idReturn) + '\')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-bold text-[10px]">Detail &amp; Foto</button></td>' +
+            return '<tr class="hover:bg-blue-50/40 transition">' +
+              '<td class="px-3 py-2.5 whitespace-nowrap">' +
+                '<button onclick="openRwDetailModal(\'return\',\'' + escapeHtml(r.idReturn) + '\')" class="font-bold text-blue-700 hover:text-blue-900 underline decoration-blue-300 underline-offset-2">' + escapeHtml(r.idReturn) + '</button>' +
+              '</td>' +
+              '<td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">' + escapeHtml(r.tanggalTerima) + '</td>' +
+              '<td class="px-3 py-2.5 font-semibold text-slate-800">' + escapeHtml(r.outletAsal) + '</td>' +
+              '<td class="px-3 py-2.5 text-slate-800">' + escapeHtml(r.namaBarang) + '<div class="text-[10px] text-slate-400">' + escapeHtml(r.kodeBarang) + '</div></td>' +
+              '<td class="px-3 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">' + r.qtyDiterima + ' ' + escapeHtml(r.satuan) + '</td>' +
+              '<td class="px-3 py-2.5 text-right font-bold text-sky-700">' + r.qtyGood + '</td>' +
+              '<td class="px-3 py-2.5 text-right font-bold text-rose-700">' + r.qtyWaste + '</td>' +
+              '<td class="px-3 py-2.5 text-slate-700 whitespace-nowrap">' + escapeHtml(r.petugas) + '</td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">' + escapeHtml(r.status || 'Selesai') + '</span></td>' +
+              '<td class="px-3 py-2.5 text-center whitespace-nowrap"><button onclick="openRwDetailModal(\'return\',\'' + escapeHtml(r.idReturn) + '\')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-[10px]">Detail &amp; Foto</button></td>' +
               '</tr>';
           }).join('');
       }
 
       var wBody = document.getElementById('rw-wst-tbody');
       if (wBody) {
-        var wq = String((document.getElementById('rw-wst-filter-q') || {}).value || '').toLowerCase();
-        var wd = String((document.getElementById('rw-wst-filter-date') || {}).value || '');
-        var ws = String((document.getElementById('rw-wst-filter-sumber') || {}).value || '');
+        var wq = String((document.getElementById('rw-wst-filter-q') || {}).value || '').toLowerCase().trim();
+        var wd = String((document.getElementById('rw-wst-filter-date') || {}).value || '').trim();
+        var ws = String((document.getElementById('rw-wst-filter-sumber') || {}).value || '').trim();
         var wRows = (rwState.wasteList || []).filter(function (w) {
-          if (wq && (w.idWaste + ' ' + w.namaBarang + ' ' + w.catatanPenyebab + ' ' + w.petugas).toLowerCase().indexOf(wq) === -1) return false;
+          if (wq && (w.idWaste + ' ' + w.namaBarang + ' ' + w.kodeBarang + ' ' + w.catatanPenyebab + ' ' + w.petugas).toLowerCase().indexOf(wq) === -1) return false;
           if (wd && String(w.tanggal || '').slice(0, 10) !== wd) return false;
           if (ws && w.sumberWaste !== ws) return false;
           return true;
         });
         wBody.innerHTML = wRows.length === 0
-          ? '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Belum ada data Waste tercatat.</td></tr>'
+          ? '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Belum ada data transaksi Waste yang sesuai filter.</td></tr>'
           : wRows.map(function (w) {
             var srcBadge = w.sumberWaste === 'RETURN'
               ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Return</span>'
               : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Gudang</span>';
-            return '<tr class="hover:bg-slate-50">' +
-              '<td class="px-3 py-2 font-bold text-rose-700 whitespace-nowrap">' + escapeHtml(w.idWaste) + (w.refReturnId ? '<div class="text-[10px] text-slate-400 font-normal">Ref: ' + escapeHtml(w.refReturnId) + '</div>' : '') + '</td>' +
-              '<td class="px-3 py-2 whitespace-nowrap">' + srcBadge + '</td>' +
-              '<td class="px-3 py-2">' + (w.fotoData ? '<img src="' + w.fotoData + '" onclick="openRwDetailModal(\'waste\',\'' + escapeHtml(w.idWaste) + '\')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer">' : '-') + '</td>' +
-              '<td class="px-3 py-2">' + escapeHtml(w.namaBarang) + '</td>' +
-              '<td class="px-3 py-2 text-right font-bold text-rose-700">' + w.qtyWaste + ' ' + escapeHtml(w.satuan) + '</td>' +
-              '<td class="px-3 py-2 whitespace-nowrap">' + escapeHtml(w.lokasiGudang + ' / ' + w.lokasiRak) + '</td>' +
-              '<td class="px-3 py-2 whitespace-nowrap">' + escapeHtml(w.petugas) + '</td>' +
-              '<td class="px-3 py-2 max-w-[220px]">' + escapeHtml(w.catatanPenyebab) + '</td>' +
-              '<td class="px-3 py-2 text-slate-500 whitespace-nowrap">' + escapeHtml(w.tanggal) + '</td>' +
-              '<td class="px-3 py-2 text-center"><button onclick="openRwDetailModal(\'waste\',\'' + escapeHtml(w.idWaste) + '\')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Zoom Foto</button></td>' +
+            return '<tr class="hover:bg-rose-50/40 transition">' +
+              '<td class="px-3 py-2.5 whitespace-nowrap">' +
+                '<button onclick="openRwDetailModal(\'waste\',\'' + escapeHtml(w.idWaste) + '\')" class="font-bold text-rose-700 hover:text-rose-900 underline decoration-rose-300 underline-offset-2">' + escapeHtml(w.idWaste) + '</button>' +
+                (w.refReturnId ? '<div class="text-[10px] text-slate-400">Ref: ' + escapeHtml(w.refReturnId) + '</div>' : '') +
+              '</td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap">' + srcBadge + '</td>' +
+              '<td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">' + escapeHtml(w.tanggal) + '</td>' +
+              '<td class="px-3 py-2.5 text-slate-800">' + escapeHtml(w.namaBarang) + '<div class="text-[10px] text-slate-400">' + escapeHtml(w.kodeBarang) + '</div></td>' +
+              '<td class="px-3 py-2.5 text-right font-bold text-rose-700 whitespace-nowrap">' + w.qtyWaste + ' ' + escapeHtml(w.satuan) + '</td>' +
+              '<td class="px-3 py-2.5 text-slate-700 whitespace-nowrap">' + escapeHtml(w.lokasiGudang + ' / ' + w.lokasiRak) + '</td>' +
+              '<td class="px-3 py-2.5 text-slate-700 whitespace-nowrap">' + escapeHtml(w.petugas) + '</td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">' + escapeHtml(w.status || 'Tercatat') + '</span></td>' +
+              '<td class="px-3 py-2.5 text-center whitespace-nowrap"><button onclick="openRwDetailModal(\'waste\',\'' + escapeHtml(w.idWaste) + '\')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px]">Detail &amp; Foto</button></td>' +
               '</tr>';
           }).join('');
       }
