@@ -4444,6 +4444,8 @@
                 value="Semua Gudang" onchange="handleWarehouseCheckboxChange(this)">
               <span class="font-bold text-slate-800 text-[11px]">Semua Gudang</span>
             </label>
+            <label
+              class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-blue-500">
               <input type="checkbox" class="perm-wh-chk w-4 h-4 rounded text-blue-700 focus:ring-blue-600"
                 value="Gudang Pusat" onchange="handleWarehouseCheckboxChange(this)">
               <span class="font-semibold text-slate-700 text-[11px]">Gudang Pusat</span>
@@ -11077,7 +11079,7 @@
           if (cfg.actions.indexOf(act) === -1) {
             return '<td class="px-2 py-2.5 text-center text-slate-300 font-bold">-</td>';
           }
-          var checkedAttr = (mPerms[act] !== false && Object.keys(mPerms).length === 0) || mPerms[act] ? 'checked' : '';
+          var checkedAttr = mPerms[act] === true ? 'checked' : '';
           return '<td class="px-2 py-2.5 text-center">' +
             '<input type="checkbox" class="perm-act-chk w-4 h-4 rounded text-blue-700 focus:ring-blue-600 cursor-pointer" ' +
             'data-menu="' + cfg.key + '" data-action="' + act + '" ' + checkedAttr + ' onchange="syncMenuFullAccessCheckbox(\'' + cfg.key + '\')">' +
