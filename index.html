@@ -46,6 +46,372 @@
       }
     }
   </script>
+
+  <script>
+    (function () {
+      var SANDBOX_KEY = 'gcore_demo_sandbox_v1';
+      var SANDBOX_TOKEN = 'DEMO_SANDBOX_SESSION';
+      var SAMPLE_IMG = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="#e0f2fe"/><rect x="140" y="65" width="120" height="110" rx="12" fill="#0A367E"/><path d="M165 110l35-20 35 20v40l-35 20-35-20z" fill="#38bdf8"/><text x="200" y="210" font-family="Arial" font-size="14" font-weight="bold" fill="#0A367E" text-anchor="middle">CONTOH FOTO DOKUMENTASI DEMO</text></svg>');
+
+      function nowDateStr() {
+        var d = new Date();
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      }
+      function nowDateTimeStr() {
+        var d = new Date();
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        return nowDateStr() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function createSeedState() {
+        var today = nowDateStr();
+        var dt = nowDateTimeStr();
+        return {
+          seq: 10,
+          barangList: [
+            { kodeBarang: 'SKU-001', namaBarang: 'Kopi Arabika Gayo 1Kg', kategori: 'Bahan Baku', satuan: 'Pack', stokMin: 15, stokAwal: 120, stokMasuk: 40, stokKeluar: 25, stokReturn: 5, stokWaste: 2, stokPusat: 135, totalStok: 142, status: 'Aktif', lokasiRak: 'Rak A1', statusStok: 'Aman', catatan: 'Simpan di area kering' },
+            { kodeBarang: 'SKU-002', namaBarang: 'Susu UHT Full Cream 1L', kategori: 'Minuman', satuan: 'Karton', stokMin: 20, stokAwal: 80, stokMasuk: 20, stokKeluar: 10, stokReturn: 2, stokWaste: 1, stokPusat: 90, totalStok: 93, status: 'Aktif', lokasiRak: 'Rak B02', statusStok: 'Aman', catatan: 'Chiller 2-4°C' },
+            { kodeBarang: 'SKU-003', namaBarang: 'Sirup Vanilla Premium 750ml', kategori: 'Bahan Baku', satuan: 'Botol', stokMin: 10, stokAwal: 35, stokMasuk: 0, stokKeluar: 28, stokReturn: 0, stokWaste: 0, stokPusat: 7, totalStok: 7, status: 'Aktif', lokasiRak: 'Rak B05', statusStok: 'Mendekati Minimum', catatan: 'Perlu reorder minggu ini' },
+            { kodeBarang: 'SKU-004', namaBarang: 'Cup 16oz Sablon Logo', kategori: 'Packaging', satuan: 'Pack', stokMin: 25, stokAwal: 200, stokMasuk: 50, stokKeluar: 30, stokReturn: 0, stokWaste: 0, stokPusat: 220, totalStok: 220, status: 'Aktif', lokasiRak: 'Rak C1', statusStok: 'Aman', catatan: '1 Pack = 50 pcs' },
+            { kodeBarang: 'SKU-005', namaBarang: 'Sedotan Kertas Ramah Lingkungan', kategori: 'Packaging', satuan: 'Box', stokMin: 10, stokAwal: 40, stokMasuk: 10, stokKeluar: 8, stokReturn: 0, stokWaste: 0, stokPusat: 42, totalStok: 42, status: 'Aktif', lokasiRak: 'Rak C2', statusStok: 'Aman', catatan: '-' },
+            { kodeBarang: 'SKU-006', namaBarang: 'Gula Aren Cair 1L', kategori: 'Bahan Baku', satuan: 'Botol', stokMin: 12, stokAwal: 55, stokMasuk: 15, stokKeluar: 12, stokReturn: 0, stokWaste: 1, stokPusat: 58, totalStok: 59, status: 'Aktif', lokasiRak: 'Rak A3', statusStok: 'Aman', catatan: 'Cek segel tutup' }
+          ],
+          transaksiList: [
+            { idTransaksi: 'IN-DEMO-001', tanggal: dt, jenisTransaksi: 'Masuk', kodeBarang: 'SKU-001', namaBarang: 'Kopi Arabika Gayo 1Kg', gudangAsal: '-', gudangTujuan: 'Gudang Pusat', jumlah: 40, keterangan: 'Penerimaan PO Demo', petugas: 'Pengunjung Demo' },
+            { idTransaksi: 'OUT-DEMO-001', tanggal: dt, jenisTransaksi: 'Keluar', kodeBarang: 'SKU-002', namaBarang: 'Susu UHT Full Cream 1L', gudangAsal: 'Gudang Pusat', gudangTujuan: 'Outlet Demo Pusat', jumlah: 10, keterangan: 'Pengiriman order demo', petugas: 'Pengunjung Demo' }
+          ],
+          cycleCountList: [
+            { idOpname: 'CC-DEMO-001', tanggal: dt, gudang: 'Gudang Pusat', kodeBarang: 'SKU-001', namaBarang: 'Kopi Arabika Gayo 1Kg', stokSistem: 135, stokFisik: 135, selisih: 0, status: 'Klop', petugas: 'Pengunjung Demo', catatan: 'Stok sesuai fisik rak A1' }
+          ],
+          pickingList: [
+            { noTransaksi: 'TF-DEMO-001', noTransferRequest: 'TF-DEMO-001', tanggal: today, tglDibutuhkan: today, asalGudang: 'Gudang Pusat', tujuanOutlet: 'Outlet Contoh Pettarani', statusPicking: 'Picking', totalQtyDiminta: 25, totalQtyDiambil: 10, progressPersen: 40, picPicking: 'Tim Demo A', picPacking: '-', picChecker: '-', waktuFinish: '-' },
+            { noTransaksi: 'TF-DEMO-002', noTransferRequest: 'TF-DEMO-002', tanggal: today, tglDibutuhkan: today, asalGudang: 'Gudang Pusat', tujuanOutlet: 'Outlet Contoh Panakkukang', statusPicking: 'Finish', totalQtyDiminta: 15, totalQtyDiambil: 15, progressPersen: 100, picPicking: 'Tim Demo B', picPacking: 'Tim Demo B', picChecker: 'Supervisor Demo', waktuFinish: dt }
+          ],
+          detailPickingList: [],
+          poList: [
+            {
+              poRef: 'REF-PO-DEMO-001', poNumber: 'PO-2026-DEMO-01', poDate: today, supplierName: 'PT Sumber Bahan Demo',
+              totalItems: 2, totalQtyPo: 60, totalQtyReceived: 40, outstandingQty: 20, receiveStatus: 'Partial',
+              items: [
+                { kodeBarang: 'SKU-001', namaBarang: 'Kopi Arabika Gayo 1Kg', satuan: 'Pack', qtyPo: 40, qtyReceived: 40, outstanding: 0 },
+                { kodeBarang: 'SKU-003', namaBarang: 'Sirup Vanilla Premium 750ml', satuan: 'Botol', qtyPo: 20, qtyReceived: 0, outstanding: 20 }
+              ]
+            }
+          ],
+          inboundList: [
+            {
+              inboundDocNo: 'INB-DEMO-001', poRef: 'REF-PO-DEMO-001', poNumber: 'PO-2026-DEMO-01', supplierName: 'PT Sumber Bahan Demo',
+              inboundDate: today, totalQtyPo: 60, totalQtyActual: 40, totalOutstanding: 20,
+              receiveStatus: 'Partial', validationStatus: 'Pending Validation', driverName: 'Budi (Driver Demo)',
+              receiverName: 'Andi (Gudang Demo)', driverSignedAt: '', receiverSignedAt: '', driverSignatureData: '', receiverSignatureData: '',
+              items: [
+                { kodeBarang: 'SKU-001', namaBarang: 'Kopi Arabika Gayo 1Kg', satuan: 'Pack', qtyPo: 40, qtyActual: 40, outstanding: 0 },
+                { kodeBarang: 'SKU-003', namaBarang: 'Sirup Vanilla Premium 750ml', satuan: 'Botol', qtyPo: 20, qtyActual: 0, outstanding: 20 }
+              ]
+            }
+          ],
+          returnList: [
+            {
+              idReturn: 'RET-DEMO-001', tanggalTerima: dt, outletAsal: 'Outlet Contoh Pettarani',
+              kodeBarang: 'SKU-001', namaBarang: 'Kopi Arabika Gayo 1Kg', satuan: 'Pack',
+              qtyDiterima: 10, qtyGood: 7, qtyWaste: 3, fotoData: SAMPLE_IMG,
+              petugas: 'Andi (Demo)', alasanRetur: '3 kemasan sobek saat pengiriman, 7 pack masih utuh layak jual.', status: 'Selesai'
+            }
+          ],
+          wasteList: [
+            {
+              idWaste: 'WST-DEMO-001', sumberWaste: 'RETURN', refReturnId: 'RET-DEMO-001', tanggal: dt,
+              kodeBarang: 'SKU-001', namaBarang: 'Kopi Arabika Gayo 1Kg', satuan: 'Pack',
+              qtyWaste: 3, lokasiGudang: 'Gudang Waste', lokasiRak: '-', fotoData: SAMPLE_IMG,
+              petugas: 'Andi (Demo)', catatanPenyebab: 'Waste berasal dari Return Outlet Contoh Pettarani.', status: 'Tercatat'
+            },
+            {
+              idWaste: 'WST-DEMO-002', sumberWaste: 'GUDANG', refReturnId: '', tanggal: dt,
+              kodeBarang: 'SKU-002', namaBarang: 'Susu UHT Full Cream 1L', satuan: 'Karton',
+              qtyWaste: 1, lokasiGudang: 'Gudang Pusat', lokasiRak: 'Rak B02', fotoData: SAMPLE_IMG,
+              petugas: 'Budi (Demo)', catatanPenyebab: 'Kemasan bocor saat penyimpanan di Rak B02.', status: 'Tercatat'
+            }
+          ],
+          notifications: [
+            { id: 1, eventKey: 'RET:RET-DEMO-001', tipe: 'RETURN', refId: 'RET-DEMO-001', judul: 'Return Baru: RET-DEMO-001', pesan: 'Outlet Contoh Pettarani • Kopi Arabika Gayo 1Kg (10 Pack: 7 GOOD, 3 WASTE)', namaBarang: 'Kopi Arabika Gayo 1Kg', qty: 10, petugas: 'Andi (Demo)', waktuTransaksi: dt, isRead: false }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(SANDBOX_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        var seed = createSeedState();
+        saveState(seed);
+        return seed;
+      }
+
+      function saveState(st) {
+        try { localStorage.setItem(SANDBOX_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+
+      function buildDemoUser() {
+        var menus = ['overview', 'inbound', 'warehousemap', 'master', 'transaksi', 'cyclecount', 'analisis', 'picking'];
+        var perms = {};
+        menus.forEach(function (m) {
+          perms[m] = { view: true, create: true, update: true, delete: true };
+        });
+        return {
+          username: 'demo',
+          namaLengkap: 'Pengunjung Demo',
+          role: 'Demo',
+          namaPicBarang: 'Demo Sandbox',
+          email: '',
+          status: 'Aktif',
+          permissions: perms,
+          warehouseAccess: ['Semua Gudang']
+        };
+      }
+
+      window.resetDemoSandboxData = function () {
+        var seed = createSeedState();
+        saveState(seed);
+        if (typeof showToast === 'function') showToast('Data simulasi demo telah direset ke kondisi awal!', 'success');
+        if (typeof refreshData === 'function') refreshData(false);
+        if (typeof loadReturnWasteMonitoring === 'function') loadReturnWasteMonitoring();
+        if (typeof loadInboundDashboard === 'function') loadInboundDashboard();
+      };
+
+      window.handleDemoSandboxRpc = function (fnName, args) {
+        var st = loadState();
+        var demoUser = buildDemoUser();
+
+        if (fnName === 'loginDemoAccount') {
+          return { success: true, sessionToken: SANDBOX_TOKEN, user: demoUser };
+        }
+        if (fnName === 'getSessionUser') return demoUser;
+        if (fnName === 'heartbeatSession') return { success: true };
+        if (fnName === 'logoutUser') return { success: true };
+
+        if (fnName === 'getInitialData') {
+          return {
+            success: true,
+            currentUser: demoUser,
+            barangList: st.barangList,
+            transaksiList: st.transaksiList,
+            cycleCountList: st.cycleCountList,
+            pickingList: st.pickingList,
+            detailPickingList: st.detailPickingList,
+            logAktivitasList: [],
+            kategoriList: ['Bahan Baku', 'Minuman', 'Packaging', 'Lain-lain'],
+            satuanList: ['Pcs', 'Pack', 'Karton', 'Botol', 'Box'],
+            userList: [demoUser]
+          };
+        }
+
+        if (fnName === 'saveBarang') {
+          var b = args[0] || {};
+          var idx = st.barangList.findIndex(function (x) { return x.kodeBarang === b.kodeBarang; });
+          var newObj = Object.assign({
+            stokMin: 0, stokAwal: Number(b.totalStok || 0), stokMasuk: 0, stokKeluar: 0, stokReturn: 0, stokWaste: 0,
+            stokPusat: Number(b.totalStok || 0), totalStok: Number(b.totalStok || 0), status: 'Aktif', lokasiRak: b.lokasiRak || '-', statusStok: 'Aman', catatan: ''
+          }, idx >= 0 ? st.barangList[idx] : {}, b);
+          if (!newObj.kodeBarang) { st.seq += 1; newObj.kodeBarang = 'SKU-DEMO-' + st.seq; }
+          if (idx >= 0) st.barangList[idx] = newObj;
+          else st.barangList.unshift(newObj);
+          saveState(st);
+          return { success: true, message: '[DEMO] Barang ' + newObj.namaBarang + ' tersimpan di sandbox.' };
+        }
+
+        if (fnName === 'deleteBarang') {
+          st.barangList = st.barangList.filter(function (x) { return x.kodeBarang !== args[0]; });
+          saveState(st);
+          return { success: true, message: '[DEMO] Barang dihapus dari sandbox.' };
+        }
+
+        if (fnName === 'saveTransaksi') {
+          var trx = args[0] || {};
+          st.seq += 1;
+          var tObj = {
+            idTransaksi: 'TRX-DEMO-' + st.seq,
+            tanggal: trx.tanggal || nowDateTimeStr(),
+            jenisTransaksi: trx.jenisTransaksi || 'Return',
+            kodeBarang: trx.kodeBarang,
+            namaBarang: (st.barangList.find(function (x) { return x.kodeBarang === trx.kodeBarang; }) || {}).namaBarang || trx.kodeBarang,
+            gudangAsal: trx.gudangAsal || '-',
+            gudangTujuan: trx.gudangTujuan || '-',
+            jumlah: Number(trx.jumlah || 0),
+            keterangan: trx.keterangan || '[DEMO]',
+            petugas: trx.petugas || 'Pengunjung Demo'
+          };
+          st.transaksiList.unshift(tObj);
+          saveState(st);
+          return { success: true, idTransaksi: tObj.idTransaksi, message: '[DEMO] Transaksi ' + tObj.idTransaksi + ' tercatat di sandbox.' };
+        }
+
+        if (fnName === 'saveCycleCount') {
+          var cc = args[0] || {};
+          st.seq += 1;
+          var bItem = st.barangList.find(function (x) { return x.kodeBarang === cc.kodeBarang; }) || {};
+          var ccObj = {
+            idOpname: 'CC-DEMO-' + st.seq, tanggal: nowDateTimeStr(), gudang: cc.gudang || 'Gudang Pusat',
+            kodeBarang: cc.kodeBarang, namaBarang: bItem.namaBarang || cc.kodeBarang,
+            stokSistem: Number(bItem.stokPusat || 0), stokFisik: Number(cc.stokFisik || 0),
+            selisih: Number(cc.stokFisik || 0) - Number(bItem.stokPusat || 0),
+            status: 'Dicatat (Demo)', petugas: 'Pengunjung Demo', catatan: cc.catatan || ''
+          };
+          st.cycleCountList.unshift(ccObj);
+          saveState(st);
+          return { success: true, message: '[DEMO] Cycle Count tersimpan di sandbox.' };
+        }
+
+        if (fnName === 'saveReturnReceipt') {
+          var rp = args[1] || {};
+          var itemR = st.barangList.find(function (x) { return x.kodeBarang === rp.kodeBarang; });
+          if (!itemR) return { success: false, message: 'Barang tidak ditemukan.' };
+          var g = Number(rp.qtyGood || 0), w = Number(rp.qtyWaste || 0), tot = Number(rp.qtyDiterima || 0);
+          if (Math.abs((g + w) - tot) > 0.001) return { success: false, message: 'Total GOOD + WASTE harus sama dengan Qty Diterima.' };
+          st.seq += 1;
+          var idRet = 'RET-DEMO-' + st.seq;
+          itemR.stokPusat = Number(itemR.stokPusat || 0) + g;
+          itemR.stokMasuk = Number(itemR.stokMasuk || 0) + g;
+          itemR.stokWaste = Number(itemR.stokWaste || 0) + w;
+          itemR.totalStok = Number(itemR.totalStok || 0) + g + w;
+          st.returnList.unshift({
+            idReturn: idRet, tanggalTerima: rp.tanggalTerima || nowDateTimeStr(), outletAsal: rp.outletAsal || '-',
+            kodeBarang: itemR.kodeBarang, namaBarang: itemR.namaBarang, satuan: itemR.satuan,
+            qtyDiterima: tot, qtyGood: g, qtyWaste: w, fotoData: rp.fotoData || SAMPLE_IMG,
+            petugas: rp.petugas || 'Pengunjung Demo', alasanRetur: rp.alasanRetur || '', status: 'Selesai'
+          });
+          if (w > 0) {
+            st.wasteList.unshift({
+              idWaste: 'WST-DEMO-' + st.seq, sumberWaste: 'RETURN', refReturnId: idRet, tanggal: rp.tanggalTerima || nowDateTimeStr(),
+              kodeBarang: itemR.kodeBarang, namaBarang: itemR.namaBarang, satuan: itemR.satuan,
+              qtyWaste: w, lokasiGudang: 'Gudang Waste', lokasiRak: '-', fotoData: rp.fotoData || SAMPLE_IMG,
+              petugas: rp.petugas || 'Pengunjung Demo', catatanPenyebab: rp.alasanRetur || ('Waste dari Return ' + idRet), status: 'Tercatat'
+            });
+          }
+          st.notifications.unshift({
+            id: Date.now(), eventKey: 'RET:' + idRet, tipe: 'RETURN', refId: idRet,
+            judul: '[DEMO] Return Baru: ' + idRet, pesan: rp.outletAsal + ' • ' + itemR.namaBarang + ' (' + tot + ')',
+            namaBarang: itemR.namaBarang, qty: tot, petugas: rp.petugas || 'Demo', waktuTransaksi: nowDateTimeStr(), isRead: false
+          });
+          saveState(st);
+          return { success: true, idReturn: idRet, message: '[DEMO] Return ' + idRet + ' tersimpan di sandbox lokal!' };
+        }
+
+        if (fnName === 'saveWarehouseWaste') {
+          var wp = args[1] || {};
+          var itemW = st.barangList.find(function (x) { return x.kodeBarang === wp.kodeBarang; });
+          if (!itemW) return { success: false, message: 'Barang tidak ditemukan.' };
+          var qw = Number(wp.qtyWaste || 0);
+          st.seq += 1;
+          var idWst = 'WST-DEMO-' + st.seq;
+          itemW.stokPusat = Math.max(0, Number(itemW.stokPusat || 0) - qw);
+          itemW.stokWaste = Number(itemW.stokWaste || 0) + qw;
+          itemW.totalStok = Math.max(0, Number(itemW.totalStok || 0));
+          st.wasteList.unshift({
+            idWaste: idWst, sumberWaste: 'GUDANG', refReturnId: '', tanggal: wp.tanggal || nowDateTimeStr(),
+            kodeBarang: itemW.kodeBarang, namaBarang: itemW.namaBarang, satuan: itemW.satuan,
+            qtyWaste: qw, lokasiGudang: wp.lokasiGudang || 'Gudang Pusat', lokasiRak: wp.lokasiRak || '-',
+            fotoData: wp.fotoData || SAMPLE_IMG, petugas: wp.petugas || 'Pengunjung Demo',
+            catatanPenyebab: wp.catatanPenyebab || '-', status: 'Tercatat'
+          });
+          st.notifications.unshift({
+            id: Date.now(), eventKey: 'WST:' + idWst, tipe: 'WASTE_GUDANG', refId: idWst,
+            judul: '[DEMO] Waste Gudang: ' + idWst, pesan: itemW.namaBarang + ' (' + qw + ') di Rak ' + (wp.lokasiRak || '-'),
+            namaBarang: itemW.namaBarang, qty: qw, petugas: wp.petugas || 'Demo', waktuTransaksi: nowDateTimeStr(), isRead: false
+          });
+          saveState(st);
+          return { success: true, idWaste: idWst, message: '[DEMO] Waste Gudang ' + idWst + ' tersimpan di sandbox lokal!' };
+        }
+
+        if (fnName === 'getReturnWasteMonitoringData') {
+          var sr = st.returnList.reduce(function (a, r) { a.totalTransaksi++; a.totalDiterima += r.qtyDiterima; a.totalGood += r.qtyGood; a.totalWaste += r.qtyWaste; return a; }, { totalTransaksi: 0, totalDiterima: 0, totalGood: 0, totalWaste: 0 });
+          var sw = st.wasteList.reduce(function (a, w) { if (w.sumberWaste === 'RETURN') a.fromReturn += w.qtyWaste; else a.fromGudang += w.qtyWaste; a.totalAll += w.qtyWaste; return a; }, { fromReturn: 0, fromGudang: 0, totalAll: 0 });
+          return { success: true, canCreate: true, canMonitor: true, summaryReturn: sr, summaryWaste: sw, returnList: st.returnList, wasteList: st.wasteList };
+        }
+
+        if (fnName === 'getRwNotifications') {
+          var unread = st.notifications.filter(function (n) { return !n.isRead; }).length;
+          return { success: true, allowed: true, unreadCount: unread, notifications: st.notifications };
+        }
+
+        if (fnName === 'markRwNotificationRead') {
+          var nid = args[1];
+          st.notifications.forEach(function (n) { if (nid === 'ALL' || n.id === nid) n.isRead = true; });
+          saveState(st);
+          return { success: true };
+        }
+
+        if (fnName === 'getInboundDashboardData') {
+          var sumPo = { totalPo: st.poList.length, openCount: 0, partialCount: 0, completedCount: 0 };
+          st.poList.forEach(function (p) {
+            if (p.receiveStatus === 'Completed') sumPo.completedCount++;
+            else if (p.receiveStatus === 'Partial') sumPo.partialCount++;
+            else sumPo.openCount++;
+          });
+          return { success: true, canImportPo: true, canProcessInbound: true, isAdmin: false, summary: sumPo, poList: st.poList, inboundList: st.inboundList, auditLogs: [] };
+        }
+
+        if (fnName === 'importPurchaseOrder') {
+          var imp = args[1] || {};
+          st.seq += 1;
+          var pref = 'REF-PO-DEMO-' + st.seq;
+          var totQ = (imp.items || []).reduce(function (s, i) { return s + Number(i.qtyPo || 0); }, 0);
+          st.poList.unshift({
+            poRef: pref, poNumber: imp.poNumber || ('PO-' + st.seq), poDate: imp.poDate || nowDateStr(),
+            supplierName: imp.supplierName || 'Pemasok Demo', totalItems: (imp.items || []).length,
+            totalQtyPo: totQ, totalQtyReceived: 0, outstandingQty: totQ, receiveStatus: 'Open', items: imp.items || []
+          });
+          saveState(st);
+          return { success: true, poRef: pref, message: '[DEMO] PO ' + pref + ' berhasil diimpor ke sandbox.' };
+        }
+
+        if (fnName === 'saveInboundTransaction') {
+          var ip = args[1] || {};
+          var po = st.poList.find(function (p) { return p.poRef === ip.poRef; });
+          if (!po) return { success: false, message: 'PO tidak ditemukan di sandbox.' };
+          var totPo = 0, totAct = 0;
+          var mappedItems = (po.items || []).map(function (pi) {
+            var inp = (ip.items || []).find(function (x) { return x.kodeBarang === pi.kodeBarang; }) || {};
+            var act = Number(inp.qtyActual || 0);
+            totPo += Number(pi.qtyPo || 0); totAct += act;
+            return { kodeBarang: pi.kodeBarang, namaBarang: pi.namaBarang, satuan: pi.satuan, qtyPo: Number(pi.qtyPo || 0), qtyActual: act, outstanding: Math.max(0, Number(pi.qtyPo || 0) - act) };
+          });
+          var recSt = totAct <= 0 ? 'Open' : (totAct >= totPo ? 'Completed' : 'Partial');
+          var valSt = ip.finalizeValidation ? 'Validated' : 'Pending Validation';
+          po.receiveStatus = recSt; po.totalQtyReceived = totAct; po.outstandingQty = Math.max(0, totPo - totAct);
+          st.inboundList = st.inboundList.filter(function (i) { return i.poRef !== ip.poRef; });
+          st.inboundList.unshift({
+            inboundDocNo: 'INB-DEMO-' + (++st.seq), poRef: ip.poRef, poNumber: po.poNumber, supplierName: po.supplierName,
+            inboundDate: ip.inboundDate || nowDateStr(), totalQtyPo: totPo, totalQtyActual: totAct, totalOutstanding: Math.max(0, totPo - totAct),
+            receiveStatus: recSt, validationStatus: valSt, driverName: ip.driverName || '', receiverName: ip.receiverName || '',
+            driverSignatureData: ip.driverSignatureData || '', receiverSignatureData: ip.receiverSignatureData || '',
+            driverSignedAt: ip.driverSignatureData ? nowDateTimeStr() : '', receiverSignedAt: ip.receiverSignatureData ? nowDateTimeStr() : '',
+            items: mappedItems
+          });
+          saveState(st);
+          return { success: true, message: '[DEMO] Inbound tersimpan di sandbox (' + recSt + ' / ' + valSt + ').' };
+        }
+
+        if (fnName === 'getWarehouseMapData') {
+          return {
+            success: true,
+            summary: { totalOrders: st.pickingList.length, activeOrders: 1, pendingOrders: 0, finishedPicking: 1, packingCount: 0, checkerCount: 0, activeEmployees: 1, standbyEmployees: 1, offlineEmployees: 0 },
+            racks: [
+              { rackName: 'Rak A1', skuCount: 1, totalStock: 135, items: [{ namaBarang: 'Kopi Arabika Gayo 1Kg', stokPusat: 135, satuan: 'Pack' }], activeEmployees: [{ name: 'Tim Demo A', initial: 'TD', noTR: 'TF-DEMO-001', outlet: 'Outlet Contoh Pettarani', status: 'Aktif Picking', progress: 40 }] },
+              { rackName: 'Rak B02', skuCount: 1, totalStock: 90, items: [{ namaBarang: 'Susu UHT Full Cream 1L', stokPusat: 90, satuan: 'Karton' }], activeEmployees: [] },
+              { rackName: 'Rak C1', skuCount: 1, totalStock: 220, items: [{ namaBarang: 'Cup 16oz Sablon Logo', stokPusat: 220, satuan: 'Pack' }], activeEmployees: [] }
+            ],
+            liveActivities: [],
+            locationHistory: [],
+            employees: []
+          };
+        }
+
+        return { success: true, message: '[DEMO Sandbox] Simulasi berhasil dijalankan tanpa mengubah database asli.' };
+      };
+    })();
+  </script>
   <!-- Adapter Dual-Mode: Otomatis meneruskan google.script.run ke PostgreSQL REST API (/api/rpc) saat berjalan di luar GAS -->
   <script>
       (function () {
@@ -64,6 +430,21 @@
                 }
                 return function () {
                   var args = Array.prototype.slice.call(arguments);
+                  var fnStr = String(prop);
+                  var activeTok = '';
+                  try { activeTok = localStorage.getItem('mystock_session_token') || ''; } catch (e) {}
+                  var isSandbox = (fnStr === 'loginDemoAccount') || (activeTok.indexOf('DEMO_SANDBOX_') === 0);
+                  if (isSandbox && typeof window.handleDemoSandboxRpc === 'function') {
+                    setTimeout(function () {
+                      try {
+                        var sRes = window.handleDemoSandboxRpc(fnStr, args);
+                        if (typeof onSuccess === 'function') onSuccess(sRes);
+                      } catch (sErr) {
+                        if (typeof onFailure === 'function') onFailure(sErr);
+                      }
+                    }, 80);
+                    return;
+                  }
                   fetch('/api/rpc', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -904,8 +1285,9 @@
         </div>
       </header>
       <!-- Banner Mode Demo (Read-Only) -->
-      <div id="demo-mode-banner" class="hidden bg-sky-50 border-b border-sky-200 px-4 py-1.5 text-center text-[11px] sm:text-xs font-semibold text-blue-900">
-        Mode Demo (Read-Only) &mdash; Anda dapat menjelajahi seluruh fitur &amp; unduh laporan Excel/PDF. Perubahan data dinonaktifkan.
+      <div id="demo-mode-banner" class="hidden bg-sky-50 border-b border-sky-200 px-4 py-1.5 flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold text-blue-900">
+        <span>Mode Sandbox Demo &mdash; Bebas uji coba seluruh transaksi (data simulasi, 100% terpisah dari database asli).</span>
+        <button type="button" onclick="resetDemoSandboxData()" class="px-2.5 py-0.5 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-[10px] font-bold transition">Reset Data Demo</button>
       </div>
 
   <!-- NOTIFIKASI TOAST BANNER -->
