@@ -10720,6 +10720,7 @@
       }
       refreshData(false);
       startIdleSessionWatcher();
+      if (typeof pollRwNotifications === 'function') pollRwNotifications();
     }
 
     function openLoginModal() {
