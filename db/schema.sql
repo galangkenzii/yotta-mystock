@@ -213,6 +213,8 @@ CREATE INDEX IF NOT EXISTS idx_taa_tr ON team_activity_audit (UPPER(no_transfer_
 CREATE INDEX IF NOT EXISTS idx_taa_team ON team_activity_audit (team_id);
 
 ALTER TABLE master_barang ADD COLUMN IF NOT EXISTS lokasi_rak VARCHAR(80) NOT NULL DEFAULT '';
+ALTER TABLE master_barang ADD COLUMN IF NOT EXISTS vendor VARCHAR(160) NOT NULL DEFAULT '';
+ALTER TABLE master_barang ADD COLUMN IF NOT EXISTS lead_time_days INTEGER;
 
 CREATE TABLE IF NOT EXISTS employee_live_activities (
   id SERIAL PRIMARY KEY,
