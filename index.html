@@ -13476,10 +13476,12 @@
     function populateRwBarangSelect(selId) {
       var sel = document.getElementById(selId);
       if (!sel) return;
-      var list = appState.barangList || [];
+      var list = (appState.barangList || []).slice().sort(function (a, b) {
+        return String(a.namaBarang || '').localeCompare(String(b.namaBarang || ''), 'id', { sensitivity: 'base' });
+      });
       sel.innerHTML = '<option value="">-- Pilih Barang --</option>' + list.map(function (b) {
         return '<option value="' + escapeHtml(b.kodeBarang) + '" data-rak="' + escapeHtml(b.lokasiRak || '-') + '">' +
-          escapeHtml(b.kodeBarang + ' - ' + b.namaBarang + ' (Pusat: ' + (b.stokPusat || 0) + ' ' + (b.satuan || 'Pcs') + ')') + '</option>';
+          escapeHtml(b.namaBarang + ' — ' + b.kodeBarang + ' (Pusat: ' + (b.stokPusat || 0) + ' ' + (b.satuan || 'Pcs') + ')') + '</option>';
       }).join('');
     }
 
