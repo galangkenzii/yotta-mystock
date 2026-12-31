@@ -388,19 +388,37 @@
           var ip = args[1] || {};
           var po = st.poList.find(function (p) { return p.poRef === ip.poRef; });
           if (!po) return { success: false, message: 'PO tidak ditemukan di sandbox.' };
+          var prevInb = st.inboundList.find(function (i) { return i.poRef === ip.poRef; });
+          if (prevInb && prevInb.validationStatus === 'Validated' && prevInb.receiveStatus === 'Completed') {
+            return { success: false, message: '[DEMO] PO ini sudah selesai penuh (Completed & Validated).' };
+          }
+          var prevItemMap = {};
+          if (prevInb && Array.isArray(prevInb.items)) {
+            prevInb.items.forEach(function (it) { prevItemMap[it.kodeBarang] = Number(it.qtyActual || 0); });
+          }
           var totPo = 0, totAct = 0;
           var mappedItems = (po.items || []).map(function (pi) {
-            var inp = (ip.items || []).find(function (x) { return x.kodeBarang === pi.kodeBarang; }) || {};
-            var act = Number(inp.qtyActual || 0);
-            totPo += Number(pi.qtyPo || 0); totAct += act;
-            return { kodeBarang: pi.kodeBarang, namaBarang: pi.namaBarang, satuan: pi.satuan, qtyPo: Number(pi.qtyPo || 0), qtyActual: act, outstanding: Math.max(0, Number(pi.qtyPo || 0) - act) };
+            var prevQ = Math.max(Number(pi.qtyReceived || 0), prevItemMap[pi.kodeBarang] || 0);
+            var rem = Math.max(0, Number(pi.qtyPo || 0) - prevQ);
+            var inp = (ip.items || []).find(function (x) { return x.kodeBarang === pi.kodeBarang; });
+            var newTot = prevQ;
+            if (inp && inp.qtyReceivedDelta !== undefined && inp.qtyReceivedDelta !== null) {
+              var d = Math.max(0, Math.min(rem, Number(inp.qtyReceivedDelta || 0)));
+              newTot = prevQ + d;
+            } else if (inp && inp.qtyActual !== undefined) {
+              newTot = Math.max(prevQ, Math.min(Number(pi.qtyPo || 0), Number(inp.qtyActual || 0)));
+            }
+            pi.qtyReceived = newTot;
+            pi.outstanding = Math.max(0, Number(pi.qtyPo || 0) - newTot);
+            totPo += Number(pi.qtyPo || 0); totAct += newTot;
+            return { kodeBarang: pi.kodeBarang, namaBarang: pi.namaBarang, satuan: pi.satuan, qtyPo: Number(pi.qtyPo || 0), qtyActual: newTot, outstanding: pi.outstanding };
           });
           var recSt = totAct <= 0 ? 'Open' : (totAct >= totPo ? 'Completed' : 'Partial');
           var valSt = ip.finalizeValidation ? 'Validated' : 'Pending Validation';
           po.receiveStatus = recSt; po.totalQtyReceived = totAct; po.outstandingQty = Math.max(0, totPo - totAct);
           st.inboundList = st.inboundList.filter(function (i) { return i.poRef !== ip.poRef; });
           st.inboundList.unshift({
-            inboundDocNo: 'INB-DEMO-' + (++st.seq), poRef: ip.poRef, poNumber: po.poNumber, supplierName: po.supplierName,
+            inboundDocNo: (prevInb && prevInb.inboundDocNo) || ('INB-DEMO-' + (++st.seq)), poRef: ip.poRef, poNumber: po.poNumber, supplierName: po.supplierName,
             inboundDate: ip.inboundDate || nowDateStr(), totalQtyPo: totPo, totalQtyActual: totAct, totalOutstanding: Math.max(0, totPo - totAct),
             receiveStatus: recSt, validationStatus: valSt, driverName: ip.driverName || '', receiverName: ip.receiverName || '',
             driverSignatureData: ip.driverSignatureData || '', receiverSignatureData: ip.receiverSignatureData || '',
@@ -3691,11 +3709,14 @@
         <!-- Tabel Detail Barang -->
         <div class="border border-slate-200 rounded-xl overflow-hidden">
           <div class="bg-slate-50 px-3.5 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-slate-800">Detail Barang &amp; Partial Inbound</span>
+            <div>
+              <span class="font-bold text-slate-800">Detail Barang &amp; Partial Inbound</span>
+              <p id="inb-form-hidden-info" class="hidden text-[10px] font-semibold text-sky-700 mt-0.5"></p>
+            </div>
             <div class="flex items-center gap-3 text-[11px]">
               <span>Qty PO: <strong id="inb-form-tot-po">0</strong></span>
-              <span>Qty Aktual: <strong id="inb-form-tot-act" class="text-blue-700">0</strong></span>
-              <span>Outstanding: <strong id="inb-form-tot-out" class="text-amber-700">0</strong></span>
+              <span>Total Diterima: <strong id="inb-form-tot-act" class="text-blue-700">0</strong></span>
+              <span>Sisa: <strong id="inb-form-tot-out" class="text-amber-700">0</strong></span>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -3704,10 +3725,10 @@
                 <tr>
                   <th class="px-3 py-2">Kode</th>
                   <th class="px-3 py-2">Nama Barang</th>
-                  <th class="px-3 py-2">Satuan</th>
                   <th class="px-3 py-2 text-right">Qty PO</th>
-                  <th class="px-3 py-2 text-right w-32">Qty Aktual</th>
-                  <th class="px-3 py-2 text-right">Outstanding</th>
+                  <th class="px-3 py-2 text-right">Sudah Diterima</th>
+                  <th class="px-3 py-2 text-right w-28">Terima Baru</th>
+                  <th class="px-3 py-2 text-right">Sisa</th>
                 </tr>
               </thead>
               <tbody id="inb-form-items-body" class="divide-y divide-slate-100">
@@ -12680,7 +12701,7 @@
           var valBadge = valStatus === 'Validated'
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Validated</span>'
             : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Pending</span>';
-          var primaryBtn = (inboundState.canProcessInbound && valStatus !== 'Validated')
+          var primaryBtn = (inboundState.canProcessInbound && !(valStatus === 'Validated' && recStatus === 'Completed'))
             ? '<button onclick="openInboundFormModal(\'' + escapeHtml(po.poRef) + '\')" class="flex-1 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold active:scale-[0.98] transition">' + (inb ? 'Lanjutkan Terima' : 'Proses Inbound') + '</button>'
             : '<button onclick="openInboundFormModal(\'' + escapeHtml(po.poRef) + '\')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Lihat Detail</button>';
           var pdfBtn = inb
@@ -12729,7 +12750,7 @@
           : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Pending Validation</span>';
 
         var actions = '<div class="flex items-center justify-center gap-1">';
-        if (inboundState.canProcessInbound && valStatus !== 'Validated') {
+        if (inboundState.canProcessInbound && !(valStatus === 'Validated' && recStatus === 'Completed')) {
           actions += '<button onclick="openInboundFormModal(\'' + escapeHtml(po.poRef) + '\')" class="px-2 py-1 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-[10px] font-bold">' + (inb ? 'Lanjutkan' : 'Proses') + '</button>';
         } else {
           actions += '<button onclick="openInboundFormModal(\'' + escapeHtml(po.poRef) + '\')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">Detail</button>';
@@ -12923,13 +12944,14 @@
       document.getElementById('inb-form-notes').value = inb ? (inb.notes || '') : '';
       if (inb && inb.inboundDate) document.getElementById('inb-form-date').value = String(inb.inboundDate).slice(0, 10);
 
-      inboundState.sigLocked = Boolean(inb && inb.validationStatus === 'Validated');
-      var canEdit = inboundState.canProcessInbound && !inboundState.sigLocked;
+      var isFullyDone = Boolean(inb && inb.validationStatus === 'Validated' && inb.receiveStatus === 'Completed');
+      inboundState.sigLocked = isFullyDone;
+      var canEdit = inboundState.canProcessInbound && !isFullyDone;
       document.getElementById('btn-inb-save-draft').classList.toggle('hidden', !canEdit);
       document.getElementById('btn-inb-finalize').classList.toggle('hidden', !canEdit);
-      document.getElementById('inb-form-status-badge').textContent = inboundState.sigLocked
-        ? 'Transaksi sudah Validated (terkunci). Gunakan Print PDF atau Koreksi TTD Admin.'
-        : 'Draft diizinkan tanpa tanda tangan lengkap. Validasi wajib 2 tanda tangan.';
+      document.getElementById('inb-form-status-badge').textContent = isFullyDone
+        ? 'Seluruh SKU sudah diterima FULL & Validated (terkunci). Gunakan PDF atau Koreksi TTD Admin.'
+        : 'Barang yang sudah diterima dikunci. Input Terima Baru dimulai dari 0 (maks. Sisa).';
 
       clearInboundSignature('driver');
       clearInboundSignature('receiver');
@@ -12948,13 +12970,18 @@
         }
         items = (po.items || []).map(function (pi) {
           var ii = inbItemMap[pi.kodeBarang];
-          var act = ii ? Number(ii.qtyActual || 0) : Number(pi.qtyPo || 0);
+          var prevQty = Math.max(Number(pi.qtyReceived || 0), ii ? Number(ii.qtyActual || 0) : 0);
+          var qtyPo = Number(pi.qtyPo || 0);
+          var remaining = Math.max(0, qtyPo - prevQty);
           return {
             kodeBarang: pi.kodeBarang,
             namaBarang: pi.namaBarang,
             satuan: pi.satuan,
-            qtyPo: Number(pi.qtyPo || 0),
-            qtyActual: act
+            qtyPo: qtyPo,
+            qtyPrev: prevQty,
+            qtyDelta: 0,
+            remaining: remaining,
+            isFull: remaining <= 0
           };
         });
       }
@@ -12964,23 +12991,56 @@
 
     function renderInboundFormItems(canEdit) {
       var tbody = document.getElementById('inb-form-items-body');
+      var hiddenInfo = document.getElementById('inb-form-hidden-info');
       if (!tbody) return;
       if (!inboundState.activeFormItems.length) {
+        if (hiddenInfo) hiddenInfo.classList.add('hidden');
         tbody.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">Pilih No. Referensi PO terlebih dahulu.</td></tr>';
         updateInboundTotals();
         return;
       }
-      tbody.innerHTML = inboundState.activeFormItems.map(function (it, idx) {
-        var out = Math.max(0, it.qtyPo - it.qtyActual);
+
+      var hiddenFullCount = 0;
+      var visibleRows = inboundState.activeFormItems.map(function (it, idx) {
+        return { it: it, idx: idx };
+      }).filter(function (row) {
+        if (canEdit && row.it.isFull) {
+          hiddenFullCount += 1;
+          return false;
+        }
+        return true;
+      });
+
+      if (hiddenInfo) {
+        if (hiddenFullCount > 0) {
+          hiddenInfo.textContent = '✓ ' + hiddenFullCount + ' SKU sudah diterima FULL dan disembunyikan dari daftar input (tetap tercatat di PDF).';
+          hiddenInfo.classList.remove('hidden');
+        } else {
+          hiddenInfo.classList.add('hidden');
+        }
+      }
+
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-sky-700 font-bold">✓ Seluruh SKU pada PO ini sudah diterima FULL.</td></tr>';
+        updateInboundTotals();
+        return;
+      }
+
+      tbody.innerHTML = visibleRows.map(function (row) {
+        var it = row.it;
+        var idx = row.idx;
+        var sisa = Math.max(0, it.qtyPo - (it.qtyPrev + it.qtyDelta));
         return '<tr>' +
-          '<td class="px-3 py-2 font-bold text-slate-800">' + escapeHtml(it.kodeBarang) + '</td>' +
-          '<td class="px-3 py-2">' + escapeHtml(it.namaBarang) + '</td>' +
-          '<td class="px-3 py-2">' + escapeHtml(it.satuan) + '</td>' +
+          '<td class="px-3 py-2 font-bold text-slate-800 whitespace-nowrap">' + escapeHtml(it.kodeBarang) + '</td>' +
+          '<td class="px-3 py-2">' + escapeHtml(it.namaBarang) + '<div class="text-[10px] text-slate-400">' + escapeHtml(it.satuan) + '</div></td>' +
           '<td class="px-3 py-2 text-right font-semibold">' + it.qtyPo + '</td>' +
-          '<td class="px-3 py-2 text-right"><input type="number" min="0" max="' + it.qtyPo + '" step="any" value="' + it.qtyActual + '" ' +
-          (canEdit ? 'oninput="recalcInboundRow(' + idx + ', this.value)"' : 'disabled') +
-          ' class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-right font-bold bg-white"></td>' +
-          '<td id="inb-row-out-' + idx + '" class="px-3 py-2 text-right font-bold text-amber-700">' + out + '</td>' +
+          '<td class="px-3 py-2 text-right font-bold text-slate-500 bg-slate-50">' + it.qtyPrev + '</td>' +
+          '<td class="px-3 py-2 text-right">' +
+            (canEdit
+              ? '<input type="number" min="0" max="' + it.remaining + '" step="any" value="' + it.qtyDelta + '" oninput="recalcInboundRow(' + idx + ', this.value)" class="w-20 px-2 py-1 rounded-lg border border-blue-400 text-right font-bold bg-white text-blue-900">'
+              : '<span class="text-slate-400">-</span>') +
+          '</td>' +
+          '<td id="inb-row-out-' + idx + '" class="px-3 py-2 text-right font-bold text-amber-700">' + sisa + '</td>' +
           '</tr>';
       }).join('');
       updateInboundTotals();
@@ -12991,19 +13051,22 @@
       if (!item) return;
       var n = Number(val);
       if (isNaN(n) || n < 0) n = 0;
-      if (n > item.qtyPo) {
-        n = item.qtyPo;
-        showToast('Qty Aktual tidak boleh melebihi Qty PO (' + item.qtyPo + ').', 'error');
+      if (n > item.remaining) {
+        n = item.remaining;
+        showToast('Terima Baru tidak boleh melebihi sisa PO (' + item.remaining + ').', 'error');
       }
-      item.qtyActual = n;
+      item.qtyDelta = n;
       var outEl = document.getElementById('inb-row-out-' + idx);
-      if (outEl) outEl.textContent = (item.qtyPo - n);
+      if (outEl) outEl.textContent = Math.max(0, item.qtyPo - (item.qtyPrev + n));
       updateInboundTotals();
     }
 
     function updateInboundTotals() {
       var tPo = 0, tAct = 0;
-      inboundState.activeFormItems.forEach(function (it) { tPo += it.qtyPo; tAct += it.qtyActual; });
+      inboundState.activeFormItems.forEach(function (it) {
+        tPo += it.qtyPo;
+        tAct += (it.qtyPrev + it.qtyDelta);
+      });
       document.getElementById('inb-form-tot-po').textContent = tPo;
       document.getElementById('inb-form-tot-act').textContent = tAct;
       document.getElementById('inb-form-tot-out').textContent = Math.max(0, tPo - tAct);
@@ -13127,7 +13190,11 @@
           receiverName: receiverName,
           receiverSignatureData: receiverSig,
           items: inboundState.activeFormItems.map(function (it) {
-            return { kodeBarang: it.kodeBarang, qtyActual: it.qtyActual };
+            return {
+              kodeBarang: it.kodeBarang,
+              qtyReceivedDelta: Number(it.qtyDelta || 0),
+              qtyActual: Number(it.qtyPrev || 0) + Number(it.qtyDelta || 0)
+            };
           })
         });
     }
@@ -14245,7 +14312,7 @@
           : (recStatus === 'Partial'
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Partial</span>'
             : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Open</span>');
-        var btnLabel = (inboundState.canProcessInbound && valStatus !== 'Validated') ? (inb ? 'Lanjutkan Terima' : 'Proses Terima') : 'Lihat Detail';
+        var btnLabel = (inboundState.canProcessInbound && !(valStatus === 'Validated' && recStatus === 'Completed')) ? (inb ? 'Lanjutkan Terima' : 'Proses Terima') : 'Lihat Detail';
         return '<div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2">' +
           '<div class="flex items-start justify-between gap-2">' +
             '<div class="min-w-0">' +
