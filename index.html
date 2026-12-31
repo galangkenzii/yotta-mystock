@@ -362,6 +362,12 @@
             supplierName: imp.supplierName || 'Pemasok Demo', totalItems: (imp.items || []).length,
             totalQtyPo: totQ, totalQtyReceived: 0, outstandingQty: totQ, receiveStatus: 'Open', items: imp.items || []
           });
+          st.notifications.unshift({
+            id: Date.now(), eventKey: 'PO:' + pref, tipe: 'INBOUND', refId: pref,
+            judul: '[DEMO] PO Inbound Baru: ' + pref,
+            pesan: 'PO [' + (imp.poNumber || ('PO-' + st.seq)) + '] dari ' + (imp.supplierName || 'Pemasok Demo') + ' • Total ' + totQ + ' siap diterima Warehouse.',
+            namaBarang: (imp.items || []).length + ' item PO', qty: totQ, petugas: 'Purchasing Demo', waktuTransaksi: nowDateTimeStr(), isRead: false
+          });
           saveState(st);
           return { success: true, poRef: pref, message: '[DEMO] PO ' + pref + ' berhasil diimpor ke sandbox.' };
         }
@@ -1363,9 +1369,11 @@
         </div>
 
         <div class="grid grid-cols-3 gap-2.5">
-          <!-- 1. Inbound (Sinkron dengan Desktop: Inbound PO, Partial & Signature) -->
-          <button id="mob-op-inbound" onclick="switchMobileDashboardTab('inbound')"
-            class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-blue-300 active:scale-95 transition flex flex-col items-center text-center">
+          <!-- 1. Inbound (Sama seperti Outbound: Daftar Tugas PO Otomatis + Badge) -->
+          <button id="mob-op-inbound" onclick="openMobileInboundTaskModal()"
+            class="relative bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-blue-300 active:scale-95 transition flex flex-col items-center text-center">
+            <span id="mob-badge-inbound"
+              class="hidden absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
             <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center mb-2">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -10732,6 +10740,7 @@
       refreshData(false);
       startIdleSessionWatcher();
       if (typeof pollRwNotifications === 'function') pollRwNotifications();
+      if (typeof loadInboundDashboard === 'function') loadInboundDashboard();
     }
 
     function openLoginModal() {
@@ -12520,6 +12529,7 @@
           var elCo = document.getElementById('inb-sum-completed'); if (elCo) elCo.textContent = sum.completedCount || 0;
 
           renderInboundSummaryAndTable();
+          if (typeof syncMobileInboundBadge === 'function') syncMobileInboundBadge(inboundState.poList);
         })
         .withFailureHandler(function (err) {
           showToast('Error Inbound: ' + (err && err.message ? err.message : err), 'error');
@@ -13916,18 +13926,27 @@
         var AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         var ctx = new AudioCtx();
-        var freqs = tipe === 'RETURN' ? [523.25, 659.25, 783.99] : [440, 349.23, 293.66];
-        freqs.forEach(function (f, idx) {
+        var cfg;
+        if (tipe === 'INBOUND') {
+          cfg = { type: 'sine', freqs: [587.33, 880], step: 0.16, dur: 0.34, vol: 0.22 }; // Nada naik tegas 2-tone cerah
+        } else if (tipe === 'OUTBOUND') {
+          cfg = { type: 'sine', freqs: [659.25, 783.99, 987.77], step: 0.11, dur: 0.22, vol: 0.18 }; // Nada cepat 3-beat
+        } else if (tipe === 'RETURN') {
+          cfg = { type: 'sine', freqs: [523.25, 659.25, 783.99], step: 0.15, dur: 0.28, vol: 0.18 }; // Nada lembut 3-tone
+        } else {
+          cfg = { type: 'triangle', freqs: [440, 349.23, 293.66], step: 0.16, dur: 0.32, vol: 0.20 }; // Nada peringatan turun (WASTE)
+        }
+        cfg.freqs.forEach(function (f, idx) {
           var osc = ctx.createOscillator();
           var gain = ctx.createGain();
-          osc.type = tipe === 'RETURN' ? 'sine' : 'triangle';
+          osc.type = cfg.type;
           osc.frequency.value = f;
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.14 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.28);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * cfg.step);
+          gain.gain.exponentialRampToValueAtTime(cfg.vol, ctx.currentTime + idx * cfg.step + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * cfg.step + cfg.dur);
           osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.14);
-          osc.stop(ctx.currentTime + idx * 0.14 + 0.3);
+          osc.start(ctx.currentTime + idx * cfg.step);
+          osc.stop(ctx.currentTime + idx * cfg.step + cfg.dur + 0.02);
         });
       } catch (e) {}
     }
@@ -13940,8 +13959,16 @@
     }
 
     function testRwSounds() {
-      playRwNotificationSound('RETURN');
-      setTimeout(function () { playRwNotificationSound('WASTE_GUDANG'); }, 800);
+      showToast('Tes Suara 1: INBOUND', 'info');
+      playRwNotificationSound('INBOUND');
+      setTimeout(function () {
+        showToast('Tes Suara 2: RETURN', 'info');
+        playRwNotificationSound('RETURN');
+      }, 950);
+      setTimeout(function () {
+        showToast('Tes Suara 3: WASTE GUDANG', 'error');
+        playRwNotificationSound('WASTE_GUDANG');
+      }, 1900);
     }
 
     function requestRwBrowserNotif() {
@@ -13999,10 +14026,14 @@
       box.innerHTML = list.length === 0
         ? '<p class="text-center text-slate-400 py-8">Belum ada notifikasi Return atau Waste.</p>'
         : list.map(function (n) {
-          var cls = n.isRead ? 'bg-white border-slate-200' : (n.tipe === 'RETURN' ? 'bg-blue-50 border-blue-200' : 'bg-rose-50 border-rose-200');
-          var badge = n.tipe === 'RETURN'
-            ? '<span class="px-1.5 py-0.5 rounded bg-blue-700 text-white text-[9px] font-bold">RETURN</span>'
-            : '<span class="px-1.5 py-0.5 rounded bg-rose-700 text-white text-[9px] font-bold">WASTE</span>';
+          var cls = n.isRead ? 'bg-white border-slate-200' : (n.tipe === 'INBOUND' ? 'bg-sky-50 border-sky-200' : (n.tipe === 'RETURN' ? 'bg-blue-50 border-blue-200' : 'bg-rose-50 border-rose-200'));
+          var badge = n.tipe === 'INBOUND'
+            ? '<span class="px-1.5 py-0.5 rounded bg-blue-900 text-white text-[9px] font-bold">INBOUND</span>'
+            : (n.tipe === 'OUTBOUND'
+              ? '<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[9px] font-bold">OUTBOUND</span>'
+              : (n.tipe === 'RETURN'
+                ? '<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-bold">RETURN</span>'
+                : '<span class="px-1.5 py-0.5 rounded bg-rose-700 text-white text-[9px] font-bold">WASTE</span>'));
           return '<button onclick="clickRwNotification(' + n.id + ',\'' + n.tipe + '\',\'' + escapeHtml(n.refId) + '\')" class="w-full text-left p-3 rounded-xl border ' + cls + ' hover:shadow-xs transition space-y-1">' +
             '<div class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5 font-bold text-slate-900">' + badge + ' ' + escapeHtml(n.judul) + '</span><span class="text-[10px] text-slate-400">' + escapeHtml(n.waktuTransaksi) + '</span></div>' +
             '<p class="text-[11px] text-slate-600">' + escapeHtml(n.pesan) + '</p></button>';
@@ -14012,6 +14043,22 @@
     function clickRwNotification(id, tipe, refId) {
       google.script.run.markRwNotificationRead(appState.sessionToken, id);
       closeRwNotificationsModal();
+      if (tipe === 'INBOUND') {
+        if (window.innerWidth < 768 && typeof openMobileInboundTaskModal === 'function') {
+          openMobileInboundTaskModal(true);
+          setTimeout(function () {
+            if (typeof openInboundFormModal === 'function') openInboundFormModal(refId);
+            pollRwNotifications();
+          }, 300);
+        } else {
+          switchTab('inbound');
+          setTimeout(function () {
+            if (typeof openInboundFormModal === 'function') openInboundFormModal(refId);
+            pollRwNotifications();
+          }, 300);
+        }
+        return;
+      }
       openReturnWasteTab(tipe === 'RETURN' ? 'return' : 'waste');
       setTimeout(function () {
         openRwDetailModal(tipe === 'RETURN' ? 'return' : 'waste', refId);
@@ -14048,6 +14095,97 @@
     window.closeRwNotificationsModal = closeRwNotificationsModal;
     window.clickRwNotification = clickRwNotification;
     window.markAllRwNotificationsRead = markAllRwNotificationsRead;
+
+    function syncMobileInboundBadge(poList) {
+      var list = Array.isArray(poList) ? poList : (inboundState.poList || []);
+      var pendingCount = list.filter(function (p) { return p.receiveStatus !== 'Completed'; }).length;
+      var badge = document.getElementById('mob-badge-inbound');
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount <= 0);
+      }
+    }
+
+    function openMobileInboundTaskModal(forceRefresh) {
+      var modal = document.getElementById('modal-mobile-inbound-tasks');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      if (!inboundState.loaded || forceRefresh) {
+        var box = document.getElementById('mob-inbound-tasks-list');
+        if (box) box.innerHTML = '<p class="text-center text-xs text-slate-400 py-8">Memuat daftar PO Inbound...</p>';
+        if (typeof google !== 'undefined' && google.script && google.script.run && appState.sessionToken) {
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (res && res.success) {
+                inboundState.loaded = true;
+                inboundState.canImportPo = Boolean(res.canImportPo);
+                inboundState.canProcessInbound = Boolean(res.canProcessInbound);
+                inboundState.isAdmin = Boolean(res.isAdmin);
+                inboundState.poList = res.poList || [];
+                inboundState.inboundList = res.inboundList || [];
+                syncMobileInboundBadge(inboundState.poList);
+                renderMobileInboundTaskList();
+              }
+            })
+            .getInboundDashboardData(appState.sessionToken);
+        }
+      } else {
+        renderMobileInboundTaskList();
+      }
+    }
+
+    function closeMobileInboundTaskModal() {
+      var modal = document.getElementById('modal-mobile-inbound-tasks');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function renderMobileInboundTaskList() {
+      var box = document.getElementById('mob-inbound-tasks-list');
+      if (!box) return;
+      var inbByPo = {};
+      (inboundState.inboundList || []).forEach(function (i) { inbByPo[i.poRef] = i; });
+      var list = inboundState.poList || [];
+      if (list.length === 0) {
+        box.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Belum ada PO Inbound dari Purchasing/Admin.</div>';
+        return;
+      }
+      box.innerHTML = list.map(function (po) {
+        var inb = inbByPo[po.poRef];
+        var recStatus = inb ? inb.receiveStatus : (po.receiveStatus || 'Open');
+        var valStatus = inb ? inb.validationStatus : 'Pending Validation';
+        var qtyPo = Number(po.totalQtyPo || 0);
+        var qtyAct = inb ? Number(inb.totalQtyActual || 0) : 0;
+        var outst = inb ? Number(inb.totalOutstanding || 0) : qtyPo;
+        var stBadge = recStatus === 'Completed'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Completed</span>'
+          : (recStatus === 'Partial'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Partial</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Open</span>');
+        var btnLabel = (inboundState.canProcessInbound && valStatus !== 'Validated') ? (inb ? 'Lanjutkan Terima' : 'Proses Terima') : 'Lihat Detail';
+        return '<div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="text-xs font-extrabold text-blue-900 truncate">' + escapeHtml(po.poRef) + '</div>' +
+              '<div class="text-[11px] text-slate-500 truncate">PO: ' + escapeHtml(po.poNumber) + ' &bull; ' + escapeHtml(po.supplierName) + '</div>' +
+            '</div>' + stBadge +
+          '</div>' +
+          '<div class="grid grid-cols-3 gap-1.5 bg-slate-50 rounded-xl p-2 text-center text-[11px]">' +
+            '<div><span class="block text-[9px] text-slate-400">Qty PO</span><strong class="text-slate-900">' + qtyPo + '</strong></div>' +
+            '<div><span class="block text-[9px] text-blue-600">Diterima</span><strong class="text-blue-700">' + qtyAct + '</strong></div>' +
+            '<div><span class="block text-[9px] text-amber-600">Sisa</span><strong class="text-amber-700">' + outst + '</strong></div>' +
+          '</div>' +
+          '<div class="flex gap-2">' +
+            '<button onclick="closeMobileInboundTaskModal(); openInboundFormModal(\'' + escapeHtml(po.poRef) + '\');" class="flex-1 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold active:scale-[0.98]">' + btnLabel + '</button>' +
+            (inb ? '<button onclick="printInboundReceiptPdf(\'' + escapeHtml(inb.inboundDocNo) + '\')" class="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold">PDF</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    window.syncMobileInboundBadge = syncMobileInboundBadge;
+    window.openMobileInboundTaskModal = openMobileInboundTaskModal;
+    window.closeMobileInboundTaskModal = closeMobileInboundTaskModal;
+    window.renderMobileInboundTaskList = renderMobileInboundTaskList;
+
 
     window.addEventListener('DOMContentLoaded', () => {
       initAuthSession();
@@ -14219,6 +14357,26 @@
       </div>
       <div id="rw-notif-list" class="p-3 space-y-2 overflow-y-auto flex-1 text-xs">
         <p class="text-center text-slate-400 py-8">Belum ada notifikasi.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: DAFTAR TUGAS INBOUND PO (MOBILE — SAMA SEPERTI OUTBOUND) -->
+  <div id="modal-mobile-inbound-tasks" class="fixed inset-0 z-[78] bg-slate-900/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="bg-blue-900 text-white px-4 py-3.5 flex items-center justify-between flex-shrink-0">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200">Tugas Warehouse</span>
+          <h3 class="font-extrabold text-sm sm:text-base">Daftar PO Inbound Masuk</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openMobileInboundTaskModal(true)" title="Refresh PO" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">↻</button>
+          <button onclick="closeMobileInboundTaskModal()" class="text-blue-200 hover:text-white text-2xl font-bold leading-none">&times;</button>
+        </div>
+      </div>
+      <div id="mob-inbound-tasks-list" class="p-3.5 space-y-2.5 overflow-y-auto flex-1 bg-slate-50">
+        <p class="text-center text-xs text-slate-400 py-8">Memuat daftar PO Inbound...</p>
       </div>
     </div>
   </div>
