@@ -673,7 +673,7 @@
                 <span class="sidebar-label truncate">Outbound</span>
               </button>
 
-              <button onclick="openOperationalTransaksiTab('Return')" id="snav-return"
+              <button onclick="openReturnWasteTab('return')" id="snav-return"
                 class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
                 <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -682,7 +682,7 @@
                 <span class="sidebar-label truncate">Return</span>
               </button>
 
-              <button onclick="openOperationalTransaksiTab('Waste')" id="snav-waste"
+              <button onclick="openReturnWasteTab('waste')" id="snav-waste"
                 class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
                 <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -873,12 +873,13 @@
               </div>
             </div>
 
-            <button onclick="openMobileNotifsModal()" title="Notifikasi"
-              class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition active:scale-95">
+            <button onclick="openRwNotificationsModal()" title="Notifikasi Return &amp; Waste"
+              class="relative p-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-800 transition active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
+              <span id="rw-notif-badge-desktop" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
             </button>
 
             <button onclick="refreshData(true)" title="Muat Ulang Data Terkini"
@@ -1039,7 +1040,7 @@
           </button>
 
           <!-- 5. Return -->
-          <button id="mob-op-return" onclick="openModalTransaksi('Return')"
+          <button id="mob-op-return" onclick="openReturnReceiptModal()"
             class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-blue-300 active:scale-95 transition flex flex-col items-center text-center">
             <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center mb-2">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1052,7 +1053,7 @@
           </button>
 
           <!-- 6. Waste -->
-          <button id="mob-op-waste" onclick="openModalTransaksi('Waste')"
+          <button id="mob-op-waste" onclick="openWarehouseWasteModal()"
             class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm hover:border-blue-300 active:scale-95 transition flex flex-col items-center text-center">
             <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center mb-2">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2938,6 +2939,170 @@
               <tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Memuat data Inbound...</td></tr>
             </tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================== -->
+    <!-- TAB MONITORING RETURN & WASTE (TERPISAH + FOTO + LAPORAN EXCEL) -->
+    <!-- ============================================================== -->
+    <section id="section-return-waste" class="tab-section hidden space-y-4 sm:space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Monitoring Return &amp; Waste</p>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Monitoring Return &amp; Waste</h2>
+          <p class="text-xs text-slate-500">Pemisahan data Return (GOOD vs WASTE) &amp; Waste internal gudang lengkap dengan dokumentasi foto</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-rw-add-return" onclick="openReturnReceiptModal()"
+            class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+            + Terima Return
+          </button>
+          <button id="btn-rw-add-waste" onclick="openWarehouseWasteModal()"
+            class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+            + Catat Waste Gudang
+          </button>
+          <button onclick="openRwNotificationsModal()"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold flex items-center gap-1.5 transition">
+            <span>🔔</span> Notifikasi
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs A & B -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 p-2 shadow-xs">
+        <div class="flex items-center gap-1.5">
+          <button id="rw-tab-return" onclick="switchRwSubTab('return')"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-800 text-white shadow-xs transition">
+            Tab A &mdash; Monitoring Return
+          </button>
+          <button id="rw-tab-waste" onclick="switchRwSubTab('waste')"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+            Tab B &mdash; Monitoring Waste Gudang
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="exportRwExcel('return')"
+            class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition">
+            Unduh Excel Return
+          </button>
+          <button onclick="exportRwExcel('waste')"
+            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+            Unduh Excel Waste
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB A: MONITORING RETURN -->
+      <div id="rw-panel-return" class="space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Total Transaksi</p>
+            <p id="rw-sum-ret-count" class="text-2xl font-black text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase text-blue-600">Total Diterima</p>
+            <p id="rw-sum-ret-total" class="text-2xl font-black text-blue-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-sky-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase text-sky-600">Total GOOD (Layak Jual)</p>
+            <p id="rw-sum-ret-good" class="text-2xl font-black text-sky-700 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase text-rose-600">Total WASTE (Dari Return)</p>
+            <p id="rw-sum-ret-waste" class="text-2xl font-black text-rose-700 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="rw-ret-filter-q" type="text" placeholder="Cari ID / Outlet / Barang / Petugas..." oninput="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <input id="rw-ret-filter-date" type="date" onchange="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <input id="rw-ret-filter-outlet" type="text" placeholder="Filter Outlet..." oninput="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <button onclick="resetRwFilters('return')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Reset Filter</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                <tr>
+                  <th class="px-3 py-3 whitespace-nowrap">No. Return</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Foto</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Outlet Asal</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Barang</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Diterima</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">GOOD</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">WASTE</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Petugas</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Tanggal</th>
+                  <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rw-ret-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Memuat data Return...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB B: MONITORING WASTE GUDANG & SUMBER -->
+      <div id="rw-panel-waste" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase text-rose-600">Total Waste (Gabungan)</p>
+            <p id="rw-sum-wst-all" class="text-2xl font-black text-rose-700 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase text-amber-600">Waste dari Return</p>
+            <p id="rw-sum-wst-return" class="text-2xl font-black text-amber-700 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Waste Internal Gudang</p>
+            <p id="rw-sum-wst-gudang" class="text-2xl font-black text-slate-900 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="rw-wst-filter-q" type="text" placeholder="Cari ID / Barang / Penyebab / Petugas..." oninput="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <input id="rw-wst-filter-date" type="date" onchange="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <select id="rw-wst-filter-sumber" onchange="renderRwMonitoring()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+            <option value="">Semua Sumber Waste</option>
+            <option value="GUDANG">Waste Internal Gudang</option>
+            <option value="RETURN">Waste dari Return</option>
+          </select>
+          <button onclick="resetRwFilters('waste')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Reset Filter</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                <tr>
+                  <th class="px-3 py-3 whitespace-nowrap">No. Waste</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Sumber</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Foto</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Barang</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Qty Waste</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Lokasi / Rak</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Petugas</th>
+                  <th class="px-3 py-3">Catatan Penyebab</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Tanggal</th>
+                  <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rw-wst-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Memuat data Waste...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -5067,6 +5232,7 @@
       var breadcrumbMap = {
         overview: 'Dashboard / Overview',
         warehousemap: 'Sistem / Master Data / Lokasi',
+        returnwaste: 'Operasional / Monitoring Return & Waste',
         inbound: 'Operasional / Inbound',
         picking: 'Operasional / Outbound',
         transaksi: window._activeOperationalTrxKind ? ('Operasional / ' + window._activeOperationalTrxKind) : 'Sistem / Laporan / Transaksi',
@@ -5107,6 +5273,7 @@
 
       if (tabName === 'overview') renderOverview();
       else if (tabName === 'warehousemap') loadWarehouseMapData();
+      else if (tabName === 'returnwaste') loadReturnWasteMonitoring();
       else if (tabName === 'inbound') loadInboundDashboard();
       else if (tabName === 'laporan') renderReportCenter();
       else if (tabName === 'master') renderMasterTable();
@@ -12853,10 +13020,735 @@
     window.renderReportCenter = renderReportCenter;
     window.downloadReportExcel = downloadReportExcel;
 
+
+    // =========================================================================
+    // RETURN (GOOD vs WASTE) & WASTE GUDANG + NOTIFIKASI SUARA REAL-TIME
+    // =========================================================================
+    var rwState = {
+      subTab: 'return',
+      returnList: [],
+      wasteList: [],
+      notifications: [],
+      unreadCount: 0,
+      photoReturn: '',
+      photoWaste: '',
+      soundOn: (localStorage.getItem('gcore_rw_sound') !== '0'),
+      pollTimer: null,
+      seenNotifKeys: {}
+    };
+    try {
+      var savedSeen = JSON.parse(localStorage.getItem('gcore_rw_seen_keys') || '[]');
+      if (Array.isArray(savedSeen)) savedSeen.forEach(function (k) { rwState.seenNotifKeys[k] = true; });
+    } catch (e) {}
+
+    function openReturnWasteTab(sub) {
+      rwState.subTab = sub === 'waste' ? 'waste' : 'return';
+      if (typeof hasMenuPermission === 'function' && !hasMenuPermission('transaksi', 'view')) {
+        showToast('Akses ditolak: Anda tidak memiliki izin melihat Return & Waste.', 'error');
+        return;
+      }
+      window._activeSidebarSubId = sub === 'waste' ? 'snav-waste' : 'snav-return';
+      switchTab('returnwaste');
+      switchRwSubTab(rwState.subTab);
+    }
+
+    function switchRwSubTab(sub) {
+      rwState.subTab = sub === 'waste' ? 'waste' : 'return';
+      var isWst = rwState.subTab === 'waste';
+      var pRet = document.getElementById('rw-panel-return');
+      var pWst = document.getElementById('rw-panel-waste');
+      var tRet = document.getElementById('rw-tab-return');
+      var tWst = document.getElementById('rw-tab-waste');
+      if (pRet) pRet.classList.toggle('hidden', isWst);
+      if (pWst) pWst.classList.toggle('hidden', !isWst);
+      if (tRet) tRet.className = !isWst ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-800 text-white shadow-xs transition' : 'px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+      if (tWst) tWst.className = isWst ? 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-700 text-white shadow-xs transition' : 'px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+      renderRwMonitoring();
+    }
+
+    function populateRwBarangSelect(selId) {
+      var sel = document.getElementById(selId);
+      if (!sel) return;
+      var list = appState.barangList || [];
+      sel.innerHTML = '<option value="">-- Pilih Barang --</option>' + list.map(function (b) {
+        return '<option value="' + escapeHtml(b.kodeBarang) + '" data-rak="' + escapeHtml(b.lokasiRak || '-') + '">' +
+          escapeHtml(b.kodeBarang + ' - ' + b.namaBarang + ' (Pusat: ' + (b.stokPusat || 0) + ' ' + (b.satuan || 'Pcs') + ')') + '</option>';
+      }).join('');
+    }
+
+    function getLocalDatetimeInputValue() {
+      var now = new Date();
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    }
+
+    function handleRwPhotoInput(input, kind) {
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var maxDim = 960;
+          var w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          var compressed = canvas.toDataURL('image/jpeg', 0.72);
+          if (kind === 'return') {
+            rwState.photoReturn = compressed;
+            var prevR = document.getElementById('ret-form-foto-preview');
+            if (prevR) { prevR.src = compressed; prevR.classList.remove('hidden'); }
+          } else {
+            rwState.photoWaste = compressed;
+            var prevW = document.getElementById('wst-form-foto-preview');
+            if (prevW) { prevW.src = compressed; prevW.classList.remove('hidden'); }
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openReturnReceiptModal() {
+      if (typeof hasMenuPermission === 'function' && !hasMenuPermission('transaksi', 'create')) {
+        showToast('Akses ditolak: Anda tidak memiliki izin mencatat Return.', 'error');
+        return;
+      }
+      populateRwBarangSelect('ret-form-barang');
+      rwState.photoReturn = '';
+      var prev = document.getElementById('ret-form-foto-preview');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      var fi = document.getElementById('ret-form-foto-input'); if (fi) fi.value = '';
+      document.getElementById('ret-form-tgl').value = getLocalDatetimeInputValue();
+      document.getElementById('ret-form-outlet').value = '';
+      document.getElementById('ret-form-qty').value = '';
+      document.getElementById('ret-form-good').value = '0';
+      document.getElementById('ret-form-waste').value = '0';
+      document.getElementById('ret-form-alasan').value = '';
+      document.getElementById('ret-form-petugas').value = (appState.currentUser && appState.currentUser.namaLengkap) || '';
+      validateReturnSplit();
+      var m = document.getElementById('modal-return-receipt');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeReturnReceiptModal() {
+      var m = document.getElementById('modal-return-receipt');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function validateReturnSplit() {
+      var tot = Number(document.getElementById('ret-form-qty').value || 0);
+      var g = Number(document.getElementById('ret-form-good').value || 0);
+      var w = Number(document.getElementById('ret-form-waste').value || 0);
+      var hint = document.getElementById('ret-split-hint');
+      if (!hint) return;
+      if (tot > 0 && Math.abs((g + w) - tot) < 0.001) {
+        hint.textContent = '✓ Sesuai: ' + g + ' GOOD + ' + w + ' WASTE = ' + tot + ' Diterima';
+        hint.className = 'col-span-3 text-[11px] font-bold text-sky-700';
+      } else {
+        hint.textContent = 'Total saat ini: ' + (g + w) + ' / ' + tot + ' (GOOD + WASTE wajib sama dengan Qty Diterima).';
+        hint.className = 'col-span-3 text-[11px] font-semibold text-rose-600';
+      }
+    }
+
+    function submitReturnReceipt(e) {
+      e.preventDefault();
+      var tot = Number(document.getElementById('ret-form-qty').value || 0);
+      var g = Number(document.getElementById('ret-form-good').value || 0);
+      var w = Number(document.getElementById('ret-form-waste').value || 0);
+      if (Math.abs((g + w) - tot) > 0.001) {
+        showToast('Total GOOD + WASTE harus sama dengan Qty Diterima.', 'error');
+        return;
+      }
+      if (!rwState.photoReturn) {
+        showToast('Foto dokumentasi barang retur WAJIB dilampirkan.', 'error');
+        return;
+      }
+      var btn = document.getElementById('btn-submit-return');
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+      var tglRaw = document.getElementById('ret-form-tgl').value.replace('T', ' ');
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Simpan Return'; }
+          if (!res || !res.success) { showToast((res && res.message) || 'Gagal menyimpan Return.', 'error'); return; }
+          showToast(res.message || 'Return tersimpan!', 'success');
+          closeReturnReceiptModal();
+          if (typeof refreshData === 'function') refreshData(false);
+          if (appState.activeTab === 'returnwaste') loadReturnWasteMonitoring();
+          pollRwNotifications();
+        })
+        .withFailureHandler(function (err) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Simpan Return'; }
+          showToast('Error: ' + (err && err.message ? err.message : err), 'error');
+        })
+        .saveReturnReceipt(appState.sessionToken, {
+          tanggalTerima: tglRaw,
+          outletAsal: document.getElementById('ret-form-outlet').value.trim(),
+          kodeBarang: document.getElementById('ret-form-barang').value,
+          qtyDiterima: tot,
+          qtyGood: g,
+          qtyWaste: w,
+          fotoData: rwState.photoReturn,
+          petugas: document.getElementById('ret-form-petugas').value.trim(),
+          alasanRetur: document.getElementById('ret-form-alasan').value.trim()
+        });
+    }
+
+    function openWarehouseWasteModal() {
+      if (typeof hasMenuPermission === 'function' && !hasMenuPermission('transaksi', 'create')) {
+        showToast('Akses ditolak: Anda tidak memiliki izin mencatat Waste Gudang.', 'error');
+        return;
+      }
+      populateRwBarangSelect('wst-form-barang');
+      rwState.photoWaste = '';
+      var prev = document.getElementById('wst-form-foto-preview');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      var fi = document.getElementById('wst-form-foto-input'); if (fi) fi.value = '';
+      document.getElementById('wst-form-tgl').value = getLocalDatetimeInputValue();
+      document.getElementById('wst-form-qty').value = '';
+      document.getElementById('wst-form-rak').value = '';
+      document.getElementById('wst-form-catatan').value = '';
+      document.getElementById('wst-form-petugas').value = (appState.currentUser && appState.currentUser.namaLengkap) || '';
+      var m = document.getElementById('modal-waste-gudang');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeWarehouseWasteModal() {
+      var m = document.getElementById('modal-waste-gudang');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function onWasteBarangChange() {
+      var sel = document.getElementById('wst-form-barang');
+      var opt = sel && sel.options[sel.selectedIndex];
+      var rak = opt ? opt.getAttribute('data-rak') : '';
+      if (rak && rak !== '-') document.getElementById('wst-form-rak').value = rak;
+    }
+
+    function submitWarehouseWaste(e) {
+      e.preventDefault();
+      if (!rwState.photoWaste) {
+        showToast('Foto dokumentasi barang Waste WAJIB dilampirkan.', 'error');
+        return;
+      }
+      var catatan = document.getElementById('wst-form-catatan').value.trim();
+      if (catatan.length < 5) {
+        showToast('Catatan penyebab Waste WAJIB diisi (minimal 5 karakter).', 'error');
+        return;
+      }
+      var btn = document.getElementById('btn-submit-waste');
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+      var tglRaw = document.getElementById('wst-form-tgl').value.replace('T', ' ');
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Simpan Waste Gudang'; }
+          if (!res || !res.success) { showToast((res && res.message) || 'Gagal menyimpan Waste.', 'error'); return; }
+          showToast(res.message || 'Waste Gudang tersimpan!', 'success');
+          closeWarehouseWasteModal();
+          if (typeof refreshData === 'function') refreshData(false);
+          if (appState.activeTab === 'returnwaste') loadReturnWasteMonitoring();
+          pollRwNotifications();
+        })
+        .withFailureHandler(function (err) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Simpan Waste Gudang'; }
+          showToast('Error: ' + (err && err.message ? err.message : err), 'error');
+        })
+        .saveWarehouseWaste(appState.sessionToken, {
+          tanggal: tglRaw,
+          kodeBarang: document.getElementById('wst-form-barang').value,
+          qtyWaste: Number(document.getElementById('wst-form-qty').value || 0),
+          lokasiGudang: document.getElementById('wst-form-gudang').value,
+          lokasiRak: document.getElementById('wst-form-rak').value.trim(),
+          fotoData: rwState.photoWaste,
+          petugas: document.getElementById('wst-form-petugas').value.trim(),
+          catatanPenyebab: catatan
+        });
+    }
+
+    function loadReturnWasteMonitoring(afterCb) {
+      if (!appState.sessionToken) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { showToast((res && res.message) || 'Gagal memuat Monitoring Return & Waste.', 'error'); return; }
+          rwState.returnList = res.returnList || [];
+          rwState.wasteList = res.wasteList || [];
+          var sr = res.summaryReturn || {};
+          var sw = res.summaryWaste || {};
+          var setTxt = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+          setTxt('rw-sum-ret-count', sr.totalTransaksi || 0);
+          setTxt('rw-sum-ret-total', sr.totalDiterima || 0);
+          setTxt('rw-sum-ret-good', sr.totalGood || 0);
+          setTxt('rw-sum-ret-waste', sr.totalWaste || 0);
+          setTxt('rw-sum-wst-all', sw.totalAll || 0);
+          setTxt('rw-sum-wst-return', sw.fromReturn || 0);
+          setTxt('rw-sum-wst-gudang', sw.fromGudang || 0);
+          renderRwMonitoring();
+          if (typeof afterCb === 'function') afterCb();
+        })
+        .getReturnWasteMonitoringData(appState.sessionToken, {});
+    }
+
+    function resetRwFilters(kind) {
+      if (kind === 'return') {
+        ['rw-ret-filter-q', 'rw-ret-filter-date', 'rw-ret-filter-outlet'].forEach(function (id) {
+          var el = document.getElementById(id); if (el) el.value = '';
+        });
+      } else {
+        ['rw-wst-filter-q', 'rw-wst-filter-date', 'rw-wst-filter-sumber'].forEach(function (id) {
+          var el = document.getElementById(id); if (el) el.value = '';
+        });
+      }
+      renderRwMonitoring();
+    }
+
+    function renderRwMonitoring() {
+      var rBody = document.getElementById('rw-ret-tbody');
+      if (rBody) {
+        var rq = String((document.getElementById('rw-ret-filter-q') || {}).value || '').toLowerCase();
+        var rd = String((document.getElementById('rw-ret-filter-date') || {}).value || '');
+        var ro = String((document.getElementById('rw-ret-filter-outlet') || {}).value || '').toLowerCase();
+        var rRows = (rwState.returnList || []).filter(function (r) {
+          if (rq && (r.idReturn + ' ' + r.outletAsal + ' ' + r.namaBarang + ' ' + r.petugas).toLowerCase().indexOf(rq) === -1) return false;
+          if (rd && String(r.tanggalTerima || '').slice(0, 10) !== rd) return false;
+          if (ro && String(r.outletAsal || '').toLowerCase().indexOf(ro) === -1) return false;
+          return true;
+        });
+        rBody.innerHTML = rRows.length === 0
+          ? '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Belum ada data Return tercatat.</td></tr>'
+          : rRows.map(function (r) {
+            return '<tr class="hover:bg-slate-50">' +
+              '<td class="px-3 py-2 font-bold text-blue-800 whitespace-nowrap">' + escapeHtml(r.idReturn) + '</td>' +
+              '<td class="px-3 py-2">' + (r.fotoData ? '<img src="' + r.fotoData + '" onclick="openRwDetailModal(\'return\',\'' + escapeHtml(r.idReturn) + '\')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer">' : '-') + '</td>' +
+              '<td class="px-3 py-2 font-semibold">' + escapeHtml(r.outletAsal) + '</td>' +
+              '<td class="px-3 py-2">' + escapeHtml(r.namaBarang) + '</td>' +
+              '<td class="px-3 py-2 text-right font-bold">' + r.qtyDiterima + ' ' + escapeHtml(r.satuan) + '</td>' +
+              '<td class="px-3 py-2 text-right font-bold text-sky-700">' + r.qtyGood + '</td>' +
+              '<td class="px-3 py-2 text-right font-bold text-rose-700">' + r.qtyWaste + '</td>' +
+              '<td class="px-3 py-2 whitespace-nowrap">' + escapeHtml(r.petugas) + '</td>' +
+              '<td class="px-3 py-2 text-slate-500 whitespace-nowrap">' + escapeHtml(r.tanggalTerima) + '</td>' +
+              '<td class="px-3 py-2 text-center"><button onclick="openRwDetailModal(\'return\',\'' + escapeHtml(r.idReturn) + '\')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-bold text-[10px]">Detail &amp; Foto</button></td>' +
+              '</tr>';
+          }).join('');
+      }
+
+      var wBody = document.getElementById('rw-wst-tbody');
+      if (wBody) {
+        var wq = String((document.getElementById('rw-wst-filter-q') || {}).value || '').toLowerCase();
+        var wd = String((document.getElementById('rw-wst-filter-date') || {}).value || '');
+        var ws = String((document.getElementById('rw-wst-filter-sumber') || {}).value || '');
+        var wRows = (rwState.wasteList || []).filter(function (w) {
+          if (wq && (w.idWaste + ' ' + w.namaBarang + ' ' + w.catatanPenyebab + ' ' + w.petugas).toLowerCase().indexOf(wq) === -1) return false;
+          if (wd && String(w.tanggal || '').slice(0, 10) !== wd) return false;
+          if (ws && w.sumberWaste !== ws) return false;
+          return true;
+        });
+        wBody.innerHTML = wRows.length === 0
+          ? '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Belum ada data Waste tercatat.</td></tr>'
+          : wRows.map(function (w) {
+            var srcBadge = w.sumberWaste === 'RETURN'
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Return</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Gudang</span>';
+            return '<tr class="hover:bg-slate-50">' +
+              '<td class="px-3 py-2 font-bold text-rose-700 whitespace-nowrap">' + escapeHtml(w.idWaste) + (w.refReturnId ? '<div class="text-[10px] text-slate-400 font-normal">Ref: ' + escapeHtml(w.refReturnId) + '</div>' : '') + '</td>' +
+              '<td class="px-3 py-2 whitespace-nowrap">' + srcBadge + '</td>' +
+              '<td class="px-3 py-2">' + (w.fotoData ? '<img src="' + w.fotoData + '" onclick="openRwDetailModal(\'waste\',\'' + escapeHtml(w.idWaste) + '\')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer">' : '-') + '</td>' +
+              '<td class="px-3 py-2">' + escapeHtml(w.namaBarang) + '</td>' +
+              '<td class="px-3 py-2 text-right font-bold text-rose-700">' + w.qtyWaste + ' ' + escapeHtml(w.satuan) + '</td>' +
+              '<td class="px-3 py-2 whitespace-nowrap">' + escapeHtml(w.lokasiGudang + ' / ' + w.lokasiRak) + '</td>' +
+              '<td class="px-3 py-2 whitespace-nowrap">' + escapeHtml(w.petugas) + '</td>' +
+              '<td class="px-3 py-2 max-w-[220px]">' + escapeHtml(w.catatanPenyebab) + '</td>' +
+              '<td class="px-3 py-2 text-slate-500 whitespace-nowrap">' + escapeHtml(w.tanggal) + '</td>' +
+              '<td class="px-3 py-2 text-center"><button onclick="openRwDetailModal(\'waste\',\'' + escapeHtml(w.idWaste) + '\')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Zoom Foto</button></td>' +
+              '</tr>';
+          }).join('');
+      }
+    }
+
+    function openRwDetailModal(kind, id) {
+      var item = kind === 'return'
+        ? (rwState.returnList || []).find(function (r) { return r.idReturn === id; })
+        : (rwState.wasteList || []).find(function (w) { return w.idWaste === id; });
+      if (!item) {
+        loadReturnWasteMonitoring(function () { openRwDetailModal(kind, id); });
+        return;
+      }
+      var title = document.getElementById('rw-detail-title');
+      var sub = document.getElementById('rw-detail-subtitle');
+      var body = document.getElementById('rw-detail-body');
+      var img = document.getElementById('rw-detail-photo');
+      if (kind === 'return') {
+        title.textContent = 'Detail Return: ' + item.idReturn;
+        sub.textContent = item.outletAsal + ' • ' + item.tanggalTerima;
+        body.innerHTML = '<div class="grid grid-cols-2 gap-2 bg-blue-50 p-3 rounded-xl border border-blue-100">' +
+          '<div><strong>Barang:</strong> ' + escapeHtml(item.namaBarang) + '</div>' +
+          '<div><strong>Petugas:</strong> ' + escapeHtml(item.petugas) + '</div>' +
+          '<div><strong>Diterima:</strong> ' + item.qtyDiterima + ' ' + escapeHtml(item.satuan) + '</div>' +
+          '<div><strong>GOOD:</strong> <span class="text-sky-700 font-bold">' + item.qtyGood + '</span> | <strong>WASTE:</strong> <span class="text-rose-700 font-bold">' + item.qtyWaste + '</span></div>' +
+          '<div class="col-span-2"><strong>Alasan Retur:</strong> ' + escapeHtml(item.alasanRetur || '-') + '</div></div>';
+      } else {
+        title.textContent = 'Detail Waste (' + item.sumberWaste + '): ' + item.idWaste;
+        sub.textContent = item.lokasiGudang + ' / Rak ' + item.lokasiRak + ' • ' + item.tanggal;
+        body.innerHTML = '<div class="grid grid-cols-2 gap-2 bg-rose-50 p-3 rounded-xl border border-rose-100">' +
+          '<div><strong>Barang:</strong> ' + escapeHtml(item.namaBarang) + '</div>' +
+          '<div><strong>Qty Waste:</strong> <span class="text-rose-700 font-bold">' + item.qtyWaste + ' ' + escapeHtml(item.satuan) + '</span></div>' +
+          '<div><strong>Sumber:</strong> ' + escapeHtml(item.sumberWaste) + (item.refReturnId ? ' (Ref: ' + escapeHtml(item.refReturnId) + ')' : '') + '</div>' +
+          '<div><strong>Petugas:</strong> ' + escapeHtml(item.petugas) + '</div>' +
+          '<div class="col-span-2"><strong>Catatan Penyebab:</strong> ' + escapeHtml(item.catatanPenyebab || '-') + '</div></div>';
+      }
+      img.src = item.fotoData || '';
+      var m = document.getElementById('modal-rw-detail');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeRwDetailModal() {
+      var m = document.getElementById('modal-rw-detail');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function exportRwExcel(kind) {
+      if (typeof exportXlsxWorkbook !== 'function') return;
+      if (kind === 'return') {
+        var rows = (rwState.returnList || []).map(function (r) {
+          return {
+            'No Return': r.idReturn, 'Tanggal': r.tanggalTerima, 'Outlet Asal': r.outletAsal,
+            'Kode Barang': r.kodeBarang, 'Nama Barang': r.namaBarang, 'Satuan': r.satuan,
+            'Qty Diterima': r.qtyDiterima, 'Qty GOOD': r.qtyGood, 'Qty WASTE': r.qtyWaste,
+            'Petugas': r.petugas, 'Alasan Retur': r.alasanRetur, 'Status': r.status
+          };
+        });
+        exportXlsxWorkbook([{ name: 'Laporan Return', rows: rows }], 'Laporan_Return_Detail_GCore');
+      } else {
+        var wrows = (rwState.wasteList || []).map(function (w) {
+          return {
+            'No Waste': w.idWaste, 'Sumber Waste': w.sumberWaste, 'Ref Return': w.refReturnId || '-',
+            'Tanggal': w.tanggal, 'Kode Barang': w.kodeBarang, 'Nama Barang': w.namaBarang,
+            'Satuan': w.satuan, 'Qty Waste': w.qtyWaste, 'Gudang': w.lokasiGudang,
+            'Lokasi Rak': w.lokasiRak, 'Petugas': w.petugas, 'Penyebab': w.catatanPenyebab, 'Status': w.status
+          };
+        });
+        exportXlsxWorkbook([{ name: 'Laporan Waste', rows: wrows }], 'Laporan_Waste_Detail_GCore');
+      }
+    }
+
+    // --- SOUND NOTIFICATIONS (WEB AUDIO API: 2 NADA BERBEDA) ---
+    function playRwNotificationSound(tipe) {
+      if (!rwState.soundOn) return;
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        var ctx = new AudioCtx();
+        var freqs = tipe === 'RETURN' ? [523.25, 659.25, 783.99] : [440, 349.23, 293.66];
+        freqs.forEach(function (f, idx) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = tipe === 'RETURN' ? 'sine' : 'triangle';
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.28);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    function toggleRwSound() {
+      rwState.soundOn = !rwState.soundOn;
+      try { localStorage.setItem('gcore_rw_sound', rwState.soundOn ? '1' : '0'); } catch (e) {}
+      var btn = document.getElementById('btn-rw-sound-toggle');
+      if (btn) btn.textContent = rwState.soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+    }
+
+    function testRwSounds() {
+      playRwNotificationSound('RETURN');
+      setTimeout(function () { playRwNotificationSound('WASTE_GUDANG'); }, 800);
+    }
+
+    function requestRwBrowserNotif() {
+      if (!('Notification' in window)) { showToast('Browser tidak mendukung Notifikasi Desktop.', 'info'); return; }
+      Notification.requestPermission().then(function (p) {
+        showToast(p === 'granted' ? 'Notifikasi browser diaktifkan!' : 'Izin notifikasi browser ditolak.', p === 'granted' ? 'success' : 'info');
+      });
+    }
+
+    function pollRwNotifications() {
+      if (!appState.sessionToken || typeof google === 'undefined' || !google.script || !google.script.run) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success || !res.allowed) return;
+          rwState.notifications = res.notifications || [];
+          rwState.unreadCount = res.unreadCount || 0;
+          var badge = document.getElementById('rw-notif-badge-desktop');
+          if (badge) {
+            badge.textContent = rwState.unreadCount;
+            badge.classList.toggle('hidden', rwState.unreadCount <= 0);
+          }
+          var newOnes = rwState.notifications.filter(function (n) { return !n.isRead && !rwState.seenNotifKeys[n.eventKey]; });
+          if (newOnes.length > 0) {
+            newOnes.forEach(function (n) { rwState.seenNotifKeys[n.eventKey] = true; });
+            try { localStorage.setItem('gcore_rw_seen_keys', JSON.stringify(Object.keys(rwState.seenNotifKeys).slice(-120))); } catch (e) {}
+            var latest = newOnes[0];
+            playRwNotificationSound(latest.tipe);
+            showToast(latest.judul + ' — ' + latest.pesan, latest.tipe === 'RETURN' ? 'info' : 'error');
+            if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+              try { new Notification(latest.judul, { body: latest.pesan }); } catch (e) {}
+            }
+          }
+          renderRwNotifList();
+        })
+        .getRwNotifications(appState.sessionToken);
+    }
+
+    function openRwNotificationsModal() {
+      var m = document.getElementById('modal-rw-notifications');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      var btn = document.getElementById('btn-rw-sound-toggle');
+      if (btn) btn.textContent = rwState.soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+      pollRwNotifications();
+    }
+
+    function closeRwNotificationsModal() {
+      var m = document.getElementById('modal-rw-notifications');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function renderRwNotifList() {
+      var box = document.getElementById('rw-notif-list');
+      if (!box) return;
+      var list = rwState.notifications || [];
+      box.innerHTML = list.length === 0
+        ? '<p class="text-center text-slate-400 py-8">Belum ada notifikasi Return atau Waste.</p>'
+        : list.map(function (n) {
+          var cls = n.isRead ? 'bg-white border-slate-200' : (n.tipe === 'RETURN' ? 'bg-blue-50 border-blue-200' : 'bg-rose-50 border-rose-200');
+          var badge = n.tipe === 'RETURN'
+            ? '<span class="px-1.5 py-0.5 rounded bg-blue-700 text-white text-[9px] font-bold">RETURN</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-rose-700 text-white text-[9px] font-bold">WASTE</span>';
+          return '<button onclick="clickRwNotification(' + n.id + ',\'' + n.tipe + '\',\'' + escapeHtml(n.refId) + '\')" class="w-full text-left p-3 rounded-xl border ' + cls + ' hover:shadow-xs transition space-y-1">' +
+            '<div class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5 font-bold text-slate-900">' + badge + ' ' + escapeHtml(n.judul) + '</span><span class="text-[10px] text-slate-400">' + escapeHtml(n.waktuTransaksi) + '</span></div>' +
+            '<p class="text-[11px] text-slate-600">' + escapeHtml(n.pesan) + '</p></button>';
+        }).join('');
+    }
+
+    function clickRwNotification(id, tipe, refId) {
+      google.script.run.markRwNotificationRead(appState.sessionToken, id);
+      closeRwNotificationsModal();
+      openReturnWasteTab(tipe === 'RETURN' ? 'return' : 'waste');
+      setTimeout(function () {
+        openRwDetailModal(tipe === 'RETURN' ? 'return' : 'waste', refId);
+        pollRwNotifications();
+      }, 250);
+    }
+
+    function markAllRwNotificationsRead() {
+      google.script.run.withSuccessHandler(function () { pollRwNotifications(); }).markRwNotificationRead(appState.sessionToken, 'ALL');
+    }
+
+    setInterval(pollRwNotifications, 15000);
+    window.openReturnWasteTab = openReturnWasteTab;
+    window.switchRwSubTab = switchRwSubTab;
+    window.openReturnReceiptModal = openReturnReceiptModal;
+    window.closeReturnReceiptModal = closeReturnReceiptModal;
+    window.validateReturnSplit = validateReturnSplit;
+    window.submitReturnReceipt = submitReturnReceipt;
+    window.openWarehouseWasteModal = openWarehouseWasteModal;
+    window.closeWarehouseWasteModal = closeWarehouseWasteModal;
+    window.onWasteBarangChange = onWasteBarangChange;
+    window.submitWarehouseWaste = submitWarehouseWaste;
+    window.handleRwPhotoInput = handleRwPhotoInput;
+    window.loadReturnWasteMonitoring = loadReturnWasteMonitoring;
+    window.resetRwFilters = resetRwFilters;
+    window.renderRwMonitoring = renderRwMonitoring;
+    window.openRwDetailModal = openRwDetailModal;
+    window.closeRwDetailModal = closeRwDetailModal;
+    window.exportRwExcel = exportRwExcel;
+    window.toggleRwSound = toggleRwSound;
+    window.testRwSounds = testRwSounds;
+    window.requestRwBrowserNotif = requestRwBrowserNotif;
+    window.openRwNotificationsModal = openRwNotificationsModal;
+    window.closeRwNotificationsModal = closeRwNotificationsModal;
+    window.clickRwNotification = clickRwNotification;
+    window.markAllRwNotificationsRead = markAllRwNotificationsRead;
+
     window.addEventListener('DOMContentLoaded', () => {
       initAuthSession();
     });
   </script>
+
+  <!-- MODAL: FORM PENERIMAAN BARANG RETURN (GOOD vs WASTE + FOTO WAJIB) -->
+  <div id="modal-return-receipt" class="fixed inset-0 z-[90] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-blue-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base">Penerimaan Barang Return</h3>
+          <p class="text-[11px] text-blue-100">Pisahkan kondisi GOOD (layak jual) vs WASTE (rusak dari outlet)</p>
+        </div>
+        <button onclick="closeReturnReceiptModal()" class="text-blue-200 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <form onsubmit="submitReturnReceipt(event)" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tanggal &amp; Waktu *</label>
+            <input id="ret-form-tgl" type="datetime-local" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Outlet Asal Retur *</label>
+            <input id="ret-form-outlet" type="text" required placeholder="Contoh: Outlet Pettarani" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Barang *</label>
+          <select id="ret-form-barang" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 bg-blue-50/70 p-3 rounded-xl border border-blue-200">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Qty Diterima *</label>
+            <input id="ret-form-qty" type="number" step="any" min="0.01" required oninput="validateReturnSplit()" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-bold text-right">
+          </div>
+          <div>
+            <label class="block font-bold text-sky-700 mb-1">GOOD (Layak) *</label>
+            <input id="ret-form-good" type="number" step="any" min="0" value="0" required oninput="validateReturnSplit()" class="w-full px-2.5 py-2 rounded-lg border border-sky-300 bg-white font-bold text-right text-sky-800">
+          </div>
+          <div>
+            <label class="block font-bold text-rose-700 mb-1">WASTE (Rusak) *</label>
+            <input id="ret-form-waste" type="number" step="any" min="0" value="0" required oninput="validateReturnSplit()" class="w-full px-2.5 py-2 rounded-lg border border-rose-300 bg-white font-bold text-right text-rose-700">
+          </div>
+          <p id="ret-split-hint" class="col-span-3 text-[11px] font-semibold text-slate-600">Total GOOD + WASTE harus sama dengan Qty Diterima.</p>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Foto Barang Retur (WAJIB) *</label>
+          <input id="ret-form-foto-input" type="file" accept="image/*" capture="environment" onchange="handleRwPhotoInput(this, 'return')"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-blue-800 file:text-white file:font-bold">
+          <img id="ret-form-foto-preview" class="hidden mt-2 max-h-40 rounded-xl border border-slate-200 object-contain">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Petugas Penerima *</label>
+          <input id="ret-form-petugas" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Alasan / Keterangan Retur</label>
+          <textarea id="ret-form-alasan" rows="2" placeholder="Contoh: Kemasan penyok sebagian saat pengantaran" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeReturnReceiptModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold">Batal</button>
+          <button id="btn-submit-return" type="submit" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold shadow-sm">Simpan Return</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FORM PENCATATAN WASTE GUDANG (FOTO & CATATAN WAJIB) -->
+  <div id="modal-waste-gudang" class="fixed inset-0 z-[90] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-rose-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base">Catat Waste Internal Gudang</h3>
+          <p class="text-[11px] text-rose-100">Stok gudang asal otomatis dikurangi. Foto &amp; catatan penyebab wajib.</p>
+        </div>
+        <button onclick="closeWarehouseWasteModal()" class="text-rose-200 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <form onsubmit="submitWarehouseWaste(event)" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tanggal &amp; Waktu *</label>
+            <input id="wst-form-tgl" type="datetime-local" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Jumlah Waste *</label>
+            <input id="wst-form-qty" type="number" step="any" min="0.01" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-rose-300 font-bold text-right">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Barang *</label>
+          <select id="wst-form-barang" required onchange="onWasteBarangChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lokasi Gudang Asal *</label>
+            <select id="wst-form-gudang" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <option value="Gudang Pusat">Gudang Pusat</option>
+              <option value="Gudang Return">Gudang Return</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lokasi Rak</label>
+            <input id="wst-form-rak" type="text" placeholder="Contoh: Rak B02" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Foto Barang Waste (WAJIB) *</label>
+          <input id="wst-form-foto-input" type="file" accept="image/*" capture="environment" onchange="handleRwPhotoInput(this, 'waste')"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-rose-700 file:text-white file:font-bold">
+          <img id="wst-form-foto-preview" class="hidden mt-2 max-h-40 rounded-xl border border-slate-200 object-contain">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Petugas *</label>
+          <input id="wst-form-petugas" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Catatan Penyebab Waste (WAJIB) *</label>
+          <textarea id="wst-form-catatan" rows="2" required minlength="5"
+            placeholder="Contoh: Produk mengalami kebocoran saat penyimpanan di rak B02 sehingga tidak layak dijual."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeWarehouseWasteModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold">Batal</button>
+          <button id="btn-submit-waste" type="submit" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold shadow-sm">Simpan Waste Gudang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL & ZOOM FOTO RETURN / WASTE -->
+  <div id="modal-rw-detail" class="fixed inset-0 z-[95] bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 id="rw-detail-title" class="font-bold text-sm">Detail Transaksi</h3>
+          <p id="rw-detail-subtitle" class="text-[11px] text-slate-300">-</p>
+        </div>
+        <button onclick="closeRwDetailModal()" class="text-slate-300 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
+        <div id="rw-detail-body" class="space-y-3"></div>
+        <div class="bg-slate-100 rounded-xl p-2 flex items-center justify-center min-h-[200px]">
+          <img id="rw-detail-photo" src="" alt="Dokumentasi Foto" class="max-h-[420px] w-auto rounded-lg object-contain">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOTIFIKASI REAL-TIME RETURN & WASTE (SUARA BERBEDA) -->
+  <div id="modal-rw-notifications" class="fixed inset-0 z-[95] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="bg-blue-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Notifikasi Return &amp; Waste</h3>
+          <p class="text-[11px] text-blue-100">Suara berbeda untuk transaksi Return vs Waste Gudang</p>
+        </div>
+        <button onclick="closeRwNotificationsModal()" class="text-blue-200 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="px-4 py-2.5 bg-blue-50 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <button id="btn-rw-sound-toggle" onclick="toggleRwSound()" class="px-3 py-1 rounded-lg bg-blue-800 text-white font-bold">🔊 Suara: ON</button>
+          <button onclick="testRwSounds()" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-800 font-semibold">Tes Suara</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="requestRwBrowserNotif()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold">Notif Browser</button>
+          <button onclick="markAllRwNotificationsRead()" class="text-blue-700 font-bold hover:underline">Tandai Dibaca</button>
+        </div>
+      </div>
+      <div id="rw-notif-list" class="p-3 space-y-2 overflow-y-auto flex-1 text-xs">
+        <p class="text-center text-slate-400 py-8">Belum ada notifikasi.</p>
+      </div>
+    </div>
+  </div>
+
 </body>
 
 </html>

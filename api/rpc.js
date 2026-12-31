@@ -7,6 +7,7 @@ const inv = require("../lib/wms-inventory");
 const ops = require("../lib/wms-ops");
 const wmap = require("../lib/wms-map");
 const inb = require("../lib/wms-inbound");
+const rw = require("../lib/wms-return-waste");
 
 const ALLOWED_RPC = {
   // Auth, RBAC & User Management
@@ -57,7 +58,14 @@ const ALLOWED_RPC = {
   getInboundDashboardData: inb.getInboundDashboardData,
   importPurchaseOrder: inb.importPurchaseOrder,
   saveInboundTransaction: inb.saveInboundTransaction,
-  correctInboundSignature: inb.correctInboundSignature
+  correctInboundSignature: inb.correctInboundSignature,
+
+  // Return (GOOD vs WASTE) & Waste Gudang + Notifikasi Real-Time
+  saveReturnReceipt: rw.saveReturnReceipt,
+  saveWarehouseWaste: rw.saveWarehouseWaste,
+  getReturnWasteMonitoringData: rw.getReturnWasteMonitoringData,
+  getRwNotifications: rw.getRwNotifications,
+  markRwNotificationRead: rw.markRwNotificationRead
 };
 
 module.exports = async function handler(req, res) {

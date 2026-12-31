@@ -362,3 +362,58 @@ CREATE TABLE IF NOT EXISTS inbound_audit_logs (
   timestamp VARCHAR(40) NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_ial_poref ON inbound_audit_logs (po_ref);
+
+CREATE TABLE IF NOT EXISTS return_transactions (
+  id_return VARCHAR(64) PRIMARY KEY,
+  tanggal_terima VARCHAR(40) NOT NULL,
+  outlet_asal VARCHAR(180) NOT NULL DEFAULT '-',
+  kode_barang VARCHAR(64) NOT NULL,
+  nama_barang TEXT NOT NULL,
+  satuan VARCHAR(50) NOT NULL DEFAULT 'Pcs',
+  qty_diterima NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  qty_good NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  qty_waste NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  foto_data TEXT NOT NULL DEFAULT '',
+  petugas VARCHAR(120) NOT NULL DEFAULT '-',
+  alasan_retur TEXT NOT NULL DEFAULT '',
+  status VARCHAR(32) NOT NULL DEFAULT 'Selesai',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_ret_tgl ON return_transactions (tanggal_terima DESC);
+CREATE INDEX IF NOT EXISTS idx_ret_outlet ON return_transactions (LOWER(outlet_asal));
+
+CREATE TABLE IF NOT EXISTS waste_transactions (
+  id_waste VARCHAR(64) PRIMARY KEY,
+  sumber_waste VARCHAR(32) NOT NULL DEFAULT 'GUDANG',
+  ref_return_id VARCHAR(64) NOT NULL DEFAULT '',
+  tanggal VARCHAR(40) NOT NULL,
+  kode_barang VARCHAR(64) NOT NULL,
+  nama_barang TEXT NOT NULL,
+  satuan VARCHAR(50) NOT NULL DEFAULT 'Pcs',
+  qty_waste NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  lokasi_gudang VARCHAR(120) NOT NULL DEFAULT 'Gudang Pusat',
+  lokasi_rak VARCHAR(80) NOT NULL DEFAULT '-',
+  foto_data TEXT NOT NULL DEFAULT '',
+  petugas VARCHAR(120) NOT NULL DEFAULT '-',
+  catatan_penyebab TEXT NOT NULL DEFAULT '',
+  status VARCHAR(32) NOT NULL DEFAULT 'Tercatat',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_wst_tgl ON waste_transactions (tanggal DESC);
+CREATE INDEX IF NOT EXISTS idx_wst_sumber ON waste_transactions (UPPER(sumber_waste));
+
+CREATE TABLE IF NOT EXISTS wms_notifications (
+  id SERIAL PRIMARY KEY,
+  event_key VARCHAR(128) NOT NULL UNIQUE,
+  tipe VARCHAR(32) NOT NULL,
+  ref_id VARCHAR(64) NOT NULL DEFAULT '',
+  judul VARCHAR(160) NOT NULL,
+  pesan TEXT NOT NULL DEFAULT '',
+  nama_barang TEXT NOT NULL DEFAULT '',
+  qty NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  petugas VARCHAR(120) NOT NULL DEFAULT '-',
+  waktu_transaksi VARCHAR(40) NOT NULL DEFAULT '',
+  is_read BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_wn_read ON wms_notifications (is_read, created_at DESC);
