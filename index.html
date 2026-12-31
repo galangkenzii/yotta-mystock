@@ -1025,7 +1025,7 @@
   <!-- ============================================================== -->
   <!-- APP SHELL: LEFT SIDEBAR + TOPBAR + MAIN CONTENT -->
   <!-- ============================================================== -->
-  <div id="app-shell-layout" class="min-h-screen flex bg-slate-50">
+  <div id="app-shell-layout" class="min-h-screen md:h-screen md:overflow-hidden flex bg-slate-50">
     <!-- LEFT VERTICAL SIDEBAR (DESKTOP ONLY) -->
     <aside id="app-sidebar"
       class="hidden md:flex md:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200 flex-col justify-between transition-all duration-200 flex-shrink-0 shadow-sm">
@@ -1224,7 +1224,7 @@
     </aside>
 
     <!-- MAIN COLUMN: TOPBAR + CONTENT -->
-    <div id="app-main-col" class="flex-1 flex flex-col min-w-0">
+    <div id="app-main-col" class="flex-1 flex flex-col min-w-0 md:h-screen md:overflow-hidden">
       <!-- TOPBAR (DESKTOP ONLY) -->
       <header id="app-topbar" class="hidden md:block sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
         <div class="px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
@@ -1638,7 +1638,7 @@
 
   <!-- MAIN CONTENT CONTAINER (Desktop selalu tampil; Mobile tampil saat tab Dashboard aktif) -->
   <main id="main-content-container"
-    class="hidden md:block flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 mobile-safe-bottom">
+    class="hidden md:block flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 md:overflow-y-auto custom-scrollbar mobile-safe-bottom">
 
     <!-- Sub-Navigasi Khusus Mobile saat berada di Mode Dashboard -->
     <div id="mobile-dashboard-tabs"
@@ -3270,113 +3270,138 @@
     <!-- ============================================================== -->
     <!-- TAB INBOUND PO & PENERIMAAN BARANG + DIGITAL SIGNATURE -->
     <!-- ============================================================== -->
-    <section id="section-inbound" class="tab-section hidden space-y-4 sm:space-y-6">
-      <!-- Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Inbound</p>
-          <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Inbound Purchase Order (PO)</h2>
-          <p class="text-xs text-slate-500">Import PO Purchasing, Penerimaan Parsial Warehouse, Digital Signature &amp; Bukti PDF</p>
+    <section id="section-inbound" class="tab-section hidden space-y-4">
+      <!-- ==================== LIST VIEW ==================== -->
+      <div id="inb-list-view" class="space-y-3.5">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Inbound</p>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Inbound Purchase Order (PO)</h2>
+            <p class="text-xs text-slate-500">Import PO Purchasing, Penerimaan Parsial Warehouse, Digital Signature &amp; Bukti PDF</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-inb-import-po" onclick="openImportPoModal()"
+              class="hidden px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Import PO
+            </button>
+            <button id="btn-inb-add-inbound" onclick="openInboundFormModal('')"
+              class="hidden px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+              Tambah
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-inb-import-po" onclick="openImportPoModal()"
-            class="hidden px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            Import PO
-          </button>
-          <button id="btn-inb-add-inbound" onclick="openInboundFormModal('')"
-            class="hidden px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            + Tambah
-          </button>
+
+        <!-- Compact Summary Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="bg-white rounded-xl border border-slate-200/80 px-4 py-2.5 shadow-xs flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total PO</p>
+              <p class="text-[11px] text-slate-500">Referensi PO terdaftar</p>
+            </div>
+            <p id="inb-sum-total" class="text-xl font-black text-slate-900">0</p>
+          </div>
+          <div class="bg-white rounded-xl border border-amber-200/80 px-4 py-2.5 shadow-xs flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Open</p>
+              <p class="text-[11px] text-slate-500">Belum ada penerimaan</p>
+            </div>
+            <p id="inb-sum-open" class="text-xl font-black text-amber-700">0</p>
+          </div>
+          <div class="bg-white rounded-xl border border-blue-200/80 px-4 py-2.5 shadow-xs flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Partial</p>
+              <p class="text-[11px] text-slate-500">Diterima sebagian</p>
+            </div>
+            <p id="inb-sum-partial" class="text-xl font-black text-blue-700">0</p>
+          </div>
+          <div class="bg-white rounded-xl border border-emerald-200/80 px-4 py-2.5 shadow-xs flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Completed</p>
+              <p class="text-[11px] text-slate-500">Terpenuhi penuh</p>
+            </div>
+            <p id="inb-sum-completed" class="text-xl font-black text-emerald-700">0</p>
+          </div>
+        </div>
+
+        <!-- Unified Card: Filter Toolbar + Table (Desktop) -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <!-- Filter Bar -->
+          <div class="px-3 sm:px-4 py-3 border-b border-slate-100 bg-white">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
+                <input id="inb-filter-search" type="text" placeholder="Cari No. Ref / PO / Pemasok..."
+                  oninput="renderInboundSummaryAndTable()"
+                  class="w-full pl-3 pr-8 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input id="inb-filter-date" type="date" onchange="renderInboundSummaryAndTable()"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">
+              <select id="inb-filter-receive" onchange="renderInboundSummaryAndTable()"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">
+                <option value="">Semua Status Penerimaan</option>
+                <option value="Open">Open</option>
+                <option value="Partial">Partial</option>
+                <option value="Completed">Completed</option>
+              </select>
+              <select id="inb-filter-validation" onchange="renderInboundSummaryAndTable()"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">
+                <option value="">Semua Status Validasi</option>
+                <option value="Pending Validation">Pending Validation</option>
+                <option value="Validated">Validated</option>
+              </select>
+              <button onclick="resetInboundFilters()" title="Reset Filter"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold flex items-center gap-1 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabel Inbound (Desktop) -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <th class="px-4 py-2.5 whitespace-nowrap">No. Referensi</th>
+                  <th class="px-3.5 py-2.5 whitespace-nowrap">Nomor Dokumen</th>
+                  <th class="px-3.5 py-2.5 whitespace-nowrap">Pemasok</th>
+                  <th class="px-3.5 py-2.5 whitespace-nowrap">Tanggal PO</th>
+                  <th class="px-3.5 py-2.5 whitespace-nowrap">Tanggal Inbound</th>
+                  <th class="px-3.5 py-2.5 text-right whitespace-nowrap">Total Qty PO</th>
+                  <th class="px-3.5 py-2.5 text-right whitespace-nowrap">Total Qty Diterima</th>
+                  <th class="px-3.5 py-2.5 text-right whitespace-nowrap">Outstanding</th>
+                  <th class="px-3.5 py-2.5 whitespace-nowrap">Status Penerimaan</th>
+                  <th class="px-3.5 py-2.5 whitespace-nowrap">Status Validasi</th>
+                  <th class="px-4 py-2.5 text-center whitespace-nowrap">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="inb-table-body" class="divide-y divide-slate-100">
+                <tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Memuat data Inbound...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mobile Card View Inbound (Smartphone Friendly) -->
+        <div id="inb-mobile-cards" class="md:hidden space-y-2.5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Memuat data Inbound...</div>
         </div>
       </div>
 
-      <!-- Summary Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total PO</p>
-          <p id="inb-sum-total" class="text-2xl font-black text-slate-900 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Referensi PO terdaftar</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Open</p>
-          <p id="inb-sum-open" class="text-2xl font-black text-amber-700 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Belum ada penerimaan</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Partial</p>
-          <p id="inb-sum-partial" class="text-2xl font-black text-blue-700 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Diterima sebagian</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Completed</p>
-          <p id="inb-sum-completed" class="text-2xl font-black text-blue-800 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Terpenuhi penuh</p>
-        </div>
-      </div>
-
-      <!-- Filter Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-          <input id="inb-filter-search" type="text" placeholder="Cari No. Ref / PO / Pemasok..."
-            oninput="renderInboundSummaryAndTable()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
-          <input id="inb-filter-date" type="date" onchange="renderInboundSummaryAndTable()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
-          <select id="inb-filter-receive" onchange="renderInboundSummaryAndTable()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30">
-            <option value="">Semua Status Penerimaan</option>
-            <option value="Open">Open</option>
-            <option value="Partial">Partial</option>
-            <option value="Completed">Completed</option>
-          </select>
-          <select id="inb-filter-validation" onchange="renderInboundSummaryAndTable()"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30">
-            <option value="">Semua Status Validasi</option>
-            <option value="Pending Validation">Pending Validation</option>
-            <option value="Validated">Validated</option>
-          </select>
-          <button onclick="resetInboundFilters()"
-            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-            Reset Filter
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile Card View Inbound (Smartphone Friendly) -->
-      <div id="inb-mobile-cards" class="md:hidden space-y-2.5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Memuat data Inbound...</div>
-      </div>
-
-      <!-- Tabel Inbound (Desktop) -->
-      <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
-                <th class="px-3 py-3 whitespace-nowrap">No. Referensi</th>
-                <th class="px-3 py-3 whitespace-nowrap">Nomor Dokumen</th>
-                <th class="px-3 py-3 whitespace-nowrap">Pemasok</th>
-                <th class="px-3 py-3 whitespace-nowrap">Tanggal PO</th>
-                <th class="px-3 py-3 whitespace-nowrap">Tanggal Inbound</th>
-                <th class="px-3 py-3 text-right whitespace-nowrap">Total Qty PO</th>
-                <th class="px-3 py-3 text-right whitespace-nowrap">Total Qty Diterima</th>
-                <th class="px-3 py-3 text-right whitespace-nowrap">Outstanding</th>
-                <th class="px-3 py-3 whitespace-nowrap">Status Penerimaan</th>
-                <th class="px-3 py-3 whitespace-nowrap">Status Validasi</th>
-                <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="inb-table-body" class="divide-y divide-slate-100">
-              <tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Memuat data Inbound...</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <!-- ==================== DETAIL VIEW (GAYA WMS DETAIL) ==================== -->
+      <div id="inb-detail-view" class="hidden space-y-4">
+        <div id="inb-detail-content"></div>
       </div>
     </section>
 
@@ -12635,6 +12660,9 @@
           var elCo = document.getElementById('inb-sum-completed'); if (elCo) elCo.textContent = sum.completedCount || 0;
 
           renderInboundSummaryAndTable();
+          if (inboundState.activeDetailPoRef) {
+            openInboundDetailView(inboundState.activeDetailPoRef);
+          }
           if (typeof syncMobileInboundBadge === 'function') syncMobileInboundBadge(inboundState.poList);
         })
         .withFailureHandler(function (err) {
@@ -12741,42 +12769,283 @@
         var valStatus = inb ? inb.validationStatus : 'Pending Validation';
 
         var recBadge = recStatus === 'Completed'
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Completed</span>'
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Completed</span>'
           : (recStatus === 'Partial'
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Partial</span>'
-            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Open</span>');
+            ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">Partial</span>'
+            : '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">Open</span>');
         var valBadge = valStatus === 'Validated'
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Validated</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Pending Validation</span>';
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Validated</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/70">Pending Validation</span>';
 
         var actions = '<div class="flex items-center justify-center gap-1">';
         if (inboundState.canProcessInbound && !(valStatus === 'Validated' && recStatus === 'Completed')) {
-          actions += '<button onclick="openInboundFormModal(\'' + escapeHtml(po.poRef) + '\')" class="px-2 py-1 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-[10px] font-bold">' + (inb ? 'Lanjutkan' : 'Proses') + '</button>';
+          actions += '<button onclick="openInboundFormModal(\'' + escapeHtml(po.poRef) + '\')" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-bold transition">' + (inb ? 'Lanjutkan' : 'Proses') + '</button>';
         } else {
-          actions += '<button onclick="openInboundFormModal(\'' + escapeHtml(po.poRef) + '\')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">Detail</button>';
+          actions += '<button onclick="openInboundDetailView(\'' + escapeHtml(po.poRef) + '\')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[10px] font-bold transition">Detail</button>';
         }
         if (inb) {
-          actions += '<button onclick="printInboundReceiptPdf(\'' + escapeHtml(inb.inboundDocNo) + '\')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[10px] font-bold">PDF</button>';
+          actions += '<button onclick="printInboundReceiptPdf(\'' + escapeHtml(inb.inboundDocNo) + '\')" class="px-2 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 text-[10px] font-bold transition">PDF</button>';
         }
         if (inb && inboundState.isAdmin && valStatus === 'Validated') {
           actions += '<button onclick="openCorrectInboundSigModal(\'' + escapeHtml(inb.inboundDocNo) + '\')" class="px-2 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold">Koreksi TTD</button>';
         }
         actions += '</div>';
 
-        return '<tr class="hover:bg-slate-50/80">' +
-          '<td class="px-3 py-2.5 font-bold text-blue-800 whitespace-nowrap">' + escapeHtml(po.poRef) + '<div class="text-[10px] text-slate-400 font-normal">PO: ' + escapeHtml(po.poNumber) + '</div></td>' +
-          '<td class="px-3 py-2.5 font-semibold text-slate-800 whitespace-nowrap">' + escapeHtml(docNo) + '</td>' +
-          '<td class="px-3 py-2.5 text-slate-700">' + escapeHtml(po.supplierName) + '</td>' +
-          '<td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">' + escapeHtml(String(po.poDate || '').slice(0, 10)) + '</td>' +
-          '<td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">' + escapeHtml(inbDate) + '</td>' +
-          '<td class="px-3 py-2.5 text-right font-bold">' + qtyPo + '</td>' +
-          '<td class="px-3 py-2.5 text-right font-bold text-blue-700">' + qtyAct + '</td>' +
-          '<td class="px-3 py-2.5 text-right font-bold text-amber-700">' + outst + '</td>' +
-          '<td class="px-3 py-2.5 whitespace-nowrap">' + recBadge + '</td>' +
-          '<td class="px-3 py-2.5 whitespace-nowrap">' + valBadge + '</td>' +
-          '<td class="px-3 py-2.5 text-center whitespace-nowrap">' + actions + '</td>' +
+        return '<tr class="hover:bg-blue-50/30 transition-colors">' +
+          '<td class="px-4 py-3 whitespace-nowrap">' +
+            '<button onclick="openInboundDetailView(\'' + escapeHtml(po.poRef) + '\')" class="text-left group">' +
+              '<div class="font-bold text-blue-700 group-hover:text-blue-900 group-hover:underline">' + escapeHtml(po.poRef) + '</div>' +
+              '<div class="text-[10px] text-slate-400 font-normal">PO: ' + escapeHtml(po.poNumber) + '</div>' +
+            '</button>' +
+          '</td>' +
+          '<td class="px-3.5 py-3 font-semibold text-slate-800 whitespace-nowrap">' +
+            (inb
+              ? '<button onclick="openInboundDetailView(\'' + escapeHtml(po.poRef) + '\')" class="hover:text-blue-700 hover:underline font-bold">' + escapeHtml(docNo) + '</button>'
+              : '<span class="text-slate-400">-</span>') +
+          '</td>' +
+          '<td class="px-3.5 py-3 text-slate-700">' + escapeHtml(po.supplierName) + '</td>' +
+          '<td class="px-3.5 py-3 text-slate-600 whitespace-nowrap">' + escapeHtml(String(po.poDate || '').slice(0, 10)) + '</td>' +
+          '<td class="px-3.5 py-3 text-slate-600 whitespace-nowrap">' + escapeHtml(inbDate) + '</td>' +
+          '<td class="px-3.5 py-3 text-right font-bold text-slate-900">' + qtyPo + '</td>' +
+          '<td class="px-3.5 py-3 text-right font-bold text-blue-700">' + qtyAct + '</td>' +
+          '<td class="px-3.5 py-3 text-right font-bold text-amber-700">' + outst + '</td>' +
+          '<td class="px-3.5 py-3 whitespace-nowrap">' + recBadge + '</td>' +
+          '<td class="px-3.5 py-3 whitespace-nowrap">' + valBadge + '</td>' +
+          '<td class="px-4 py-3 text-center whitespace-nowrap">' + actions + '</td>' +
           '</tr>';
       }).join('');
+    }
+
+    function openInboundDetailView(poRef) {
+      var listView = document.getElementById('inb-list-view');
+      var detailView = document.getElementById('inb-detail-view');
+      var container = document.getElementById('inb-detail-content');
+      if (!listView || !detailView || !container) return;
+
+      var po = (inboundState.poList || []).find(function (p) { return p.poRef === poRef; });
+      if (!po) {
+        showToast('Data PO tidak ditemukan.', 'error');
+        return;
+      }
+      var inb = (inboundState.inboundList || []).find(function (i) { return i.poRef === poRef; });
+      inboundState.activeDetailPoRef = poRef;
+
+      var qtyPo = Number(po.totalQtyPo || 0);
+      var qtyAct = inb ? Number(inb.totalQtyActual || 0) : 0;
+      var outst = inb ? Number(inb.totalOutstanding || 0) : qtyPo;
+      var recStatus = inb ? inb.receiveStatus : (po.receiveStatus || 'Open');
+      var valStatus = inb ? inb.validationStatus : 'Pending Validation';
+      var titleDoc = inb ? inb.inboundDocNo : po.poRef;
+      var poDateStr = String(po.poDate || '').slice(0, 10) || '-';
+      var inbDateStr = (inb && inb.inboundDate) ? String(inb.inboundDate).slice(0, 10) : '-';
+      var hasDriverSig = Boolean(inb && inb.driverSignature);
+      var hasReceiverSig = Boolean(inb && inb.receiverSignature);
+      var bothSigned = hasDriverSig && hasReceiverSig;
+      var isValidated = valStatus === 'Validated';
+      var isCompleted = recStatus === 'Completed';
+
+      var recBadge = isCompleted
+        ? '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Completed</span>'
+        : (recStatus === 'Partial'
+          ? '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Partial</span>'
+          : '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Open</span>');
+      var valBadge = isValidated
+        ? '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Validated</span>'
+        : '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Pending Validation</span>';
+
+      function stepCard(num, title, subtitle, done) {
+        var boxCls = done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200';
+        var iconCls = done ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-400';
+        var iconSvg = done
+          ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>'
+          : '<span class="text-xs font-bold">' + num + '</span>';
+        return '<div class="rounded-xl border px-3.5 py-3 flex items-center gap-3 ' + boxCls + '">' +
+          '<div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ' + iconCls + '">' + iconSvg + '</div>' +
+          '<div class="min-w-0">' +
+            '<div class="text-xs font-bold text-slate-900 truncate">' + num + '. ' + escapeHtml(title) + '</div>' +
+            '<div class="text-[11px] text-slate-500 truncate">' + escapeHtml(subtitle) + '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      var inbItemByKode = {};
+      if (inb && Array.isArray(inb.items)) {
+        inb.items.forEach(function (it) {
+          inbItemByKode[String(it.kodeBarang || '').trim().toUpperCase()] = it;
+        });
+      }
+
+      var itemRows = (po.items || []).map(function (it, idx) {
+        var key = String(it.kodeBarang || '').trim().toUpperCase();
+        var iRow = inbItemByKode[key];
+        var itemPo = Number(it.qtyPo || 0);
+        var itemAct = iRow ? Number(iRow.qtyActual || 0) : Number(it.qtyReceived || 0);
+        var itemOut = Math.max(0, itemPo - itemAct);
+        var stBadge = itemOut === 0
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Full</span>'
+          : (itemAct > 0
+            ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">Partial</span>'
+            : '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Belum</span>');
+        return '<tr class="hover:bg-slate-50/70">' +
+          '<td class="px-3.5 py-2.5 text-slate-400">' + (idx + 1) + '</td>' +
+          '<td class="px-3.5 py-2.5 font-bold text-slate-800 whitespace-nowrap">' + escapeHtml(it.kodeBarang) + '</td>' +
+          '<td class="px-3.5 py-2.5 text-slate-700">' + escapeHtml(it.namaBarang) + '</td>' +
+          '<td class="px-3.5 py-2.5 text-slate-500 whitespace-nowrap">' + escapeHtml(it.satuan || 'PCS') + '</td>' +
+          '<td class="px-3.5 py-2.5 text-right font-semibold text-slate-800">' + itemPo + '</td>' +
+          '<td class="px-3.5 py-2.5 text-right font-bold text-blue-700">' + itemAct + '</td>' +
+          '<td class="px-3.5 py-2.5 text-right font-bold text-amber-700">' + itemOut + '</td>' +
+          '<td class="px-3.5 py-2.5 text-center whitespace-nowrap">' + stBadge + '</td>' +
+        '</tr>';
+      }).join('');
+
+      var topActions = '';
+      if (inboundState.canProcessInbound && !(isValidated && isCompleted)) {
+        topActions += '<button onclick="openInboundFormModal(\'' + escapeHtml(po.poRef) + '\')" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition">' + (inb ? 'Lanjutkan Terima' : 'Proses Inbound') + '</button>';
+      }
+      if (inb) {
+        topActions += '<button onclick="printInboundReceiptPdf(\'' + escapeHtml(inb.inboundDocNo) + '\')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition">' +
+          '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>' +
+          'Cetak / PDF</button>';
+      }
+      if (inb && inboundState.isAdmin && isValidated) {
+        topActions += '<button onclick="openCorrectInboundSigModal(\'' + escapeHtml(inb.inboundDocNo) + '\')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Koreksi TTD</button>';
+      }
+
+      container.innerHTML =
+        '<!-- Detail Top Bar -->' +
+        '<div class="flex flex-wrap items-center justify-between gap-3">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<button onclick="closeInboundDetailView()" title="Kembali ke Daftar Inbound" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">' +
+              '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>' +
+            '</button>' +
+            '<h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate">' + escapeHtml(titleDoc) + '</h2>' +
+            '<div class="flex items-center gap-1.5 flex-shrink-0">' + recBadge + valBadge + '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-2">' + topActions + '</div>' +
+        '</div>' +
+
+        '<!-- 4 Step Progress Tracker -->' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">' +
+          stepCard(1, 'PO Diimpor', poDateStr, true) +
+          stepCard(2, 'Penerimaan', isCompleted ? 'Selesai' : (recStatus === 'Partial' ? 'Diterima Sebagian' : 'Menunggu Barang'), isCompleted || recStatus === 'Partial') +
+          stepCard(3, 'Tanda Tangan', bothSigned ? 'Tertandatangani' : 'Belum Lengkap', bothSigned) +
+          stepCard(4, 'Bukti Terima', isValidated ? 'Stok Masuk' : 'Menunggu Validasi', isValidated) +
+        '</div>' +
+
+        '<!-- 3 Summary Info Cards -->' +
+        '<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">' +
+          '<!-- Card 1: Informasi Dokumen -->' +
+          '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">' +
+            '<div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">' +
+              '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
+                '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>' +
+                'Informasi Dokumen' +
+              '</div>' +
+              '<span class="text-[10px] text-slate-400">PO: ' + escapeHtml(poDateStr) + '</span>' +
+            '</div>' +
+            '<dl class="space-y-2 text-xs">' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">No. Dokumen</dt><dd class="font-bold text-slate-900 text-right">' + escapeHtml(inb ? inb.inboundDocNo : '-') + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">No. Referensi</dt><dd class="font-semibold text-blue-700 text-right">' + escapeHtml(po.poRef) + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Nomor PO</dt><dd class="font-semibold text-slate-800 text-right">' + escapeHtml(po.poNumber) + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Tanggal PO</dt><dd class="text-slate-800 text-right">' + escapeHtml(poDateStr) + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Tanggal Inbound</dt><dd class="text-slate-800 text-right">' + escapeHtml(inbDateStr) + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Status Validasi</dt><dd class="text-right">' + valBadge + '</dd></div>' +
+            '</dl>' +
+          '</div>' +
+
+          '<!-- Card 2: Pemasok & Penerimaan -->' +
+          '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">' +
+            '<div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">' +
+              '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
+                '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>' +
+                'Pemasok &amp; Penerimaan' +
+              '</div>' +
+              '<span class="text-[10px] font-semibold text-emerald-700">' + escapeHtml(recStatus) + '</span>' +
+            '</div>' +
+            '<dl class="space-y-2 text-xs">' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Pemasok</dt><dd class="font-bold text-slate-900 text-right">' + escapeHtml(po.supplierName) + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Diterima Oleh</dt><dd class="text-slate-800 text-right">' + escapeHtml((inb && inb.receiverName) || '-') + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Driver</dt><dd class="text-slate-800 text-right">' + escapeHtml((inb && inb.driverName) || '-') + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Total Qty PO</dt><dd class="font-bold text-slate-900 text-right">' + qtyPo + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Total Diterima</dt><dd class="font-bold text-blue-700 text-right">' + qtyAct + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Outstanding</dt><dd class="font-bold text-amber-700 text-right">' + outst + '</dd></div>' +
+              ((inb && inb.notes) ? '<div class="pt-1 border-t border-slate-100"><dt class="text-slate-500 mb-0.5">Catatan</dt><dd class="text-slate-700">' + escapeHtml(inb.notes) + '</dd></div>' : '') +
+            '</dl>' +
+          '</div>' +
+
+          '<!-- Card 3: Pengesahan Tanda Tangan -->' +
+          '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col">' +
+            '<div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">' +
+              '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
+                '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>' +
+                'Pengesahan Tanda Tangan' +
+              '</div>' +
+              '<span class="text-[10px] text-slate-400">' + (bothSigned ? '2/2 Lengkap' : ((hasDriverSig || hasReceiverSig) ? '1/2' : '0/2')) + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2.5 flex-1">' +
+              '<div class="rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 flex flex-col items-center justify-between text-center min-h-[116px]">' +
+                '<div class="w-full h-14 flex items-center justify-center">' +
+                  (hasDriverSig ? '<img src="' + inb.driverSignature + '" alt="TTD Driver" class="max-h-14 max-w-full object-contain">' : '<span class="text-[10px] text-slate-400 italic">Belum TTD</span>') +
+                '</div>' +
+                '<div class="mt-1.5 w-full border-t border-slate-200 pt-1">' +
+                  '<div class="text-[11px] font-bold text-slate-900 truncate">' + escapeHtml((inb && inb.driverName) || '-') + '</div>' +
+                  '<div class="text-[10px] text-slate-500">Driver</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 flex flex-col items-center justify-between text-center min-h-[116px]">' +
+                '<div class="w-full h-14 flex items-center justify-center">' +
+                  (hasReceiverSig ? '<img src="' + inb.receiverSignature + '" alt="TTD Penerima" class="max-h-14 max-w-full object-contain">' : '<span class="text-[10px] text-slate-400 italic">Belum TTD</span>') +
+                '</div>' +
+                '<div class="mt-1.5 w-full border-t border-slate-200 pt-1">' +
+                  '<div class="text-[11px] font-bold text-slate-900 truncate">' + escapeHtml((inb && inb.receiverName) || '-') + '</div>' +
+                  '<div class="text-[10px] text-slate-500">Penerima Gudang</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<!-- Full SKU Detail Table -->' +
+        '<div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">' +
+          '<div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="text-xs font-bold text-slate-900">Detail Barang PO (' + (po.items || []).length + ' SKU)</div>' +
+            '<div class="flex items-center gap-3 text-[11px]">' +
+              '<span class="text-slate-500">Qty PO: <strong class="text-slate-900">' + qtyPo + '</strong></span>' +
+              '<span class="text-slate-500">Diterima: <strong class="text-blue-700">' + qtyAct + '</strong></span>' +
+              '<span class="text-slate-500">Outstanding: <strong class="text-amber-700">' + outst + '</strong></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="overflow-x-auto">' +
+            '<table class="w-full text-left border-collapse text-xs">' +
+              '<thead>' +
+                '<tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">' +
+                  '<th class="px-3.5 py-2.5 w-10">#</th>' +
+                  '<th class="px-3.5 py-2.5 whitespace-nowrap">Kode Barang</th>' +
+                  '<th class="px-3.5 py-2.5">Nama Barang</th>' +
+                  '<th class="px-3.5 py-2.5 whitespace-nowrap">Satuan</th>' +
+                  '<th class="px-3.5 py-2.5 text-right whitespace-nowrap">Qty PO</th>' +
+                  '<th class="px-3.5 py-2.5 text-right whitespace-nowrap">Qty Diterima</th>' +
+                  '<th class="px-3.5 py-2.5 text-right whitespace-nowrap">Outstanding</th>' +
+                  '<th class="px-3.5 py-2.5 text-center whitespace-nowrap">Status</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody class="divide-y divide-slate-100">' + (itemRows || '<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Tidak ada item.</td></tr>') + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>';
+
+      listView.classList.add('hidden');
+      detailView.classList.remove('hidden');
+      var mainEl = document.getElementById('main-content-container');
+      if (mainEl) mainEl.scrollTop = 0;
+    }
+
+    function closeInboundDetailView() {
+      inboundState.activeDetailPoRef = '';
+      var listView = document.getElementById('inb-list-view');
+      var detailView = document.getElementById('inb-detail-view');
+      if (detailView) detailView.classList.add('hidden');
+      if (listView) listView.classList.remove('hidden');
     }
 
     function openImportPoModal() {
