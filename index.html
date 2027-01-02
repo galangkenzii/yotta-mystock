@@ -846,10 +846,73 @@
       }
       .splash-progress-fill { width: 100% !important; }
     }
+
+    /* Fullscreen Login / Logout Transition Overlay (Desktop & Mobile) */
+    #auth-transition-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99998;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #1652a8 0%, #0A367E 58%, #06214f 100%);
+      opacity: 0;
+      transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #auth-transition-overlay.is-visible {
+      display: flex;
+      opacity: 1;
+    }
+    #auth-transition-overlay.is-fading {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #auth-transition-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #ffffff 100%);
+      transition: width linear;
+    }
+    .auth-trans-logo {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      background: #ffffff;
+      padding: 8px;
+      box-shadow: 0 20px 50px rgba(0, 10, 35, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+    .auth-trans-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 28px;
+      border: 2px solid rgba(56, 189, 248, 0.65);
+      animation: splashRingPulse 1.3s ease-out infinite;
+    }
   </style>
 </head>
 
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- Fullscreen Login / Logout Loading Overlay (Desktop & Mobile) -->
+  <div id="auth-transition-overlay" aria-hidden="true">
+    <div class="relative flex items-center justify-center">
+      <div class="auth-trans-ring"></div>
+      <div class="auth-trans-logo">
+        <img src="assets/gcore-logo.jpg" alt="G-Core WMS" class="w-full h-full object-contain rounded-2xl">
+      </div>
+    </div>
+    <div class="text-center mt-5 px-6">
+      <h2 id="auth-transition-title" class="text-white font-black text-lg tracking-wide">Memproses...</h2>
+      <p id="auth-transition-sub" class="text-blue-200/90 text-xs font-medium mt-1">Mohon tunggu sebentar</p>
+    </div>
+    <div class="w-48 h-1.5 rounded-full bg-white/20 overflow-hidden mt-5">
+      <div id="auth-transition-bar"></div>
+    </div>
+  </div>
 
   <!-- Animated Splash Screen (Mobile Only) -->
   <div id="mobile-animated-splash" aria-hidden="true">
@@ -11585,6 +11648,45 @@
         .loginDemoAccount();
     }
 
+    function showAuthTransitionOverlay(title, subtitle, durationMs, onSwitch, onComplete) {
+      var overlay = document.getElementById('auth-transition-overlay');
+      var tEl = document.getElementById('auth-transition-title');
+      var sEl = document.getElementById('auth-transition-sub');
+      var bar = document.getElementById('auth-transition-bar');
+      var dur = Math.max(800, Number(durationMs) || 1500);
+      if (!overlay) {
+        if (typeof onSwitch === 'function') onSwitch();
+        if (typeof onComplete === 'function') onComplete();
+        return;
+      }
+      if (tEl) tEl.textContent = title || 'Memproses...';
+      if (sEl) sEl.textContent = subtitle || 'Mohon tunggu sebentar';
+      if (bar) {
+        bar.style.transitionDuration = '0ms';
+        bar.style.width = '0%';
+      }
+      overlay.classList.remove('is-fading');
+      overlay.classList.add('is-visible');
+      // Force reflow so bar animates smoothly from 0% to 100%
+      if (bar) {
+        void bar.offsetWidth;
+        bar.style.transitionDuration = dur + 'ms';
+        bar.style.width = '100%';
+      }
+      setTimeout(function () {
+        if (typeof onSwitch === 'function') onSwitch();
+        overlay.classList.add('is-fading');
+        setTimeout(function () {
+          overlay.classList.remove('is-visible', 'is-fading');
+          if (bar) {
+            bar.style.transitionDuration = '0ms';
+            bar.style.width = '0%';
+          }
+          if (typeof onComplete === 'function') onComplete();
+        }, 380);
+      }, dur);
+    }
+
     function completeLoginSuccess(res) {
       appState.sessionToken = res.sessionToken;
       appState.currentUser = res.user;
@@ -11597,8 +11699,14 @@
       if (pwdInp) pwdInp.value = '';
       var modalRev = document.getElementById('modal-session-revoked');
       if (modalRev) { modalRev.classList.add('hidden'); modalRev.classList.remove('flex'); }
-      unlockWmsAppShell();
-      showToast('Selamat datang, ' + res.user.namaLengkap + '!');
+      var nama = (res.user && (res.user.namaLengkap || res.user.username)) || 'Pengguna';
+      showAuthTransitionOverlay(
+        'Menyiapkan Ruang Kerja...',
+        'Selamat datang, ' + nama + ' • Memuat data G-Core WMS',
+        1800,
+        function () { unlockWmsAppShell(); },
+        function () { showToast('Selamat datang, ' + nama + '!'); }
+      );
     }
 
     function handleLoginSubmit(e) {
@@ -11705,19 +11813,28 @@
         google.script.run.stopLivePickingActivity(tok, {});
         google.script.run.logoutUser(tok);
       }
-      appState.sessionToken = '';
-      appState.currentUser = null;
-      appState.barangList = [];
-      appState.transaksiList = [];
-      appState.pickingList = [];
-      appState.detailPickingList = [];
-      try {
-        localStorage.removeItem('mystock_session_token');
-        localStorage.removeItem('mystock_current_user');
-        localStorage.removeItem('mystock_last_activity');
-      } catch (e) { }
-      showAuthLoginScreen('');
-      showToast('Anda telah berhasil logout.', 'info');
+      showAuthTransitionOverlay(
+        'Sedang Keluar...',
+        'Menutup sesi dengan aman & membersihkan akses',
+        1400,
+        function () {
+          appState.sessionToken = '';
+          appState.currentUser = null;
+          appState.barangList = [];
+          appState.transaksiList = [];
+          appState.pickingList = [];
+          appState.detailPickingList = [];
+          try {
+            localStorage.removeItem('mystock_session_token');
+            localStorage.removeItem('mystock_current_user');
+            localStorage.removeItem('mystock_last_activity');
+          } catch (e) { }
+          showAuthLoginScreen('');
+        },
+        function () {
+          showToast('Anda telah berhasil logout.', 'info');
+        }
+      );
     }
 
     var idleWatcherStarted = false;
