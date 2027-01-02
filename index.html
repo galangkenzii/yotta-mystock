@@ -3899,6 +3899,32 @@
     </div>
   </div>
 
+  <!-- MODAL: IN-APP PHOTO VIEWER SURAT JALAN (FULLSCREEN + ROTATE + ZOOM) -->
+  <div id="modal-inbound-photo-viewer" class="fixed inset-0 z-[98] bg-slate-950/92 backdrop-blur-sm hidden flex-col" onclick="if(event.target===this) closeInboundPhotoZoom()">
+    <div class="px-4 py-3 flex items-center justify-between gap-2 bg-slate-900/90 border-b border-white/10 text-white flex-shrink-0">
+      <div class="min-w-0">
+        <h3 id="inb-pv-title" class="text-sm font-bold truncate">Foto Surat Jalan</h3>
+        <p id="inb-pv-meta" class="text-[10px] text-slate-300">Zoom: 100% &bull; Putar: 0&deg;</p>
+      </div>
+      <button type="button" onclick="closeInboundPhotoZoom()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl font-bold flex items-center justify-center flex-shrink-0">&times;</button>
+    </div>
+    <div class="flex-1 overflow-auto flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closeInboundPhotoZoom()">
+      <img id="inb-pv-img" src="" alt="Foto Surat Jalan" class="max-w-full max-h-[72vh] object-contain rounded-lg shadow-2xl transition-transform duration-200 origin-center select-none">
+    </div>
+    <div class="px-4 py-3 bg-slate-900/90 border-t border-white/10 flex flex-wrap items-center justify-center gap-2 flex-shrink-0">
+      <button type="button" onclick="rotateInboundPhotoZoom(-90)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition">
+        <span>&#8634;</span> Putar Kiri
+      </button>
+      <button type="button" onclick="rotateInboundPhotoZoom(90)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition">
+        <span>&#8635;</span> Putar Kanan
+      </button>
+      <button type="button" onclick="zoomInboundPhotoZoom(-0.25)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">&minus; Zoom</button>
+      <button type="button" onclick="zoomInboundPhotoZoom(0.25)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">+ Zoom</button>
+      <button type="button" onclick="resetInboundPhotoZoom()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">Reset</button>
+      <a id="inb-pv-download" href="#" download="surat-jalan.jpg" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Unduh</a>
+    </div>
+  </div>
+
   <!-- MODAL: ZONA KAMERA SCAN SURAT JALAN (BINGKAI LURUS) -->
   <div id="modal-sj-camera-scanner" class="fixed inset-0 z-[95] bg-slate-950/95 hidden flex-col items-center justify-between p-3 sm:p-5">
     <div class="w-full max-w-2xl flex items-center justify-between text-white">
@@ -13335,16 +13361,58 @@
       reader.readAsDataURL(file);
     }
 
+    var inbPvState = { rotation: 0, zoom: 1 };
+
+    function updateInboundPhotoTransform() {
+      var img = document.getElementById('inb-pv-img');
+      var meta = document.getElementById('inb-pv-meta');
+      if (img) {
+        img.style.transform = 'rotate(' + inbPvState.rotation + 'deg) scale(' + inbPvState.zoom + ')';
+      }
+      if (meta) {
+        meta.textContent = 'Zoom: ' + Math.round(inbPvState.zoom * 100) + '% • Putar: ' + (((inbPvState.rotation % 360) + 360) % 360) + '°';
+      }
+    }
+
     function openInboundPhotoZoom(src, title) {
       if (!src) return;
-      if (typeof openRwPhotoZoom === 'function') {
-        openRwPhotoZoom(src, title || 'Foto Surat Jalan');
-        return;
+      var modal = document.getElementById('modal-inbound-photo-viewer');
+      var img = document.getElementById('inb-pv-img');
+      var tEl = document.getElementById('inb-pv-title');
+      var dl = document.getElementById('inb-pv-download');
+      if (!modal || !img) return;
+      inbPvState.rotation = 0;
+      inbPvState.zoom = 1;
+      img.src = src;
+      if (tEl) tEl.textContent = title || 'Foto Surat Jalan';
+      if (dl) {
+        dl.href = src;
+        dl.download = String(title || 'surat-jalan').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.jpg';
       }
-      var w = window.open('', '_blank');
-      if (w) {
-        w.document.write('<title>' + escapeHtml(title || 'Foto') + '</title><img src="' + src + '" style="max-width:100%;display:block;margin:auto;">');
-      }
+      updateInboundPhotoTransform();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInboundPhotoZoom() {
+      var modal = document.getElementById('modal-inbound-photo-viewer');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function rotateInboundPhotoZoom(deg) {
+      inbPvState.rotation += deg;
+      updateInboundPhotoTransform();
+    }
+
+    function zoomInboundPhotoZoom(delta) {
+      inbPvState.zoom = Math.max(0.5, Math.min(3.5, Number((inbPvState.zoom + delta).toFixed(2))));
+      updateInboundPhotoTransform();
+    }
+
+    function resetInboundPhotoZoom() {
+      inbPvState.rotation = 0;
+      inbPvState.zoom = 1;
+      updateInboundPhotoTransform();
     }
 
     function renderInboundFormSjList() {
