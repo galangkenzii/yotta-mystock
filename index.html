@@ -3917,7 +3917,7 @@
           <p class="text-xs text-slate-500">Scan QR Code (2D) &amp; Linear Barcode (1D Code 128), identifikasi SKU/ISBN &amp; lokasi rak, serta cetak label.</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-          <button id="bc-tab-btn-scan" onclick="switchBarcodeSubTab('scan')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition">Scan Barcode</button>
+          <button id="bc-tab-btn-scan" onclick="switchBarcodeSubTab('scan')" class="md:hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition">Scan Barcode</button>
           <button id="bc-tab-btn-produk" onclick="switchBarcodeSubTab('produk')" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">Barcode Produk</button>
           <button id="bc-tab-btn-lokasi" onclick="switchBarcodeSubTab('lokasi')" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">Barcode Lokasi Rak</button>
         </div>
@@ -4092,6 +4092,32 @@
         <button onclick="closeEditBarcodeMetaModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">Batal</button>
         <button onclick="saveBarcodeMetaForm()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">Simpan Barcode</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK CAMERA SCANNER OVERLAY (MOBILE OPERASIONAL — TANPA PINDAH MENU) -->
+  <div id="modal-quick-barcode-scanner" class="fixed inset-0 z-[120] bg-slate-950/95 hidden flex-col">
+    <div class="px-4 py-3 flex items-center justify-between bg-slate-900/95 border-b border-white/10 text-white flex-shrink-0">
+      <div class="min-w-0">
+        <h3 class="text-sm font-bold truncate">Scan Barcode / QR Code</h3>
+        <p class="text-[10px] text-sky-200">Arahkan kamera ke barcode produk atau lokasi rak</p>
+      </div>
+      <button type="button" onclick="closeQuickMobileBarcodeScan()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl font-bold flex items-center justify-center flex-shrink-0">&times;</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-3 sm:p-4 flex flex-col gap-3">
+      <div id="qbc-camera-reader" class="w-full min-h-[260px] rounded-2xl overflow-hidden bg-black border border-white/15 flex items-center justify-center text-xs text-slate-300">
+        <span>Mempersiapkan kamera scanner...</span>
+      </div>
+      <form onsubmit="handleQuickBarcodeManualSubmit(event)" class="flex gap-2">
+        <input id="qbc-manual-input" type="text" autocomplete="off" placeholder="Atau ketik SKU / ISBN / Kode Rak..."
+          class="flex-1 px-3 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs font-semibold focus:outline-none focus:border-sky-400">
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex-shrink-0">Cari</button>
+      </form>
+      <div id="qbc-result-card" class="hidden bg-white rounded-2xl p-3.5 shadow-xl text-slate-800 space-y-2.5"></div>
+    </div>
+    <div class="px-4 py-3 bg-slate-900/95 border-t border-white/10 flex items-center justify-between gap-2 flex-shrink-0">
+      <button type="button" onclick="restartQuickMobileScanner()" class="flex-1 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">Scan Lagi</button>
+      <button type="button" onclick="closeQuickMobileBarcodeScan()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Tutup &amp; Kembali</button>
     </div>
   </div>
 
@@ -5258,7 +5284,7 @@
   <!-- TOMBOL FLOATING SCAN BARCODE (MOBILE / SMARTPHONE ONLY) -->
   <button type="button" id="btn-mobile-scan-fab" onclick="openQuickMobileBarcodeScan()"
     aria-label="Scan Barcode Cepat" title="Scan Barcode"
-    class="md:hidden fixed left-1/2 -translate-x-1/2 z-[45] w-14 h-14 rounded-full bg-blue-900 hover:bg-blue-800 active:scale-95 text-white border-4 border-white shadow-[0_8px_24px_rgba(10,54,126,0.42)] flex items-center justify-center transition"
+    class="hidden md:hidden fixed left-1/2 -translate-x-1/2 z-[91] w-14 h-14 rounded-full bg-blue-900 hover:bg-blue-800 active:scale-95 text-white border-4 border-white shadow-[0_8px_24px_rgba(10,54,126,0.42)] items-center justify-center transition"
     style="bottom: calc(74px + var(--sab, 0px));">
     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
@@ -6479,6 +6505,7 @@
       else if (tabName === 'return' || tabName === 'waste') loadReturnWasteMonitoring();
       else if (tabName === 'inbound') loadInboundDashboard();
       else if (tabName === 'barcode') loadBarcodeManagementData();
+      if (typeof updateMobileScanFabVisibility === 'function') updateMobileScanFabVisibility();
       else if (tabName === 'laporan') renderReportCenter();
       else if (tabName === 'master') renderMasterTable();
       else if (tabName === 'transaksi') renderTransaksiTable();
@@ -11471,6 +11498,7 @@
 
       if (homeView) homeView.classList.toggle('hidden', tab !== 'beranda');
       if (profilView) profilView.classList.toggle('hidden', tab !== 'profil');
+      if (typeof updateMobileScanFabVisibility === 'function') updateMobileScanFabVisibility();
       if (mainEl) {
         if (tab === 'dashboard') {
           mainEl.classList.remove('hidden');
@@ -16667,9 +16695,13 @@
     }
 
     function switchBarcodeSubTab(tab) {
+      var isDesktop = window.innerWidth >= 768;
+      if (isDesktop && tab === 'scan' && barcodeState.canManage) {
+        tab = 'produk';
+      }
       if ((tab === 'produk' || tab === 'lokasi') && !barcodeState.canManage) {
         showToast('Akses ditolak: Generate & Print Barcode hanya untuk Admin dan Supervisor.', 'error');
-        tab = 'scan';
+        tab = isDesktop ? 'produk' : 'scan';
       }
       if (tab !== 'scan') stopBarcodeCameraScan();
       ['scan', 'produk', 'lokasi'].forEach(function (k) {
@@ -16710,7 +16742,15 @@
           populateBarcodeAreaFilter();
           renderBarcodeProductsTable();
           renderBarcodeLocationsTable();
-          if (!barcodeState.canManage) switchBarcodeSubTab('scan');
+          if (window.innerWidth >= 768) {
+            var pScan = document.getElementById('bc-panel-scan');
+            var bScan = document.getElementById('bc-tab-btn-scan');
+            if (pScan) pScan.classList.add('hidden');
+            if (bScan) bScan.classList.add('hidden');
+            if (barcodeState.canManage) switchBarcodeSubTab('produk');
+          } else if (!barcodeState.canManage) {
+            switchBarcodeSubTab('scan');
+          }
         })
         .withFailureHandler(function (err) {
           showToast('Error Barcode: ' + (err && err.message ? err.message : err), 'error');
@@ -16733,23 +16773,126 @@
       sel.innerHTML = opts;
     }
 
+    var qbcState = { scanner: null, lastCode: '', lastAt: 0 };
+
+    function updateMobileScanFabVisibility() {
+      var fab = document.getElementById('btn-mobile-scan-fab');
+      if (!fab) return;
+      var isMobile = window.innerWidth < 768;
+      var isLoggedIn = document.body && document.body.getAttribute('data-auth') === '1';
+      var opTabs = ['inbound', 'picking', 'return', 'waste', 'cyclecount', 'master', 'transaksi'];
+      var curBottom = (typeof mobileState !== 'undefined' && mobileState.activeBottomTab) || 'beranda';
+      var curTab = (typeof appState !== 'undefined' && appState.activeTab) || 'overview';
+      var opModalOpen = ['modal-inbound-form', 'modal-picking-workspace', 'modal-packing-workspace', 'modal-checker-workspace'].some(function (id) {
+        var m = document.getElementById(id);
+        return m && !m.classList.contains('hidden');
+      });
+      var show = isMobile && isLoggedIn && (opModalOpen || (curBottom === 'dashboard' && opTabs.indexOf(curTab) !== -1));
+      fab.classList.toggle('hidden', !show);
+      fab.classList.toggle('flex', show);
+    }
+    window.updateMobileScanFabVisibility = updateMobileScanFabVisibility;
+    window.addEventListener('resize', updateMobileScanFabVisibility);
+    // Keep FAB synced when operational modals open/close
+    setInterval(function () {
+      if (window.innerWidth < 768) updateMobileScanFabVisibility();
+    }, 600);
+
     function openQuickMobileBarcodeScan() {
-      if (typeof switchMobileBottomTab === 'function') {
-        switchMobileBottomTab('dashboard');
-      }
-      if (typeof switchTab === 'function') {
-        switchTab('barcode');
-      }
-      if (typeof switchBarcodeSubTab === 'function') {
-        switchBarcodeSubTab('scan');
-      }
-      setTimeout(function () {
-        if (typeof startBarcodeCameraScan === 'function') {
-          startBarcodeCameraScan();
-        }
-      }, 280);
+      var modal = document.getElementById('modal-quick-barcode-scanner');
+      var resCard = document.getElementById('qbc-result-card');
+      if (resCard) { resCard.classList.add('hidden'); resCard.innerHTML = ''; }
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      startQuickMobileScannerCamera();
     }
     window.openQuickMobileBarcodeScan = openQuickMobileBarcodeScan;
+
+    function startQuickMobileScannerCamera() {
+      if (typeof Html5Qrcode === 'undefined') {
+        showToast('Library kamera scanner belum siap.', 'error');
+        return;
+      }
+      if (!qbcState.scanner) qbcState.scanner = new Html5Qrcode('qbc-camera-reader');
+      if (qbcState.scanner.isScanning) return;
+      qbcState.scanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 250, height: 180 } },
+        function (decodedText) { lookupQuickMobileBarcode(decodedText, false); },
+        function () {}
+      ).catch(function () {
+        var box = document.getElementById('qbc-camera-reader');
+        if (box) box.innerHTML = '<div class="p-4 text-center text-xs text-rose-300">Izin kamera ditolak. Gunakan kolom input manual di bawah.</div>';
+      });
+    }
+
+    function stopQuickMobileScannerCamera() {
+      if (qbcState.scanner && qbcState.scanner.isScanning) {
+        qbcState.scanner.stop().catch(function () {});
+      }
+    }
+
+    function restartQuickMobileScanner() {
+      qbcState.lastCode = '';
+      qbcState.lastAt = 0;
+      var resCard = document.getElementById('qbc-result-card');
+      if (resCard) { resCard.classList.add('hidden'); resCard.innerHTML = ''; }
+      startQuickMobileScannerCamera();
+    }
+
+    function closeQuickMobileBarcodeScan() {
+      stopQuickMobileScannerCamera();
+      var modal = document.getElementById('modal-quick-barcode-scanner');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function handleQuickBarcodeManualSubmit(e) {
+      e.preventDefault();
+      var inp = document.getElementById('qbc-manual-input');
+      var code = inp ? inp.value.trim() : '';
+      if (!code) return;
+      lookupQuickMobileBarcode(code, true);
+      inp.value = '';
+    }
+
+    function lookupQuickMobileBarcode(rawCode, force) {
+      var code = String(rawCode || '').trim();
+      if (!code) return;
+      var now = Date.now();
+      if (!force && code === qbcState.lastCode && (now - qbcState.lastAt) < 2000) return;
+      qbcState.lastCode = code;
+      qbcState.lastAt = now;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          var card = document.getElementById('qbc-result-card');
+          if (!card) return;
+          if (!res || !res.success) {
+            card.innerHTML = '<div class="text-xs font-bold text-rose-600">✗ ' + bcEsc((res && res.message) || 'Barcode tidak ditemukan.') + '</div>';
+            card.classList.remove('hidden');
+            return;
+          }
+          stopQuickMobileScannerCamera();
+          if (res.type === 'location') {
+            var loc = res.location;
+            var pItems = (loc.products || []).slice(0, 6).map(function (p) {
+              return '<div class="flex justify-between text-[11px] py-1 border-b border-slate-100"><span class="font-semibold truncate pr-2">' + bcEsc(p.namaBarang) + '</span><span class="font-bold text-blue-700 whitespace-nowrap">' + p.readyStock + ' ' + bcEsc(p.satuan) + '</span></div>';
+            }).join('');
+            card.innerHTML = '<div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">LOKASI RAK</span><span class="text-xs font-black text-blue-800">' + bcEsc(loc.code) + '</span></div>' +
+              '<div class="text-[11px] text-slate-600">' + bcEsc(loc.warehouse) + ' &bull; Area ' + bcEsc(loc.area) + ' &bull; Rak ' + bcEsc(loc.rackNumber) + '</div>' +
+              '<div>' + (pItems || '<div class="text-[11px] text-slate-400">Belum ada produk tersimpan.</div>') + '</div>';
+          } else {
+            var p = res.product;
+            card.innerHTML = '<div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">PRODUK</span><span class="text-[11px] font-bold text-emerald-700">' + bcEsc(p.status) + '</span></div>' +
+              '<div><div class="text-sm font-black text-slate-900">' + bcEsc(p.namaBarang) + '</div><div class="text-[11px] text-slate-500">SKU: ' + bcEsc(p.kodeBarang) + (p.isbn ? (' &bull; ISBN: ' + bcEsc(p.isbn)) : '') + '</div></div>' +
+              '<div class="grid grid-cols-2 gap-1.5 text-[11px]">' +
+                '<div class="p-2 rounded-lg bg-blue-50"><div class="text-[9px] text-blue-600 font-bold uppercase">Ready Stock</div><div class="font-black text-blue-900">' + p.readyStock + ' ' + bcEsc(p.satuan) + '</div></div>' +
+                '<div class="p-2 rounded-lg bg-amber-50"><div class="text-[9px] text-amber-600 font-bold uppercase">Allocated</div><div class="font-black text-amber-900">' + p.allocatedStock + ' ' + bcEsc(p.satuan) + '</div></div>' +
+              '</div>' +
+              '<div class="text-[11px] text-slate-700">Lokasi: <strong>' + bcEsc(p.lokasiRak || 'Belum Diatur') + '</strong> (' + bcEsc(p.lokasiWarehouse) + ')</div>';
+          }
+          card.classList.remove('hidden');
+        })
+        .lookupBarcodeScan(appState.sessionToken, code);
+    }
 
     function startBarcodeCameraScan() {
       if (typeof Html5Qrcode === 'undefined') {
