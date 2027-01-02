@@ -8935,6 +8935,373 @@
 
     function closeModalImportExcel() {
       var modal = document.getElementById('modal-import-excel');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function handleExcelFileInput(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      var fn = document.getElementById('excel-file-name');
+      if (fn) fn.textContent = file.name;
+
+      var ld = document.getElementById('excel-loading');
+      if (ld) ld.classList.remove('hidden');
+
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var data = new Uint8Array(e.target.result);
+          if (typeof XLSX === 'undefined') {
+            if (ld) ld.classList.add('hidden');
+            showToast('Library SheetJS belum terpasang. Periksa koneksi internet.', 'error');
+            return;
+          }
+
+          var workbook = XLSX.read(data, { type: 'array', cellDates: true });
+          var firstSheetName = workbook.SheetNames[0];
+          var worksheet = workbook.Sheets[firstSheetName];
+          var rawSheetRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+          if (!rawSheetRows || rawSheetRows.length === 0) {
+            if (ld) ld.classList.add('hidden');
+            showToast('File Excel kosong atau format tabel tidak terdeteksi.', 'error');
+            return;
+          }
+
+          processParsedExcelData(rawSheetRows);
+        } catch (err) {
+          if (ld) ld.classList.add('hidden');
+          showToast('Gagal memproses file Excel: ' + (err.message || err), 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function formatExcelDateVal(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (val instanceof Date) {
+        var y = val.getFullYear();
+        var m = String(val.getMonth() + 1).padStart(2, '0');
+        var d = String(val.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+      if (typeof val === 'number') {
+        var dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(dt.getTime())) {
+          var y2 = dt.getFullYear();
+          var m2 = String(dt.getMonth() + 1).padStart(2, '0');
+          var d2 = String(dt.getDate()).padStart(2, '0');
+          return y2 + '-' + m2 + '-' + d2;
+        }
+      }
+      return String(val).trim();
+    }
+
+    function processParsedExcelData(rawInput) {
+      var validRows = [];
+      var invalidCount = 0;
+      var existingSet = new Set();
+      if (Array.isArray(appState.pickingList)) {
+        appState.pickingList.forEach(function (p) {
+          if (p.noTransferRequest) existingSet.add(String(p.noTransferRequest).trim().toUpperCase());
+        });
+      }
+
+      var normalizedRows = [];
+
+      // Skenario A: 2D Array dari sheet_to_json({ header: 1 })
+      if (Array.isArray(rawInput) && rawInput.length > 0 && Array.isArray(rawInput[0])) {
+        var headerRowIdx = -1;
+        // Pindai baris header (misal di baris 1 s/d 25 untuk template Pending Transaction Report)
+        for (var r = 0; r < Math.min(rawInput.length, 25); r++) {
+          var rowCells = rawInput[r];
+          if (!Array.isArray(rowCells)) continue;
+          var hasTrHeader = rowCells.some(function (c) {
+            var s = String(c || '').toLowerCase().trim();
+            return s.indexOf('transaction number') !== -1 || s === 'no tr' || s === 'no. tr' || s === 'no transaksi';
+          });
+          var hasProdHeader = rowCells.some(function (c) {
+            var s = String(c || '').toLowerCase().trim();
+            return s.indexOf('product name') !== -1 || s === 'nama barang' || s === 'nama produk';
+          });
+          if (hasTrHeader && hasProdHeader) {
+            headerRowIdx = r;
+            break;
+          }
+        }
+
+        if (headerRowIdx === -1) {
+          var ld = document.getElementById('excel-loading');
+          if (ld) ld.classList.add('hidden');
+          showToast('Header tabel tidak ditemukan. Pastikan ada kolom Transaction Number dan Product Name.', 'error');
+          return;
+        }
+
+        var headers = rawInput[headerRowIdx].map(function (h) { return String(h || '').trim(); });
+        var colMap = { tr: -1, trDate: -1, reqDate: -1, origin: -1, dest: -1, prod: -1, unit: -1, qty: -1 };
+
+        for (var c = 0; c < headers.length; c++) {
+          var colName = headers[c].toLowerCase().trim();
+          // 1. Transaction Number
+          if (colMap.tr === -1 && (colName.indexOf('transaction number') !== -1 || colName === 'no tr' || colName === 'no. tr' || colName === 'no transaksi')) {
+            colMap.tr = c;
+          }
+          // 2. Transaction Date (exclude Required Date)
+          else if (colMap.trDate === -1 && (colName === 'transaction date' || colName.indexOf('transaction date') !== -1 || colName === 'tanggal transaksi' || colName === 'tgl transaksi')) {
+            colMap.trDate = c;
+          }
+          // 3. Required Date
+          else if (colMap.reqDate === -1 && (colName.indexOf('required date') !== -1 || colName.indexOf('expected date') !== -1 || colName === 'tanggal butuh' || colName === 'tgl butuh')) {
+            colMap.reqDate = c;
+          }
+          // 4. Origin (exclude Origin Code)
+          else if (colMap.origin === -1 && colName.indexOf('code') === -1 && (colName === 'origin' || colName.indexOf('origin') !== -1 || colName === 'gudang asal' || colName === 'asal')) {
+            colMap.origin = c;
+          }
+          // 5. Destination (exclude Destination Code)
+          else if (colMap.dest === -1 && colName.indexOf('code') === -1 && (colName === 'destination' || colName.indexOf('destination') !== -1 || colName === 'gudang tujuan' || colName === 'tujuan')) {
+            colMap.dest = c;
+          }
+          // 6. Product Name (exclude Product Code)
+          else if (colMap.prod === -1 && colName.indexOf('code') === -1 && (colName.indexOf('product name') !== -1 || colName === 'nama barang' || colName === 'nama produk' || colName === 'barang' || colName === 'produk')) {
+            colMap.prod = c;
+          }
+          // 7. Unit
+          else if (colMap.unit === -1 && (colName === 'unit' || colName.indexOf('unit') !== -1 || colName === 'satuan' || colName === 'uom')) {
+            colMap.unit = c;
+          }
+          // 8. Qty (exclude Delivered Qty, Outstanding Qty)
+          else if (colMap.qty === -1 && colName.indexOf('delivered') === -1 && colName.indexOf('outstanding') === -1 && (colName === 'qty' || colName === 'quantity' || colName === 'jumlah' || colName === 'qty minta')) {
+            colMap.qty = c;
+          }
+        }
+
+        for (var r = headerRowIdx + 1; r < rawInput.length; r++) {
+          var row = rawInput[r];
+          if (!Array.isArray(row) || row.length === 0) continue;
+          var noTR = colMap.tr !== -1 ? String(row[colMap.tr] || '').trim() : '';
+          var prod = colMap.prod !== -1 ? String(row[colMap.prod] || '').trim() : '';
+          var rawQ = colMap.qty !== -1 ? row[colMap.qty] : 0;
+          var qty = Number(String(rawQ).replace(/[^0-9.-]+/g, '')) || 0;
+
+          if (!noTR && !prod) continue;
+          if (!noTR || !prod || qty <= 0) {
+            invalidCount++;
+            continue;
+          }
+
+          normalizedRows.push({
+            transactionNumber: noTR,
+            transactionDate: colMap.trDate !== -1 ? formatExcelDateVal(row[colMap.trDate]) : '',
+            requiredDate: colMap.reqDate !== -1 ? formatExcelDateVal(row[colMap.reqDate]) : '',
+            origin: colMap.origin !== -1 ? String(row[colMap.origin] || 'Gudang Pusat').trim() : 'Gudang Pusat',
+            destination: colMap.dest !== -1 ? String(row[colMap.dest] || '').trim() : '',
+            productName: prod,
+            unit: colMap.unit !== -1 ? String(row[colMap.unit] || 'Pcs').trim() : 'Pcs',
+            qty: qty
+          });
+        }
+      } else {
+        // Skenario B: Array of Objects
+        (rawInput || []).forEach(function (row) {
+          var noTR = String(row['Transaction Number'] || row['transactionNumber'] || row['No TR'] || row['No Transaksi'] || '').trim();
+          var tgl = formatExcelDateVal(row['Transaction Date'] || row['transactionDate'] || row['Tanggal']);
+          var reqDate = formatExcelDateVal(row['Required Date'] || row['requiredDate']);
+          var origin = String(row['Origin'] || row['origin'] || 'Gudang Pusat').trim();
+          var dest = String(row['Destination'] || row['destination'] || '').trim();
+          var prod = String(row['Product Name'] || row['productName'] || row['Nama Barang'] || '').trim();
+          var unit = String(row['Unit'] || row['unit'] || row['Satuan'] || 'Pcs').trim();
+          var qty = Number(String(row['Qty'] || row['qty'] || row['Jumlah'] || 0).replace(/[^0-9.-]+/g, '')) || 0;
+
+          if (!noTR && !prod) return;
+          if (!noTR || !prod || qty <= 0) {
+            invalidCount++;
+            return;
+          }
+
+          normalizedRows.push({
+            transactionNumber: noTR,
+            transactionDate: tgl,
+            requiredDate: reqDate,
+            origin: origin,
+            destination: dest,
+            productName: prod,
+            unit: unit,
+            qty: qty
+          });
+        });
+      }
+
+      // Hitung Ready Stock & Cek Duplikasi per Baris
+      normalizedRows.forEach(function (row) {
+        var isDup = existingSet.has(row.transactionNumber.toUpperCase());
+        var readyStock = 0;
+        var b = Array.isArray(appState.barangList) ? appState.barangList.find(function (it) {
+          return String(it.namaBarang || '').trim().toLowerCase() === row.productName.toLowerCase() &&
+            String(it.status || 'Aktif').trim().toLowerCase() !== 'nonaktif';
+        }) : null;
+        var isRegistered = Boolean(b);
+
+        if (b) {
+          var sAwal = Number(b.stokAwal) || 0;
+          var tMasuk = 0, tKeluar = 0, tRet = 0, tWaste = 0;
+          if (Array.isArray(appState.transaksiList)) {
+            appState.transaksiList.forEach(function (trx) {
+              if (String(trx.kodeBarang || '').trim().toUpperCase() !== String(b.kodeBarang || '').trim().toUpperCase()) return;
+              var q = Number(trx.jumlah) || 0;
+              if (trx.jenisTransaksi === 'Masuk') tMasuk += q;
+              else if (trx.jenisTransaksi === 'Keluar') tKeluar += q;
+              else if (trx.jenisTransaksi === 'Return') tRet += q;
+              else if (trx.jenisTransaksi === 'Waste') tWaste += q;
+            });
+          }
+          readyStock = (b.totalStok !== undefined && b.totalStok !== null)
+            ? Math.max(0, (Number(b.totalStok) || 0) - (Number(b.stokReturn) || 0) - (Number(b.stokWaste) || 0))
+            : Math.max(0, sAwal + tMasuk - tKeluar + tRet - tWaste);
+        }
+
+        validRows.push({
+          transactionNumber: row.transactionNumber,
+          transactionDate: row.transactionDate,
+          requiredDate: row.requiredDate,
+          origin: row.origin,
+          destination: row.destination,
+          productName: row.productName,
+          unit: row.unit,
+          qty: row.qty,
+          readyStock: readyStock,
+          isDuplicate: isDup,
+          isRegistered: isRegistered
+        });
+      });
+
+      operationalState.excelParsedRows = validRows;
+      var ld = document.getElementById('excel-loading');
+      if (ld) ld.classList.add('hidden');
+
+      if (validRows.length === 0) {
+        showToast('Tidak ada data produk pesanan valid yang ditemukan dalam file.', 'warning');
+        return;
+      }
+
+      // Tampilkan hasil di Step 2 Preview
+      var up = document.getElementById('import-excel-step-upload'); if (up) up.classList.add('hidden');
+      var pv = document.getElementById('import-excel-step-preview'); if (pv) pv.classList.remove('hidden');
+      var cf = document.getElementById('btn-confirm-import-excel'); if (cf) cf.classList.remove('hidden');
+
+      var sumTxt = document.getElementById('preview-summary-text');
+      var badge = document.getElementById('preview-valid-badge');
+      var tbody = document.getElementById('preview-excel-body');
+
+      // Hitung ringkasan transaksi unik & item terdaftar vs belum terdaftar
+      var uniqueTRs = new Set(validRows.map(function (r) { return r.transactionNumber.toUpperCase(); }));
+      var uniqueDupTRs = new Set(validRows.filter(function (r) { return r.isDuplicate; }).map(function (r) { return r.transactionNumber.toUpperCase(); }));
+      var validRegisteredRows = validRows.filter(function (r) { return !r.isDuplicate && r.isRegistered; });
+      var unregisteredRows = validRows.filter(function (r) { return !r.isDuplicate && !r.isRegistered; });
+      var readyTRs = new Set(validRegisteredRows.map(function (r) { return r.transactionNumber.toUpperCase(); }));
+
+      if (sumTxt) {
+        sumTxt.textContent = uniqueTRs.size + ' Transaksi (' + validRows.length + ' item) terdeteksi. ' +
+          validRegisteredRows.length + ' item terdaftar siap diproses. ' +
+          (unregisteredRows.length > 0 ? unregisteredRows.length + ' item belum terdaftar di Master Data (otomatis dikecualikan). ' : '') +
+          (uniqueDupTRs.size > 0 ? uniqueDupTRs.size + ' transaksi duplikat dilewati. ' : '') +
+          (invalidCount > 0 ? invalidCount + ' baris tidak lengkap diabaikan.' : '');
+      }
+
+      if (badge) {
+        if (validRegisteredRows.length === 0) {
+          badge.className = 'px-2.5 py-1 rounded-full text-xs font-black bg-rose-200 text-rose-900';
+          badge.textContent = '0 Item Valid';
+        } else if (uniqueDupTRs.size > 0 || unregisteredRows.length > 0) {
+          badge.className = 'px-2.5 py-1 rounded-full text-xs font-black bg-amber-200 text-amber-900';
+          badge.textContent = readyTRs.size + ' TR (' + validRegisteredRows.length + ' Valid)';
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-full text-xs font-black bg-blue-200 text-blue-900';
+          badge.textContent = readyTRs.size + ' Transaksi Siap';
+        }
+      }
+
+      if (tbody) {
+        tbody.innerHTML = validRows.map(function (r) {
+          var rowClass = 'border-b border-slate-100 hover:bg-slate-50';
+          var stClass = 'text-blue-700 font-medium';
+          var stLabel = 'Siap Picking';
+          if (r.isDuplicate) {
+            rowClass = 'border-b border-slate-100 bg-slate-50/70 opacity-75';
+            stClass = 'text-rose-600 font-bold';
+            stLabel = 'Duplikat (Lewati)';
+          } else if (!r.isRegistered) {
+            rowClass = 'border-b border-rose-100 bg-rose-50/50';
+            stClass = 'text-rose-600 font-bold';
+            stLabel = 'Belum Terdaftar (Dikecualikan)';
+          } else if (r.readyStock < r.qty) {
+            stClass = 'text-amber-700 font-medium';
+            stLabel = 'Stok Kurang';
+          }
+          return '<tr class="' + rowClass + '">' +
+            '<td class="px-2.5 py-1.5 font-bold text-slate-800">' + r.transactionNumber + '</td>' +
+            '<td class="px-2 py-1.5 text-slate-600 text-xs">' + r.origin + ' &rarr; <strong>' + (r.destination || '-') + '</strong></td>' +
+            '<td class="px-2.5 py-1.5 text-slate-900 font-medium">' + r.productName + '</td>' +
+            '<td class="px-2 py-1.5 text-center text-slate-500">' + r.unit + '</td>' +
+            '<td class="px-2 py-1.5 text-center font-bold text-slate-800">' + r.qty + '</td>' +
+            '<td class="px-2 py-1.5 text-center font-semibold text-slate-700">' + (r.isRegistered ? r.readyStock : '-') + '</td>' +
+            '<td class="px-2 py-1.5 text-center text-[10px] ' + stClass + '">' + stLabel + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+    }
+
+    function confirmSaveImportExcel() {
+      var rows = operationalState.excelParsedRows.filter(function (r) { return !r.isDuplicate && r.isRegistered; });
+      if (rows.length === 0) {
+        showToast('Tidak ada produk valid yang terdaftar di Master Data Barang untuk diproses ke Picking.', 'error');
+        return;
+      }
+
+      var picInput = document.getElementById('excel-pic-input');
+      var pic = picInput ? picInput.value.trim() : 'Admin';
+
+      var btn = document.getElementById('btn-confirm-import-excel');
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Simpan & Lanjut ke Picking'; }
+            if (res.success) {
+              closeModalImportExcel();
+              showToast(res.message);
+              refreshData();
+            } else {
+              showToast(res.message, 'error');
+            }
+          })
+          .withFailureHandler(function (err) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Simpan & Lanjut ke Picking'; }
+            showToast(err.message || 'Gagal menyimpan.', 'error');
+          })
+          .saveImportExcelOrders(rows, pic, appState.sessionToken);
+      } else {
+        setTimeout(function () {
+          if (btn) { btn.disabled = false; btn.textContent = 'Simpan & Lanjut ke Picking'; }
+          showToast('Import Excel berhasil disimpan (dev mode)!');
+          closeModalImportExcel();
+          refreshData();
+        }, 400);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // MODUL PICKING WORKSPACE (TAHAP 1)
+    // -------------------------------------------------------------
+    function openPickingWorkspace(noTR) {
+      operationalState.currentOrder = noTR;
+      var picking = Array.isArray(appState.pickingList) ? appState.pickingList.find(function (p) {
+        return String(p.noTransferRequest || '').trim().toUpperCase() === String(noTR || '').trim().toUpperCase();
+      }) : null;
+
+      var modal = document.getElementById('modal-picking-workspace');
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
 
       var el = function (id) { return document.getElementById(id); };
