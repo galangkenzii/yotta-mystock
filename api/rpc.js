@@ -47,6 +47,7 @@ const ALLOWED_RPC = {
   getPickingWorkspaceData: ops.getPickingWorkspaceData,
   saveBatchPickingProgress: ops.saveBatchPickingProgress,
   savePackingProgress: ops.savePackingProgress,
+  updateOrderStatusFlow: ops.updateOrderStatusFlow,
   generateSuratJalan: ops.generateSuratJalan,
   deletePickingList: ops.deletePickingList,
   deleteMultiplePickingLists: ops.deleteMultiplePickingLists,

@@ -12406,7 +12406,7 @@
             if (btn) { btn.disabled = false; btn.textContent = 'Simpan Password Baru'; }
             showToast('Error: ' + (err && err.message ? err.message : err), 'error');
           })
-          .confirmPasswordReset(email, code, newPwd);
+          .resetPasswordWithCode(email, code, newPwd);
       }
     }
 
@@ -13841,8 +13841,8 @@
           var docNo = inb ? inb.inboundDocNo : '-';
           var inbDate = inb && inb.inboundDate ? String(inb.inboundDate).slice(0, 10) : '-';
           var qtyPo = Number(po.totalQtyPo || 0);
-          var qtyAct = inb ? Number(inb.totalQtyActual || 0) : 0;
-          var outst = inb ? Number(inb.totalOutstanding || 0) : qtyPo;
+          var qtyAct = inb ? Number(inb.totalQtyActual !== undefined ? inb.totalQtyActual : (inb.totalQtyReceived || 0)) : 0;
+          var outst = inb ? Number(inb.totalOutstanding !== undefined ? inb.totalOutstanding : (inb.outstandingQty !== undefined ? inb.outstandingQty : Math.max(0, qtyPo - qtyAct))) : qtyPo;
           var recStatus = inb ? inb.receiveStatus : (po.receiveStatus || 'Open');
           var valStatus = inb ? inb.validationStatus : 'Pending Validation';
           var recBadge = recStatus === 'Completed'
@@ -13887,8 +13887,8 @@
         var docNo = inb ? inb.inboundDocNo : '-';
         var inbDate = inb && inb.inboundDate ? String(inb.inboundDate).slice(0, 10) : '-';
         var qtyPo = Number(po.totalQtyPo || 0);
-        var qtyAct = inb ? Number(inb.totalQtyActual || 0) : 0;
-        var outst = inb ? Number(inb.totalOutstanding || 0) : qtyPo;
+        var qtyAct = inb ? Number(inb.totalQtyActual !== undefined ? inb.totalQtyActual : (inb.totalQtyReceived || 0)) : 0;
+        var outst = inb ? Number(inb.totalOutstanding !== undefined ? inb.totalOutstanding : (inb.outstandingQty !== undefined ? inb.outstandingQty : Math.max(0, qtyPo - qtyAct))) : qtyPo;
         var recStatus = inb ? inb.receiveStatus : (po.receiveStatus || 'Open');
         var valStatus = inb ? inb.validationStatus : 'Pending Validation';
 
@@ -15227,7 +15227,7 @@
           '<td style="border:1px solid #cbd5e1;padding:6px 8px;">' + escapeHtml(it.satuan) + '</td>' +
           '<td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;">' + it.qtyPo + '</td>' +
           '<td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;font-weight:bold;">' + it.qtyActual + '</td>' +
-          '<td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;">' + it.outstanding + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;">' + (it.outstanding !== undefined ? it.outstanding : (it.outstandingQty || 0)) + '</td>' +
           '</tr>';
       }).join('');
       var htmlDoc = '<!DOCTYPE html><html><head><title>Bukti Penerimaan Barang - ' + escapeHtml(inb.inboundDocNo) + '</title>' +
@@ -15241,7 +15241,7 @@
         '<div><strong>Tanggal Inbound:</strong> ' + escapeHtml(String(inb.inboundDate || '').slice(0, 10)) + '</div>' +
         '<div><strong>Status:</strong> ' + escapeHtml(inb.receiveStatus) + ' / ' + escapeHtml(inb.validationStatus) + '</div></div>' +
         '<table><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Kode</th><th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Nama Barang</th><th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Satuan</th><th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;">Qty PO</th><th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;">Qty Aktual</th><th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;">Outstanding</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div style="margin-top:12px;text-align:right;"><strong>Total Qty PO:</strong> ' + inb.totalQtyPo + ' &nbsp;|&nbsp; <strong>Total Qty Aktual:</strong> ' + inb.totalQtyActual + ' &nbsp;|&nbsp; <strong>Total Outstanding:</strong> ' + inb.totalOutstanding + '</div>' +
+        '<div style="margin-top:12px;text-align:right;"><strong>Total Qty PO:</strong> ' + inb.totalQtyPo + ' &nbsp;|&nbsp; <strong>Total Qty Aktual:</strong> ' + (inb.totalQtyActual !== undefined ? inb.totalQtyActual : (inb.totalQtyReceived || 0)) + ' &nbsp;|&nbsp; <strong>Total Outstanding:</strong> ' + (inb.totalOutstanding !== undefined ? inb.totalOutstanding : (inb.outstandingQty || 0)) + '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;">' +
         '<div style="border:1px solid #cbd5e1;padding:12px;border-radius:8px;text-align:center;"><strong>DRIVER YANG MENGANTAR</strong><div style="height:90px;display:flex;align-items:center;justify-content:center;margin:8px 0;">' + (inb.driverSignatureData ? '<img src="' + inb.driverSignatureData + '" style="max-height:85px;">' : '<span style="color:#94a3b8;">Belum TTD</span>') + '</div><div><strong>' + escapeHtml(inb.driverName || '-') + '</strong></div><div style="font-size:10px;color:#64748b;">' + escapeHtml(inb.driverSignedAt || '-') + '</div></div>' +
         '<div style="border:1px solid #cbd5e1;padding:12px;border-radius:8px;text-align:center;"><strong>PENERIMA BARANG</strong><div style="height:90px;display:flex;align-items:center;justify-content:center;margin:8px 0;">' + (inb.receiverSignatureData ? '<img src="' + inb.receiverSignatureData + '" style="max-height:85px;">' : '<span style="color:#94a3b8;">Belum TTD</span>') + '</div><div><strong>' + escapeHtml(inb.receiverName || '-') + '</strong></div><div style="font-size:10px;color:#64748b;">' + escapeHtml(inb.receiverSignedAt || '-') + '</div></div>' +
@@ -15757,8 +15757,8 @@
             'Tanggal PO': String(po.poDate || '').slice(0, 10),
             'Tanggal Inbound': (inb && inb.inboundDate) ? String(inb.inboundDate).slice(0, 10) : '-',
             'Total Qty PO': Number(po.totalQtyPo || 0),
-            'Total Qty Diterima': inb ? Number(inb.totalQtyActual || 0) : 0,
-            'Outstanding': inb ? Number(inb.totalOutstanding || 0) : Number(po.totalQtyPo || 0),
+            'Total Qty Diterima': inb ? Number(inb.totalQtyActual !== undefined ? inb.totalQtyActual : (inb.totalQtyReceived || 0)) : 0,
+            'Outstanding': inb ? Number(inb.totalOutstanding !== undefined ? inb.totalOutstanding : (inb.outstandingQty !== undefined ? inb.outstandingQty : Math.max(0, Number(po.totalQtyPo || 0) - Number(inb.totalQtyReceived || 0)))) : Number(po.totalQtyPo || 0),
             'Status Penerimaan': inb ? inb.receiveStatus : (po.receiveStatus || 'Open'),
             'Status Validasi': inb ? inb.validationStatus : 'Pending Validation',
             'Driver': inb ? (inb.driverName || '-') : '-',
@@ -16513,8 +16513,8 @@
         var recStatus = inb ? inb.receiveStatus : (po.receiveStatus || 'Open');
         var valStatus = inb ? inb.validationStatus : 'Pending Validation';
         var qtyPo = Number(po.totalQtyPo || 0);
-        var qtyAct = inb ? Number(inb.totalQtyActual || 0) : 0;
-        var outst = inb ? Number(inb.totalOutstanding || 0) : qtyPo;
+        var qtyAct = inb ? Number(inb.totalQtyActual !== undefined ? inb.totalQtyActual : (inb.totalQtyReceived || 0)) : 0;
+        var outst = inb ? Number(inb.totalOutstanding !== undefined ? inb.totalOutstanding : (inb.outstandingQty !== undefined ? inb.outstandingQty : Math.max(0, qtyPo - qtyAct))) : qtyPo;
         var stBadge = recStatus === 'Completed'
           ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Completed</span>'
           : (recStatus === 'Partial'
