@@ -442,7 +442,17 @@
             receiverName: ip.receiverName || '',
             driverSignatureData: ip.driverSignatureData || '', receiverSignatureData: ip.receiverSignatureData || '',
             driverSignedAt: ip.driverSignatureData ? nowDateTimeStr() : '', receiverSignedAt: ip.receiverSignatureData ? nowDateTimeStr() : '',
-            suratJalanList: Array.isArray(ip.suratJalanList) ? ip.suratJalanList : ((prevInb && prevInb.suratJalanList) || []),
+            suratJalanList: (function () {
+              var oldSj = (prevInb && Array.isArray(prevInb.suratJalanList)) ? prevInb.suratJalanList.slice() : [];
+              var newSj = Array.isArray(ip.suratJalanList) ? ip.suratJalanList : [];
+              if (ip.appendSuratJalan && oldSj.length > 0) {
+                var seen = {};
+                oldSj.forEach(function (s) { seen[s.id] = true; });
+                newSj.forEach(function (s) { if (!s.id || !seen[s.id]) oldSj.push(s); });
+                return oldSj;
+              }
+              return newSj.length > 0 ? newSj : oldSj;
+            })(),
             items: mappedItems
           });
           saveState(st);
@@ -8802,94 +8812,6 @@
                   '<th class="px-3.5 py-2.5 text-center whitespace-nowrap">Aksi</th>' +
                 '</tr>' +
               '</thead>' +
-              '<tbody id="outb-detail-products-body" class="divide-y divide-slate-100"></tbody>' +
-            '</table>' +
-          '</div>' +
-        '</div>';
-
-      renderOutboundDetailProductsTable();
-      listView.classList.add('hidden');
-      detailView.classList.remove('hidden');
-      var mainEl = document.getElementById('main-content-container');
-      if (mainEl) mainEl.scrollTop = 0;
-    }
-
-    function closeOutboundDetailView() {
-      outboundDetailState.activeTr = '';
-      var listView = document.getElementById('outbound-list-view');
-      var detailView = document.getElementById('outbound-detail-view');
-      if (detailView) detailView.classList.add('hidden');
-      if (listView) listView.classList.remove('hidden');
-    }
-
-    function filterOutboundDetailProducts(val) {
-      outboundDetailState.searchQuery = String(val || '');
-      renderOutboundDetailProductsTable();
-    }
-
-    function renderOutboundDetailProductsTable() {
-      var tbody = document.getElementById('outb-detail-products-body');
-      if (!tbody) return;
-      var trKey = outboundDetailState.activeTr;
-      var q = String(outboundDetailState.searchQuery || '').toLowerCase().trim();
-      var order = (appState.pickingList || []).find(function (p) {
-        return String(p.noTransferRequest || '').trim().toUpperCase() === trKey.toUpperCase();
-      });
-      var details = (appState.detailPickingList || []).filter(function (d) {
-        if (String(d.noTransferRequest || '').trim().toUpperCase() !== trKey.toUpperCase()) return false;
-        if (!q) return true;
-        return String(d.kodeBarang || '').toLowerCase().indexOf(q) !== -1 ||
-          String(d.namaBarang || '').toLowerCase().indexOf(q) !== -1;
-      });
-
-      if (!details.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Tidak ada produk yang cocok dengan pencarian.</td></tr>';
-        return;
-      }
-
-      var stLower = String((order && (order.statusPicking || order.status)) || 'Picking').toLowerCase();
-      var trEsc = trKey.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-      var rowAction = (stLower === 'finish' || stLower === 'completed' || stLower === 'outbound done')
-        ? '<button onclick="openSuratJalanModal(\'' + trEsc + '\')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold">SJ</button>'
-        : (stLower === 'checker'
-          ? '<button onclick="openCheckerWorkspace(\'' + trEsc + '\')" class="px-2 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[10px] font-bold">QC</button>'
-          : (stLower === 'packing'
-            ? '<button onclick="openPackingWorkspace(\'' + trEsc + '\')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold">Pack</button>'
-            : '<button onclick="openPickingWorkspace(\'' + trEsc + '\')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold">Pick</button>'));
-
-      tbody.innerHTML = details.map(function (d, idx) {
-        var qOrder = Math.max(0, Number(d.qtyPermintaan) || 0);
-        var qPick = Math.max(0, Number(d.qtyDisiapkan) || 0);
-        var qPack = (d.qtyDikemas !== null && d.qtyDikemas !== undefined) ? Math.max(0, Number(d.qtyDikemas) || 0) : 0;
-        var doneQty = (qPack > 0) ? Math.min(qOrder, qPack) : Math.min(qOrder, qPick);
-        var pct = qOrder > 0 ? Math.min(100, Math.round((doneQty / qOrder) * 100)) : 0;
-        var barCls = pct >= 100 ? 'bg-emerald-600' : (pct > 0 ? 'bg-blue-600' : 'bg-slate-300');
-        var stBadge = pct >= 100
-          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Selesai</span>'
-          : (pct > 0
-            ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">Proses</span>'
-            : '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">Pending</span>');
-
-        return '<tr class="hover:bg-blue-50/30 transition-colors">' +
-          '<td class="px-3.5 py-2.5 text-slate-400">' + (idx + 1) + '</td>' +
-          '<td class="px-3.5 py-2.5 font-bold text-slate-800 whitespace-nowrap">' + escapeWmapHtml(d.kodeBarang || '-') + '</td>' +
-          '<td class="px-3.5 py-2.5 text-slate-700 font-medium">' + escapeWmapHtml(d.namaBarang || '-') + '</td>' +
-          '<td class="px-3.5 py-2.5 text-slate-500 whitespace-nowrap">' + escapeWmapHtml(d.satuan || 'PCS') + '</td>' +
-          '<td class="px-3.5 py-2.5 text-right font-bold text-slate-900">' + qOrder + '</td>' +
-          '<td class="px-3.5 py-2.5 text-right font-semibold text-amber-700">' + qPick + '</td>' +
-          '<td class="px-3.5 py-2.5 text-right font-semibold text-blue-700">' + qPack + '</td>' +
-          '<td class="px-3.5 py-2.5">' +
-            '<div class="flex items-center gap-2">' +
-              '<div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden"><div class="' + barCls + ' h-2 rounded-full transition-all" style="width:' + pct + '%"></div></div>' +
-              '<span class="text-[10px] font-bold text-slate-700 w-9 text-right">' + pct + '%</span>' +
-            '</div>' +
-          '</td>' +
-          '<td class="px-3.5 py-2.5 text-center whitespace-nowrap">' + stBadge + '</td>' +
-          '<td class="px-3.5 py-2.5 text-center whitespace-nowrap">' + rowAction + '</td>' +
-        '</tr>';
-      }).join('');
-    }
-
     // -------------------------------------------------------------
     // MODAL IMPORT EXCEL
     // -------------------------------------------------------------
@@ -13776,33 +13698,50 @@
       var poRef = String((document.getElementById('inb-form-po-select') || {}).value || '').trim();
       var po = (inboundState.poList || []).find(function (p) { return p.poRef === poRef; });
       var inb = (inboundState.inboundList || []).find(function (i) { return i.poRef === poRef; });
+      var isFullyDone = Boolean(inb && inb.validationStatus === 'Validated' && inb.receiveStatus === 'Completed');
+      var isNextDelivery = Boolean(inb && !isFullyDone);
+      inboundState.sigLocked = isFullyDone;
+      var canEdit = inboundState.canProcessInbound && !isFullyDone;
+
       document.getElementById('inb-form-po-number').value = po ? po.poNumber : '';
       document.getElementById('inb-form-supplier').value = po ? po.supplierName : '';
       document.getElementById('inb-form-po-date').value = po ? String(po.poDate || '').slice(0, 10) : '';
-      document.getElementById('inb-form-notes').value = inb ? (inb.notes || '') : '';
-      var vpEl = document.getElementById('inb-vehicle-plate'); if (vpEl) vpEl.value = inb ? (inb.vehiclePlate || '') : '';
-      var dpEl = document.getElementById('inb-driver-phone'); if (dpEl) dpEl.value = inb ? (inb.driverPhone || '') : '';
-      inboundDetailUiState.formSjList = (inb && Array.isArray(inb.suratJalanList)) ? JSON.parse(JSON.stringify(inb.suratJalanList)) : [];
+      document.getElementById('inb-form-notes').value = isNextDelivery ? '' : (inb ? (inb.notes || '') : '');
+      var vpEl = document.getElementById('inb-vehicle-plate'); if (vpEl) vpEl.value = isNextDelivery ? '' : (inb ? (inb.vehiclePlate || '') : '');
+      var dpEl = document.getElementById('inb-driver-phone'); if (dpEl) dpEl.value = isNextDelivery ? '' : (inb ? (inb.driverPhone || '') : '');
+      inboundDetailUiState.formSjList = isNextDelivery
+        ? []
+        : ((inb && Array.isArray(inb.suratJalanList)) ? JSON.parse(JSON.stringify(inb.suratJalanList)) : []);
       renderInboundFormSjList();
-      if (inb && inb.inboundDate) document.getElementById('inb-form-date').value = String(inb.inboundDate).slice(0, 10);
+      if (isNextDelivery) {
+        document.getElementById('inb-form-date').value = new Date().toISOString().slice(0, 10);
+      } else if (inb && inb.inboundDate) {
+        document.getElementById('inb-form-date').value = String(inb.inboundDate).slice(0, 10);
+      }
 
-      var isFullyDone = Boolean(inb && inb.validationStatus === 'Validated' && inb.receiveStatus === 'Completed');
-      inboundState.sigLocked = isFullyDone;
-      var canEdit = inboundState.canProcessInbound && !isFullyDone;
       document.getElementById('btn-inb-save-draft').classList.toggle('hidden', !canEdit);
       document.getElementById('btn-inb-finalize').classList.toggle('hidden', !canEdit);
       document.getElementById('inb-form-status-badge').textContent = isFullyDone
         ? 'Seluruh SKU sudah diterima FULL & Validated (terkunci). Gunakan PDF atau Koreksi TTD Admin.'
-        : 'Barang yang sudah diterima dikunci. Input Terima Baru dimulai dari 0 (maks. Sisa).';
+        : (isNextDelivery
+          ? 'Penerimaan lanjutan: isi driver, nomor kendaraan, telepon, SJ & tanda tangan baru untuk kedatangan ini.'
+          : 'Barang yang sudah diterima dikunci. Input Terima Baru dimulai dari 0 (maks. Sisa).');
 
       clearInboundSignature('driver');
       clearInboundSignature('receiver');
-      document.getElementById('inb-driver-name').value = inb ? (inb.driverName || '') : '';
-      document.getElementById('inb-receiver-name').value = inb ? (inb.receiverName || '') : '';
-      document.getElementById('inb-driver-sig-time').textContent = (inb && inb.driverSignedAt) ? inb.driverSignedAt : '-';
-      document.getElementById('inb-receiver-sig-time').textContent = (inb && inb.receiverSignedAt) ? inb.receiverSignedAt : '-';
-      if (inb && inb.driverSignatureData) drawDataUrlOnCanvas('sig-pad-driver', inb.driverSignatureData, 'driver');
-      if (inb && inb.receiverSignatureData) drawDataUrlOnCanvas('sig-pad-receiver', inb.receiverSignatureData, 'receiver');
+      if (isNextDelivery) {
+        document.getElementById('inb-driver-name').value = '';
+        document.getElementById('inb-receiver-name').value = '';
+        document.getElementById('inb-driver-sig-time').textContent = '-';
+        document.getElementById('inb-receiver-sig-time').textContent = '-';
+      } else {
+        document.getElementById('inb-driver-name').value = inb ? (inb.driverName || '') : '';
+        document.getElementById('inb-receiver-name').value = inb ? (inb.receiverName || '') : '';
+        document.getElementById('inb-driver-sig-time').textContent = (inb && inb.driverSignedAt) ? inb.driverSignedAt : '-';
+        document.getElementById('inb-receiver-sig-time').textContent = (inb && inb.receiverSignedAt) ? inb.receiverSignedAt : '-';
+        if (inb && inb.driverSignatureData) drawDataUrlOnCanvas('sig-pad-driver', inb.driverSignatureData, 'driver');
+        if (inb && inb.receiverSignatureData) drawDataUrlOnCanvas('sig-pad-receiver', inb.receiverSignatureData, 'receiver');
+      }
 
       var items = [];
       if (po) {
@@ -14039,6 +13978,7 @@
           receiverName: receiverName,
           receiverSignatureData: receiverSig,
           suratJalanList: cleanSjList,
+          appendSuratJalan: true,
           items: inboundState.activeFormItems.map(function (it) {
             return {
               kodeBarang: it.kodeBarang,
