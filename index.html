@@ -1668,19 +1668,7 @@
         <span class="max-w-full leading-snug">Mode Sandbox Demo &mdash; Bebas uji coba seluruh transaksi (data simulasi, 100% terpisah dari database asli).</span>
         <button type="button" onclick="resetDemoSandboxData()" class="px-2.5 py-0.5 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-[10px] font-bold transition flex-shrink-0">Reset Data Demo</button>
       </div>
-      <!-- Desktop Multi-Tab Workspace Bar (Kerja Satset Banyak Tab) -->
-      <div id="desktop-multi-tab-bar" class="hidden md:flex items-center justify-between gap-2 bg-slate-100/95 border-b border-slate-200 px-3 pt-1.5 flex-shrink-0">
-        <div id="desktop-multi-tabs-list" class="flex items-end gap-1 overflow-x-auto custom-scrollbar min-w-0 flex-1"></div>
-        <div class="flex items-center gap-1 pb-1.5 flex-shrink-0">
-          <button type="button" id="btn-close-other-tabs" onclick="closeOtherWorkspaceTabs()" title="Tutup Tab Lainnya"
-            class="hidden px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-700 border border-slate-200 text-[10px] font-bold transition whitespace-nowrap">Tutup Lainnya</button>
-          <button type="button" onclick="openCurrentTabInNewWindow()" title="Buka Menu Ini di Tab Browser Baru"
-            class="px-2 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 text-[10px] font-bold flex items-center gap-1 transition whitespace-nowrap">
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            <span>Tab Baru</span>
-          </button>
-        </div>
-      </div>
+
 
   <!-- NOTIFIKASI TOAST BANNER -->
   <div id="toast-container"
@@ -17545,7 +17533,7 @@
   </script>
   <script>
     // =========================================================================
-    // DESKTOP MULTI-TAB WORKSPACE BAR + URL HASH ROUTING (#inbound, #picking, etc.)
+    // NATIVE BROWSER MULTI-TAB SUPPORT (URL HASH + TITLE + CTRL/MIDDLE CLICK)
     // =========================================================================
     var WORKSPACE_TAB_LABELS = {
       overview: 'Dashboard',
@@ -17555,90 +17543,46 @@
       waste: 'Waste',
       master: 'Inventory',
       cyclecount: 'Cycle Count',
-      analisis: 'Analisis Stok',
-      barcode: 'Barcode',
+      analisis: 'Analisis Stok & ROP',
+      barcode: 'Barcode Management',
       laporan: 'Laporan',
       warehousemap: 'Lokasi Rak',
       transaksi: 'Transaksi'
     };
-    var WORKSPACE_TABS_KEY = 'gcore_open_tabs_v1';
-    var workspaceOpenTabs = [];
-
-    try {
-      var savedTabs = JSON.parse(sessionStorage.getItem(WORKSPACE_TABS_KEY) || '[]');
-      if (Array.isArray(savedTabs)) workspaceOpenTabs = savedTabs.filter(function (k) { return Boolean(WORKSPACE_TAB_LABELS[k]); });
-    } catch (e) {}
-    if (!workspaceOpenTabs.length) workspaceOpenTabs = ['overview'];
-
-    function saveWorkspaceTabs() {
-      try { sessionStorage.setItem(WORKSPACE_TABS_KEY, JSON.stringify(workspaceOpenTabs)); } catch (e) {}
-    }
 
     function syncDesktopMultiTabs(activeTab) {
       if (!activeTab || !WORKSPACE_TAB_LABELS[activeTab]) return;
-      if (workspaceOpenTabs.indexOf(activeTab) === -1) {
-        workspaceOpenTabs.push(activeTab);
-      }
-      saveWorkspaceTabs();
+      document.title = WORKSPACE_TAB_LABELS[activeTab] + ' — G-Core WMS';
       try {
         if (location.hash !== '#' + activeTab) {
           history.replaceState(null, '', '#' + activeTab);
         }
       } catch (e) {}
-      renderDesktopMultiTabs(activeTab);
     }
 
-    function renderDesktopMultiTabs(activeTab) {
-      var listEl = document.getElementById('desktop-multi-tabs-list');
-      var closeOthersBtn = document.getElementById('btn-close-other-tabs');
-      if (!listEl) return;
-      var cur = activeTab || (typeof appState !== 'undefined' && appState.activeTab) || 'overview';
-      var canClose = workspaceOpenTabs.length > 1;
-      if (closeOthersBtn) closeOthersBtn.classList.toggle('hidden', workspaceOpenTabs.length < 3);
+    // Support Ctrl+Click / Cmd+Click / Middle-Click on sidebar menu items to open in new browser tab
+    document.addEventListener('click', function (ev) {
+      if (!(ev.ctrlKey || ev.metaKey)) return;
+      var btn = ev.target && ev.target.closest ? ev.target.closest('#app-sidebar button[onclick*="switchTab("]') : null;
+      if (!btn) return;
+      var oc = btn.getAttribute('onclick') || '';
+      var m = oc.match(/switchTab\('([^']+)'\)/);
+      if (!m || !m[1]) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.open(location.origin + location.pathname + '#' + m[1], '_blank', 'noopener');
+    }, true);
 
-      listEl.innerHTML = workspaceOpenTabs.map(function (tabKey) {
-        var isActive = tabKey === cur;
-        var label = WORKSPACE_TAB_LABELS[tabKey] || tabKey;
-        var tabCls = isActive
-          ? 'bg-white text-blue-800 border-t-2 border-t-blue-700 border-x border-slate-200 font-bold shadow-xs'
-          : 'bg-slate-200/70 hover:bg-white/80 text-slate-600 hover:text-slate-900 border-t-2 border-t-transparent border-x border-transparent font-medium';
-        return '<div class="group flex items-center gap-1.5 px-3 py-1.5 rounded-t-lg text-xs cursor-pointer transition whitespace-nowrap flex-shrink-0 ' + tabCls + '" onclick="switchTab(\'' + tabKey + '\')">' +
-          '<span class="w-1.5 h-1.5 rounded-full ' + (isActive ? 'bg-blue-700' : 'bg-slate-400/70') + '"></span>' +
-          '<span>' + label + '</span>' +
-          (canClose
-            ? '<button type="button" onclick="event.stopPropagation(); closeWorkspaceTab(\'' + tabKey + '\')" title="Tutup Tab" class="ml-1 w-4 h-4 rounded hover:bg-slate-200 text-slate-400 hover:text-rose-600 flex items-center justify-center text-[12px] leading-none">&times;</button>'
-            : '') +
-        '</div>';
-      }).join('');
-    }
-
-    function closeWorkspaceTab(tabKey) {
-      if (workspaceOpenTabs.length <= 1) return;
-      var idx = workspaceOpenTabs.indexOf(tabKey);
-      if (idx === -1) return;
-      workspaceOpenTabs.splice(idx, 1);
-      saveWorkspaceTabs();
-      var cur = (typeof appState !== 'undefined' && appState.activeTab) || 'overview';
-      if (cur === tabKey) {
-        var nextTab = workspaceOpenTabs[Math.max(0, idx - 1)] || workspaceOpenTabs[0] || 'overview';
-        if (typeof switchTab === 'function') switchTab(nextTab);
-      } else {
-        renderDesktopMultiTabs(cur);
-      }
-    }
-
-    function closeOtherWorkspaceTabs() {
-      var cur = (typeof appState !== 'undefined' && appState.activeTab) || 'overview';
-      workspaceOpenTabs = [cur];
-      saveWorkspaceTabs();
-      renderDesktopMultiTabs(cur);
-    }
-
-    function openCurrentTabInNewWindow() {
-      var cur = (typeof appState !== 'undefined' && appState.activeTab) || 'overview';
-      var url = location.origin + location.pathname + '#' + cur;
-      window.open(url, '_blank', 'noopener');
-    }
+    document.addEventListener('auxclick', function (ev) {
+      if (ev.button !== 1) return;
+      var btn = ev.target && ev.target.closest ? ev.target.closest('#app-sidebar button[onclick*="switchTab("]') : null;
+      if (!btn) return;
+      var oc = btn.getAttribute('onclick') || '';
+      var m = oc.match(/switchTab\('([^']+)'\)/);
+      if (!m || !m[1]) return;
+      ev.preventDefault();
+      window.open(location.origin + location.pathname + '#' + m[1], '_blank', 'noopener');
+    }, true);
 
     // Auto-restore tab from URL hash when opening a new browser tab or refreshing
     window.addEventListener('hashchange', function () {
@@ -17647,14 +17591,18 @@
         switchTab(hTab);
       }
     });
-    setTimeout(function () {
+
+    var _hashRestoredOnce = false;
+    var _hashTimer = setInterval(function () {
+      if (_hashRestoredOnce) { clearInterval(_hashTimer); return; }
       var hTab = String(location.hash || '').replace(/^#/, '').trim();
       if (hTab && WORKSPACE_TAB_LABELS[hTab] && document.body && document.body.getAttribute('data-auth') === '1') {
+        _hashRestoredOnce = true;
+        clearInterval(_hashTimer);
         if (typeof switchTab === 'function') switchTab(hTab);
-      } else {
-        renderDesktopMultiTabs((typeof appState !== 'undefined' && appState.activeTab) || 'overview');
       }
-    }, 650);
+    }, 250);
+    setTimeout(function () { clearInterval(_hashTimer); }, 10000);
   </script>
 </body>
 
