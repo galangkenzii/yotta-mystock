@@ -1005,7 +1005,6 @@
   <!-- ============================================================== -->
   <!-- APP SHELL: LEFT SIDEBAR + TOPBAR + MAIN CONTENT -->
   <!-- ============================================================== -->
-  <div id="app-shell-layout" class="min-h-screen flex bg-slate-50">
   <div id="app-shell-layout" class="min-h-screen md:h-screen md:overflow-hidden flex bg-slate-50">
     <!-- LEFT VERTICAL SIDEBAR (DESKTOP ONLY) -->
     <aside id="app-sidebar"
@@ -1205,7 +1204,6 @@
     </aside>
 
     <!-- MAIN COLUMN: TOPBAR + CONTENT -->
-    <div id="app-main-col" class="flex-1 flex flex-col min-w-0">
     <div id="app-main-col" class="flex-1 flex flex-col min-w-0 md:h-screen md:overflow-hidden">
       <!-- TOPBAR (DESKTOP ONLY) -->
       <header id="app-topbar" class="hidden md:block sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
@@ -3266,32 +3264,6 @@
           <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Inbound</p>
           <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Inbound Purchase Order (PO)</h2>
           <p class="text-xs text-slate-500">Import PO Purchasing, Penerimaan Parsial Warehouse, Digital Signature &amp; Bukti PDF</p>
-    <section id="section-inbound" class="tab-section hidden space-y-4">
-      <!-- ==================== LIST VIEW ==================== -->
-      <div id="inb-list-view" class="space-y-3.5">
-        <!-- Header -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Inbound</p>
-            <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Inbound Purchase Order (PO)</h2>
-            <p class="text-xs text-slate-500">Import PO Purchasing, Penerimaan Parsial Warehouse, Digital Signature &amp; Bukti PDF</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-inb-import-po" onclick="openImportPoModal()"
-              class="hidden px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              Import PO
-            </button>
-            <button id="btn-inb-add-inbound" onclick="openInboundFormModal('')"
-              class="hidden px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-              </svg>
-              Tambah
-            </button>
-          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-inb-import-po" onclick="openImportPoModal()"
@@ -3308,37 +3280,6 @@
             </svg>
             + Tambah
           </button>
-
-        <!-- Compact Summary Strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-          <div class="bg-white rounded-xl border border-slate-200/80 px-4 py-2.5 shadow-xs flex items-center justify-between gap-2">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total PO</p>
-              <p class="text-[11px] text-slate-500">Referensi PO terdaftar</p>
-            </div>
-            <p id="inb-sum-total" class="text-xl font-black text-slate-900">0</p>
-          </div>
-          <div class="bg-white rounded-xl border border-amber-200/80 px-4 py-2.5 shadow-xs flex items-center justify-between gap-2">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Open</p>
-              <p class="text-[11px] text-slate-500">Belum ada penerimaan</p>
-            </div>
-            <p id="inb-sum-open" class="text-xl font-black text-amber-700">0</p>
-          </div>
-          <div class="bg-white rounded-xl border border-blue-200/80 px-4 py-2.5 shadow-xs flex items-center justify-between gap-2">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Partial</p>
-              <p class="text-[11px] text-slate-500">Diterima sebagian</p>
-            </div>
-            <p id="inb-sum-partial" class="text-xl font-black text-blue-700">0</p>
-          </div>
-          <div class="bg-white rounded-xl border border-emerald-200/80 px-4 py-2.5 shadow-xs flex items-center justify-between gap-2">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Completed</p>
-              <p class="text-[11px] text-slate-500">Terpenuhi penuh</p>
-            </div>
-            <p id="inb-sum-completed" class="text-xl font-black text-emerald-700">0</p>
-          </div>
         </div>
       </div>
 
@@ -3348,67 +3289,6 @@
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total PO</p>
           <p id="inb-sum-total" class="text-2xl font-black text-slate-900 mt-1">0</p>
           <p class="text-[11px] text-slate-500 mt-0.5">Referensi PO terdaftar</p>
-        <!-- Unified Card: Filter Toolbar + Table (Desktop) -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-          <!-- Filter Bar -->
-          <div class="px-3 sm:px-4 py-3 border-b border-slate-100 bg-white">
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
-                <input id="inb-filter-search" type="text" placeholder="Cari No. Ref / PO / Pemasok..."
-                  oninput="renderInboundSummaryAndTable()"
-                  class="w-full pl-3 pr-8 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">
-                <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
-              <input id="inb-filter-date" type="date" onchange="renderInboundSummaryAndTable()"
-                class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">
-              <select id="inb-filter-receive" onchange="renderInboundSummaryAndTable()"
-                class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">
-                <option value="">Semua Status Penerimaan</option>
-                <option value="Open">Open</option>
-                <option value="Partial">Partial</option>
-                <option value="Completed">Completed</option>
-              </select>
-              <select id="inb-filter-validation" onchange="renderInboundSummaryAndTable()"
-                class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">
-                <option value="">Semua Status Validasi</option>
-                <option value="Pending Validation">Pending Validation</option>
-                <option value="Validated">Validated</option>
-              </select>
-              <button onclick="resetInboundFilters()" title="Reset Filter"
-                class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold flex items-center gap-1 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Reset
-              </button>
-            </div>
-          </div>
-
-          <!-- Tabel Inbound (Desktop) -->
-          <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
-                  <th class="px-4 py-2.5 whitespace-nowrap">No. Referensi</th>
-                  <th class="px-3.5 py-2.5 whitespace-nowrap">Nomor Dokumen</th>
-                  <th class="px-3.5 py-2.5 whitespace-nowrap">Pemasok</th>
-                  <th class="px-3.5 py-2.5 whitespace-nowrap">Tanggal PO</th>
-                  <th class="px-3.5 py-2.5 whitespace-nowrap">Tanggal Inbound</th>
-                  <th class="px-3.5 py-2.5 text-right whitespace-nowrap">Total Qty PO</th>
-                  <th class="px-3.5 py-2.5 text-right whitespace-nowrap">Total Qty Diterima</th>
-                  <th class="px-3.5 py-2.5 text-right whitespace-nowrap">Outstanding</th>
-                  <th class="px-3.5 py-2.5 whitespace-nowrap">Status Penerimaan</th>
-                  <th class="px-3.5 py-2.5 whitespace-nowrap">Status Validasi</th>
-                  <th class="px-4 py-2.5 text-center whitespace-nowrap">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="inb-table-body" class="divide-y divide-slate-100">
-                <tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Memuat data Inbound...</td></tr>
-              </tbody>
-            </table>
-          </div>
         </div>
         <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs">
           <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Open</p>
@@ -3452,18 +3332,12 @@
             class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
             Reset Filter
           </button>
-        <!-- Mobile Card View Inbound (Smartphone Friendly) -->
-        <div id="inb-mobile-cards" class="md:hidden space-y-2.5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Memuat data Inbound...</div>
         </div>
       </div>
 
       <!-- Mobile Card View Inbound (Smartphone Friendly) -->
       <div id="inb-mobile-cards" class="md:hidden space-y-2.5">
         <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Memuat data Inbound...</div>
-      <!-- ==================== DETAIL VIEW (GAYA WMS DETAIL) ==================== -->
-      <div id="inb-detail-view" class="hidden space-y-4">
-        <div id="inb-detail-content"></div>
       </div>
 
       <!-- Tabel Inbound (Desktop) -->
@@ -13170,7 +13044,10 @@
       var listView = document.getElementById('inb-list-view');
       var detailView = document.getElementById('inb-detail-view');
       var container = document.getElementById('inb-detail-content');
-      if (!listView || !detailView || !container) return;
+      if (!listView || !detailView || !container) {
+        if (typeof openInboundFormModal === 'function') openInboundFormModal(poRef);
+        return;
+      }
 
       var po = (inboundState.poList || []).find(function (p) { return p.poRef === poRef; });
       if (!po) {
