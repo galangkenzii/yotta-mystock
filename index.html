@@ -784,6 +784,22 @@
         radial-gradient(circle at 5% 92%, rgba(10, 54, 126, 0.06) 0%, transparent 35%);
     }
 
+    @keyframes qbcLaserSweep {
+      0% { top: 8%; opacity: 0.9; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 8%; opacity: 0.9; }
+    }
+    .qbc-laser-line {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #ef4444 20%, #ff4d4f 50%, #ef4444 80%, transparent 100%);
+      box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.72);
+      border-radius: 999px;
+      animation: qbcLaserSweep 2.1s ease-in-out infinite;
+    }
+
     /* Print stylesheet for Barcode Label Sheet */
     @media print {
       body * { visibility: hidden !important; }
@@ -4095,33 +4111,62 @@
     </div>
   </div>
 
-  <!-- MODAL: QUICK CAMERA SCANNER OVERLAY (MOBILE OPERASIONAL — TANPA PINDAH MENU) -->
-  <div id="modal-quick-barcode-scanner" class="fixed inset-0 z-[120] bg-slate-950/95 hidden flex-col">
-    <div class="px-4 py-3 flex items-center justify-between bg-slate-900/95 border-b border-white/10 text-white flex-shrink-0">
-      <div class="min-w-0">
-        <h3 class="text-sm font-bold truncate">Scan Barcode / QR Code</h3>
-        <p class="text-[10px] text-sky-200">Arahkan kamera ke barcode produk atau lokasi rak</p>
+  <!-- MODAL: FULLSCREEN LIVE CAMERA BARCODE SCANNER (GAYA MODERN + LASER + TORCH + CONTINUOUS) -->
+  <div id="modal-quick-barcode-scanner" class="fixed inset-0 z-[120] bg-black hidden flex-col overflow-hidden">
+    <!-- Live Camera Feed (100% Fullscreen) -->
+    <video id="qbc-video" autoplay playsinline muted onclick="triggerQuickScannerFocus()" class="absolute inset-0 w-full h-full object-cover bg-black"></video>
+
+    <!-- Center Vignette & Laser Reticle -->
+    <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6">
+      <div class="relative w-full max-w-[340px] h-[165px] rounded-2xl border border-white/60 shadow-[0_0_0_9999px_rgba(0,0,0,0.52)]">
+        <span class="absolute -top-0.5 -left-0.5 w-7 h-7 border-t-[3.5px] border-l-[3.5px] border-sky-400 rounded-tl-xl"></span>
+        <span class="absolute -top-0.5 -right-0.5 w-7 h-7 border-t-[3.5px] border-r-[3.5px] border-sky-400 rounded-tr-xl"></span>
+        <span class="absolute -bottom-0.5 -left-0.5 w-7 h-7 border-b-[3.5px] border-l-[3.5px] border-sky-400 rounded-bl-xl"></span>
+        <span class="absolute -bottom-0.5 -right-0.5 w-7 h-7 border-b-[3.5px] border-r-[3.5px] border-sky-400 rounded-br-xl"></span>
+        <div class="qbc-laser-line"></div>
       </div>
-      <button type="button" onclick="closeQuickMobileBarcodeScan()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl font-bold flex items-center justify-center flex-shrink-0">&times;</button>
+      <button type="button" onclick="triggerQuickScannerFocus()" class="pointer-events-auto mt-5 px-4 py-1.5 rounded-full bg-black/55 backdrop-blur-md text-white text-xs font-semibold border border-white/15">Ketuk layar untuk fokus</button>
+      <p class="mt-2 text-[10px] font-bold tracking-widest uppercase text-white/55">G-CORE FAST SCANNER &bull; QR &amp; CODE 128</p>
+      <p id="qbc-cam-err" class="hidden mt-3 px-3 py-1.5 rounded-xl bg-rose-600/85 text-white text-xs font-semibold text-center max-w-xs"></p>
     </div>
-    <div class="flex-1 overflow-y-auto p-3 sm:p-4 flex flex-col gap-3">
-      <div id="qbc-camera-reader" class="w-full min-h-[260px] rounded-2xl overflow-hidden bg-black border border-white/15 flex items-center justify-center text-xs text-slate-300">
-        <span>Mempersiapkan kamera scanner...</span>
+
+    <!-- Top Floating Controls -->
+    <div class="relative z-10 px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+      <button type="button" onclick="closeQuickMobileBarcodeScan()" aria-label="Kembali" class="w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-95 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <button type="button" id="qbc-btn-continuous" onclick="toggleQuickScannerContinuous()" class="px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+        <span>&#8644;</span>
+        <span id="qbc-continuous-label">Continuous: OFF</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" id="qbc-btn-torch" onclick="toggleQuickScannerTorch()" aria-label="Senter" class="w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </button>
+        <button type="button" onclick="closeQuickMobileBarcodeScan()" aria-label="Tutup" class="w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-lg font-bold flex items-center justify-center active:scale-95 transition">&times;</button>
       </div>
+    </div>
+
+    <!-- Manual Input Drawer (optional toggle) -->
+    <div id="qbc-manual-drawer" class="hidden relative z-10 mx-4 mt-2 bg-slate-900/90 backdrop-blur-md border border-white/20 rounded-2xl p-3">
       <form onsubmit="handleQuickBarcodeManualSubmit(event)" class="flex gap-2">
-        <input id="qbc-manual-input" type="text" autocomplete="off" placeholder="Atau ketik SKU / ISBN / Kode Rak..."
-          class="flex-1 px-3 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs font-semibold focus:outline-none focus:border-sky-400">
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex-shrink-0">Cari</button>
+        <input id="qbc-manual-input" type="text" autocomplete="off" placeholder="Ketik SKU / ISBN / Kode Rak..."
+          class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-300 text-xs font-semibold focus:outline-none focus:border-sky-400">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Cari</button>
       </form>
-      <div id="qbc-result-card" class="hidden bg-white rounded-2xl p-3.5 shadow-xl text-slate-800 space-y-2.5"></div>
     </div>
-    <div class="px-4 py-3 bg-slate-900/95 border-t border-white/10 flex items-center justify-between gap-2 flex-shrink-0">
-      <button type="button" onclick="restartQuickMobileScanner()" class="flex-1 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">Scan Lagi</button>
-      <button type="button" onclick="closeQuickMobileBarcodeScan()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Tutup &amp; Kembali</button>
+
+    <!-- Result Sheet -->
+    <div id="qbc-result-card" class="hidden relative z-20 mx-3 mt-auto mb-2 bg-white rounded-2xl p-4 shadow-2xl text-slate-800 space-y-2.5 max-h-[52vh] overflow-y-auto"></div>
+
+    <!-- Bottom Floating Controls -->
+    <div class="relative z-10 px-4 pb-6 pt-2 mt-auto flex items-center justify-center gap-2.5" style="padding-bottom: calc(20px + var(--sab, 0px));">
+      <button type="button" onclick="toggleQuickManualDrawer()" class="px-4 py-3 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-xs font-bold active:scale-95 transition">Input Manual</button>
+      <button type="button" onclick="closeQuickMobileBarcodeScan()" class="px-6 py-3 rounded-full bg-black/65 backdrop-blur-md border border-white/25 text-white text-xs font-bold shadow-lg active:scale-95 transition">Tutup Pemindai</button>
     </div>
   </div>
 
-  <!-- MODAL: PREVIEW & PRINT LABEL BARCODE (Satuan / Massal) -->
+    <!-- MODAL: PREVIEW & PRINT LABEL BARCODE (Satuan / Massal) -->
   <div id="modal-barcode-print" class="fixed inset-0 z-[94] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[94vh] flex flex-col">
       <div class="bg-blue-800 text-white px-5 py-3.5 flex items-center justify-between flex-shrink-0">
@@ -16775,7 +16820,33 @@
       sel.innerHTML = opts;
     }
 
-    var qbcState = { scanner: null, lastCode: '', lastAt: 0 };
+    var qbcState = {
+      stream: null,
+      track: null,
+      detector: null,
+      running: false,
+      rafId: 0,
+      timerId: 0,
+      continuous: false,
+      torchOn: false,
+      lastCode: '',
+      lastAt: 0,
+      decoding: false
+    };
+
+    function playQuickScanBeep() {
+      try {
+        if (navigator.vibrate) navigator.vibrate(70);
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 1050;
+        gain.gain.value = 0.08;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(function () { osc.stop(); ctx.close(); }, 110);
+      } catch (e) {}
+    }
 
     function updateMobileScanFabVisibility() {
       var fab = document.getElementById('btn-mobile-scan-fab');
@@ -16795,42 +16866,125 @@
     }
     window.updateMobileScanFabVisibility = updateMobileScanFabVisibility;
     window.addEventListener('resize', updateMobileScanFabVisibility);
-    // Keep FAB synced when operational modals open/close
     setInterval(function () {
       if (window.innerWidth < 768) updateMobileScanFabVisibility();
     }, 600);
 
+    function toggleQuickScannerContinuous() {
+      qbcState.continuous = !qbcState.continuous;
+      var lbl = document.getElementById('qbc-continuous-label');
+      var btn = document.getElementById('qbc-btn-continuous');
+      if (lbl) lbl.textContent = 'Continuous: ' + (qbcState.continuous ? 'ON' : 'OFF');
+      if (btn) {
+        btn.className = qbcState.continuous
+          ? 'px-4 py-2 rounded-full bg-blue-600/90 backdrop-blur-md border border-sky-300 text-white text-xs font-bold flex items-center gap-1.5 active:scale-95 transition'
+          : 'px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-bold flex items-center gap-1.5 active:scale-95 transition';
+      }
+    }
+
+    function toggleQuickScannerTorch() {
+      if (!qbcState.track || !qbcState.track.applyConstraints) {
+        showToast('Flash/senter tidak didukung di perangkat ini.', 'info');
+        return;
+      }
+      qbcState.torchOn = !qbcState.torchOn;
+      qbcState.track.applyConstraints({ advanced: [{ torch: qbcState.torchOn }] }).catch(function () {
+        qbcState.torchOn = false;
+        showToast('Senter tidak tersedia pada kamera ini.', 'info');
+      });
+    }
+
+    function triggerQuickScannerFocus() {
+      if (!qbcState.track || !qbcState.track.applyConstraints) return;
+      qbcState.track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {});
+    }
+
+    function toggleQuickManualDrawer() {
+      var d = document.getElementById('qbc-manual-drawer');
+      if (!d) return;
+      d.classList.toggle('hidden');
+      if (!d.classList.contains('hidden')) {
+        var inp = document.getElementById('qbc-manual-input');
+        if (inp) setTimeout(function () { inp.focus(); }, 80);
+      }
+    }
+
     function openQuickMobileBarcodeScan() {
       var modal = document.getElementById('modal-quick-barcode-scanner');
       var resCard = document.getElementById('qbc-result-card');
+      var errEl = document.getElementById('qbc-cam-err');
+      var drw = document.getElementById('qbc-manual-drawer');
       if (resCard) { resCard.classList.add('hidden'); resCard.innerHTML = ''; }
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      if (drw) drw.classList.add('hidden');
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
       startQuickMobileScannerCamera();
     }
     window.openQuickMobileBarcodeScan = openQuickMobileBarcodeScan;
 
     function startQuickMobileScannerCamera() {
-      if (typeof Html5Qrcode === 'undefined') {
-        showToast('Library kamera scanner belum siap.', 'error');
+      if (qbcState.running) return;
+      var video = document.getElementById('qbc-video');
+      var errEl = document.getElementById('qbc-cam-err');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (errEl) { errEl.textContent = 'Browser tidak mendukung kamera langsung. Gunakan tombol Input Manual.'; errEl.classList.remove('hidden'); }
         return;
       }
-      if (!qbcState.scanner) qbcState.scanner = new Html5Qrcode('qbc-camera-reader');
-      if (qbcState.scanner.isScanning) return;
-      qbcState.scanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 250, height: 180 } },
-        function (decodedText) { lookupQuickMobileBarcode(decodedText, false); },
-        function () {}
-      ).catch(function () {
-        var box = document.getElementById('qbc-camera-reader');
-        if (box) box.innerHTML = '<div class="p-4 text-center text-xs text-rose-300">Izin kamera ditolak. Gunakan kolom input manual di bawah.</div>';
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      }).then(function (stream) {
+        qbcState.stream = stream;
+        qbcState.track = stream.getVideoTracks()[0] || null;
+        qbcState.running = true;
+        if (video) {
+          video.srcObject = stream;
+          video.setAttribute('playsinline', 'true');
+          video.muted = true;
+          var p = video.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+        if ('BarcodeDetector' in window) {
+          try {
+            qbcState.detector = new BarcodeDetector({
+              formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'itf']
+            });
+          } catch (e) {
+            qbcState.detector = new BarcodeDetector();
+          }
+        }
+        qbcState.timerId = setInterval(scanQuickVideoFrame, 190);
+      }).catch(function () {
+        if (errEl) { errEl.textContent = 'Izin kamera ditolak atau tidak tersedia. Klik Input Manual di bawah.'; errEl.classList.remove('hidden'); }
       });
     }
 
-    function stopQuickMobileScannerCamera() {
-      if (qbcState.scanner && qbcState.scanner.isScanning) {
-        qbcState.scanner.stop().catch(function () {});
+    function scanQuickVideoFrame() {
+      if (!qbcState.running || qbcState.decoding) return;
+      var video = document.getElementById('qbc-video');
+      if (!video || video.readyState < 2 || !video.videoWidth) return;
+      if (qbcState.detector) {
+        qbcState.decoding = true;
+        qbcState.detector.detect(video).then(function (codes) {
+          qbcState.decoding = false;
+          if (codes && codes.length > 0 && codes[0].rawValue) {
+            lookupQuickMobileBarcode(codes[0].rawValue, false);
+          }
+        }).catch(function () { qbcState.decoding = false; });
       }
+    }
+
+    function stopQuickMobileScannerCamera() {
+      qbcState.running = false;
+      if (qbcState.timerId) { clearInterval(qbcState.timerId); qbcState.timerId = 0; }
+      if (qbcState.stream) {
+        qbcState.stream.getTracks().forEach(function (t) { t.stop(); });
+        qbcState.stream = null;
+      }
+      qbcState.track = null;
+      qbcState.torchOn = false;
+      var video = document.getElementById('qbc-video');
+      if (video) video.srcObject = null;
     }
 
     function restartQuickMobileScanner() {
@@ -16838,7 +16992,7 @@
       qbcState.lastAt = 0;
       var resCard = document.getElementById('qbc-result-card');
       if (resCard) { resCard.classList.add('hidden'); resCard.innerHTML = ''; }
-      startQuickMobileScannerCamera();
+      if (!qbcState.running) startQuickMobileScannerCamera();
     }
 
     function closeQuickMobileBarcodeScan() {
@@ -16863,16 +17017,20 @@
       if (!force && code === qbcState.lastCode && (now - qbcState.lastAt) < 2000) return;
       qbcState.lastCode = code;
       qbcState.lastAt = now;
+      playQuickScanBeep();
       google.script.run
         .withSuccessHandler(function (res) {
           var card = document.getElementById('qbc-result-card');
           if (!card) return;
           if (!res || !res.success) {
-            card.innerHTML = '<div class="text-xs font-bold text-rose-600">✗ ' + bcEsc((res && res.message) || 'Barcode tidak ditemukan.') + '</div>';
+            card.innerHTML = '<div class="flex items-center justify-between"><span class="text-xs font-bold text-rose-600">✗ ' + bcEsc((res && res.message) || 'Barcode tidak ditemukan.') + '</span><button type="button" onclick="restartQuickMobileScanner()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold">Scan Lagi</button></div>';
             card.classList.remove('hidden');
             return;
           }
-          stopQuickMobileScannerCamera();
+          if (!qbcState.continuous) {
+            stopQuickMobileScannerCamera();
+          }
+          var actionRow = '<div class="flex gap-2 pt-1"><button type="button" onclick="restartQuickMobileScanner()" class="flex-1 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold">Scan Lagi</button><button type="button" onclick="closeQuickMobileBarcodeScan()" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button></div>';
           if (res.type === 'location') {
             var loc = res.location;
             var pItems = (loc.products || []).slice(0, 6).map(function (p) {
@@ -16880,7 +17038,7 @@
             }).join('');
             card.innerHTML = '<div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">LOKASI RAK</span><span class="text-xs font-black text-blue-800">' + bcEsc(loc.code) + '</span></div>' +
               '<div class="text-[11px] text-slate-600">' + bcEsc(loc.warehouse) + ' &bull; Area ' + bcEsc(loc.area) + ' &bull; Rak ' + bcEsc(loc.rackNumber) + '</div>' +
-              '<div>' + (pItems || '<div class="text-[11px] text-slate-400">Belum ada produk tersimpan.</div>') + '</div>';
+              '<div>' + (pItems || '<div class="text-[11px] text-slate-400">Belum ada produk tersimpan.</div>') + '</div>' + actionRow;
           } else {
             var p = res.product;
             card.innerHTML = '<div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">PRODUK</span><span class="text-[11px] font-bold text-emerald-700">' + bcEsc(p.status) + '</span></div>' +
@@ -16889,14 +17047,14 @@
                 '<div class="p-2 rounded-lg bg-blue-50"><div class="text-[9px] text-blue-600 font-bold uppercase">Ready Stock</div><div class="font-black text-blue-900">' + p.readyStock + ' ' + bcEsc(p.satuan) + '</div></div>' +
                 '<div class="p-2 rounded-lg bg-amber-50"><div class="text-[9px] text-amber-600 font-bold uppercase">Allocated</div><div class="font-black text-amber-900">' + p.allocatedStock + ' ' + bcEsc(p.satuan) + '</div></div>' +
               '</div>' +
-              '<div class="text-[11px] text-slate-700">Lokasi: <strong>' + bcEsc(p.lokasiRak || 'Belum Diatur') + '</strong> (' + bcEsc(p.lokasiWarehouse) + ')</div>';
+              '<div class="text-[11px] text-slate-700">Lokasi: <strong>' + bcEsc(p.lokasiRak || 'Belum Diatur') + '</strong> (' + bcEsc(p.lokasiWarehouse) + ')</div>' + actionRow;
           }
           card.classList.remove('hidden');
         })
         .lookupBarcodeScan(appState.sessionToken, code);
     }
 
-    function startBarcodeCameraScan() {
+        function startBarcodeCameraScan() {
       if (typeof Html5Qrcode === 'undefined') {
         showToast('Library kamera scanner belum siap. Coba muat ulang halaman.', 'error');
         return;
