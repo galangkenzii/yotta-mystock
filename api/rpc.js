@@ -8,6 +8,7 @@ const ops = require("../lib/wms-ops");
 const wmap = require("../lib/wms-map");
 const inb = require("../lib/wms-inbound");
 const rw = require("../lib/wms-return-waste");
+const bcm = require("../lib/wms-barcode");
 
 const ALLOWED_RPC = {
   // Auth, RBAC & User Management
@@ -68,7 +69,12 @@ const ALLOWED_RPC = {
   saveWarehouseWaste: rw.saveWarehouseWaste,
   getReturnWasteMonitoringData: rw.getReturnWasteMonitoringData,
   getRwNotifications: rw.getRwNotifications,
-  markRwNotificationRead: rw.markRwNotificationRead
+  markRwNotificationRead: rw.markRwNotificationRead,
+
+  // Barcode Management (Optional Feature - Generate/Print RBAC Admin & Supervisor)
+  getBarcodeManagementData: bcm.getBarcodeManagementData,
+  lookupBarcodeScan: bcm.lookupBarcodeScan,
+  saveProductBarcodeMeta: bcm.saveProductBarcodeMeta
 };
 
 module.exports = async function handler(req, res) {

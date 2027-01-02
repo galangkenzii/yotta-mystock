@@ -20,6 +20,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Library SheetJS (xlsx-js-style) untuk Import & Export Excel Berdesain (.xlsx) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <!-- Barcode Management (Optional): Linear 1D (Code 128), QR Code 2D, Camera Scanner -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <script>
     tailwind.config = {
       theme: {
@@ -474,6 +478,55 @@
           return { success: true, message: '[DEMO] Inbound tersimpan di sandbox (' + recSt + ' / ' + valSt + ').' };
         }
 
+        if (fnName === 'getBarcodeManagementData') {
+          var bcProds = (st.barangList || []).map(function (b) {
+            var rak = String(b.lokasiRak || '').trim();
+            var parts = rak.split('-').filter(Boolean);
+            var wh = parts.length >= 4 ? parts[0].toUpperCase() : 'Gudang Pusat';
+            var area = parts.length >= 4 ? parts[1].toUpperCase() : (rak || '-');
+            var rNum = parts.length >= 4 ? parts[2] : '-';
+            var lvl = parts.length >= 4 ? parts.slice(3).join('-') : '-';
+            var isbn = String(b.isbn || '').trim();
+            return {
+              kodeBarang: b.kodeBarang, namaBarang: b.namaBarang, isbn: isbn,
+              barcodeCode: String(b.barcodeCode || '').trim() || isbn || b.kodeBarang,
+              kategori: b.kategori || 'Umum', satuan: b.satuan || 'Pcs',
+              lokasiRak: rak, lokasiWarehouse: wh, areaZona: area, nomorRak: rNum, tingkat: lvl,
+              readyStock: Number(b.stokPusat || 0), allocatedStock: 0, status: b.status || 'Aktif'
+            };
+          });
+          var bcLocMap = {};
+          bcProds.forEach(function (p) {
+            if (!p.lokasiRak) return;
+            var k = p.lokasiRak.toUpperCase();
+            if (!bcLocMap[k]) bcLocMap[k] = { code: p.lokasiRak, warehouse: p.lokasiWarehouse, area: p.areaZona, rackNumber: p.nomorRak, level: p.tingkat, productCount: 0, products: [] };
+            bcLocMap[k].productCount++;
+            bcLocMap[k].products.push(p);
+          });
+          return { success: true, canManageBarcode: true, role: 'Demo', products: bcProds, locations: Object.values(bcLocMap) };
+        }
+
+        if (fnName === 'lookupBarcodeScan') {
+          var raw = String(args[1] || '').trim();
+          var cln = raw.replace(/^(LOC:|RACK:|SKU:|ISBN:)/i, '').trim().toUpperCase();
+          var catRes = window.handleDemoSandboxRpc('getBarcodeManagementData', [args[0]]);
+          var mLoc = (catRes.locations || []).find(function (l) { return l.code.toUpperCase() === cln; });
+          if (mLoc) return { success: true, type: 'location', scannedCode: raw, location: mLoc };
+          var mProd = (catRes.products || []).find(function (p) { return p.barcodeCode.toUpperCase() === cln || p.kodeBarang.toUpperCase() === cln || (p.isbn && p.isbn.toUpperCase() === cln); });
+          if (mProd) return { success: true, type: 'product', scannedCode: raw, product: mProd };
+          return { success: false, notFound: true, scannedCode: raw, message: '[DEMO] Kode [' + cln + '] tidak ditemukan.' };
+        }
+
+        if (fnName === 'saveProductBarcodeMeta') {
+          var bp = args[1] || {};
+          var bTarget = (st.barangList || []).find(function (b) { return String(b.kodeBarang).toUpperCase() === String(bp.kodeBarang || '').toUpperCase(); });
+          if (!bTarget) return { success: false, message: '[DEMO] Produk tidak ditemukan.' };
+          bTarget.isbn = String(bp.isbn || '').trim();
+          bTarget.barcodeCode = String(bp.barcodeCode || '').trim();
+          saveState(st);
+          return { success: true, message: '[DEMO] Barcode produk diperbarui.' };
+        }
+
         if (fnName === 'getWarehouseMapData') {
           return {
             success: true,
@@ -728,6 +781,22 @@
       background-image:
         radial-gradient(circle at 95% 8%, rgba(31, 162, 255, 0.08) 0%, transparent 32%),
         radial-gradient(circle at 5% 92%, rgba(10, 54, 126, 0.06) 0%, transparent 35%);
+    }
+
+    /* Print stylesheet for Barcode Label Sheet */
+    @media print {
+      body * { visibility: hidden !important; }
+      #barcode-print-sheet, #barcode-print-sheet * { visibility: visible !important; }
+      #barcode-print-sheet {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        z-index: 999999 !important;
+      }
+      .bc-label-card { break-inside: avoid; page-break-inside: avoid; border: 1px dashed #cbd5e1 !important; }
     }
 
     body[data-auth="1"] #auth-login-screen,
@@ -1381,6 +1450,15 @@
                 </svg>
                 <span class="sidebar-label truncate">Analisis Stok &amp; ROP</span>
               </button>
+
+              <button onclick="switchTab('barcode')" id="snav-barcode"
+                class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium">
+                <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                </svg>
+                <span class="sidebar-label truncate">Barcode Management</span>
+              </button>
             </div>
           </div>
 
@@ -1908,6 +1986,8 @@
         class="mob-dtab px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold flex-shrink-0">Analisis</button>
       <button onclick="switchTab('picking')"
         class="mob-dtab px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold flex-shrink-0">Operasional</button>
+      <button onclick="switchTab('barcode')"
+        class="mob-dtab px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold flex-shrink-0">Barcode</button>
     </div>
 
     <!-- ============================================================== -->
@@ -3821,6 +3901,141 @@
     <!-- ============================================================== -->
     <!-- TAB LAPORAN: REPORT CENTER (8 MODUL + UNDUH EXCEL .XLSX) -->
     <!-- ============================================================== -->
+    <!-- ============================================================== -->
+    <!-- TAB BARCODE MANAGEMENT (OPSIONAL: SCAN, GENERATE & PRINT) -->
+    <!-- ============================================================== -->
+    <section id="section-barcode" class="tab-section hidden space-y-4 sm:space-y-5">
+      <!-- Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Inventory / Barcode Management</p>
+            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">Opsional</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight mt-0.5">Barcode Management</h2>
+          <p class="text-xs text-slate-500">Scan QR Code (2D) &amp; Linear Barcode (1D Code 128), identifikasi SKU/ISBN &amp; lokasi rak, serta cetak label.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="bc-tab-btn-scan" onclick="switchBarcodeSubTab('scan')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition">Scan Barcode</button>
+          <button id="bc-tab-btn-produk" onclick="switchBarcodeSubTab('produk')" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">Barcode Produk</button>
+          <button id="bc-tab-btn-lokasi" onclick="switchBarcodeSubTab('lokasi')" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">Barcode Lokasi Rak</button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: SCAN BARCODE (Tersedia untuk semua user operasional) -->
+      <div id="bc-panel-scan" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Kiri: Kamera + Input USB Scanner / Manual -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Pemindai Barcode &amp; QR Code</h3>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-bc-start-cam" onclick="startBarcodeCameraScan()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition">Aktifkan Kamera</button>
+              <button type="button" id="btn-bc-stop-cam" onclick="stopBarcodeCameraScan()" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Matikan</button>
+            </div>
+          </div>
+          <div id="bc-camera-reader" class="w-full min-h-[220px] rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden text-xs text-slate-400">
+            <span>Klik <strong>Aktifkan Kamera</strong> untuk memindai QR Code / Linear Barcode</span>
+          </div>
+          <div class="space-y-1.5 pt-1 border-t border-slate-100">
+            <label class="block text-[11px] font-bold text-slate-700">Scanner USB / Bluetooth atau Input Manual</label>
+            <form onsubmit="handleManualBarcodeSubmit(event)" class="flex gap-2">
+              <input id="bc-scan-input" type="text" autocomplete="off" placeholder="Arahkan scanner / ketik SKU, ISBN, atau Kode Rak..."
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold flex-shrink-0">Cari</button>
+            </form>
+            <p class="text-[10px] text-slate-400">Fitur ini opsional dan tidak mengubah stok otomatis. Mendukung QR Code &amp; Code 128.</p>
+          </div>
+          <div id="bc-scan-status" class="hidden px-3 py-2 rounded-xl text-xs font-semibold"></div>
+        </div>
+
+        <!-- Kanan: Hasil Identifikasi Real-Time -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col">
+          <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-900">Hasil Pemindaian</h3>
+            <span id="bc-result-type-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold"></span>
+          </div>
+          <div id="bc-scan-result-body" class="flex-1 flex items-center justify-center py-10 text-center text-xs text-slate-400">
+            Belum ada barcode yang dipindai. Hasil identifikasi produk (11 info) atau lokasi rak akan muncul di sini.
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: BARCODE PRODUK (Admin & Supervisor Only) -->
+      <div id="bc-panel-produk" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+            <input id="bc-prod-search" type="text" oninput="renderBarcodeProductsTable()" placeholder="Cari SKU, Nama Produk, ISBN, Barcode..."
+              class="flex-1 min-w-[200px] max-w-xs px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+            <select id="bc-prod-format" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold text-slate-700">
+              <option value="CODE128">Format: Linear 1D (Code 128)</option>
+              <option value="QR">Format: 2D QR Code</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openBulkPrintProductsModal()" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-xs transition">Cetak Massal Terpilih</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                <tr>
+                  <th class="px-3 py-2.5 w-10 text-center"><input type="checkbox" onchange="toggleSelectAllBarcodeProds(this.checked)" class="w-4 h-4 rounded border-slate-300 text-blue-600"></th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">SKU</th>
+                  <th class="px-3 py-2.5">Nama Produk</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">ISBN</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">Barcode Aktif</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">Lokasi Rak</th>
+                  <th class="px-3 py-2.5 text-right whitespace-nowrap">Ready</th>
+                  <th class="px-3 py-2.5 text-center whitespace-nowrap">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bc-prod-table-body" class="divide-y divide-slate-100">
+                <tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Memuat data produk...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: BARCODE LOKASI RAK (Admin & Supervisor Only) -->
+      <div id="bc-panel-lokasi" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+            <input id="bc-loc-search" type="text" oninput="renderBarcodeLocationsTable()" placeholder="Cari kode lokasi / rak..."
+              class="min-w-[180px] max-w-xs px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+            <select id="bc-loc-filter-area" onchange="renderBarcodeLocationsTable()" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+              <option value="">Semua Area / Zona</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openBulkPrintLocationsModal()" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-xs transition">Cetak Massal Lokasi</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                <tr>
+                  <th class="px-3 py-2.5 w-10 text-center"><input type="checkbox" onchange="toggleSelectAllBarcodeLocs(this.checked)" class="w-4 h-4 rounded border-slate-300 text-blue-600"></th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">Kode Lokasi Rak</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">Warehouse</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">Area / Zona</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">Rak</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">Tingkat</th>
+                  <th class="px-3 py-2.5 text-center whitespace-nowrap">Jumlah SKU</th>
+                  <th class="px-3 py-2.5 text-center whitespace-nowrap">Aksi (1D Code 128)</th>
+                </tr>
+              </thead>
+              <tbody id="bc-loc-table-body" class="divide-y divide-slate-100">
+                <tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Memuat data lokasi rak...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="section-laporan" class="tab-section hidden space-y-4 sm:space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -3850,6 +4065,82 @@
   </main>
     </div><!-- end #app-main-col -->
   </div><!-- end #app-shell-layout -->
+
+  <!-- MODAL: EDIT ISBN & KODE BARCODE PRODUK (Admin & Supervisor) -->
+  <div id="modal-barcode-edit-meta" class="fixed inset-0 z-[92] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-blue-800 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Pengaturan Barcode Produk</h3>
+          <p id="bc-edit-prod-label" class="text-[11px] text-blue-100">-</p>
+        </div>
+        <button onclick="closeEditBarcodeMetaModal()" class="text-blue-200 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="bc-edit-sku">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">ISBN (Opsional, untuk produk buku)</label>
+          <input id="bc-edit-isbn" type="text" placeholder="Contoh: 9786020332956" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Kode Barcode Kustom (Kosongkan untuk pakai SKU/ISBN)</label>
+          <input id="bc-edit-code" type="text" placeholder="Otomatis mengikuti ISBN / SKU" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+        </div>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeEditBarcodeMetaModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">Batal</button>
+        <button onclick="saveBarcodeMetaForm()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">Simpan Barcode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PREVIEW & PRINT LABEL BARCODE (Satuan / Massal) -->
+  <div id="modal-barcode-print" class="fixed inset-0 z-[94] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[94vh] flex flex-col">
+      <div class="bg-blue-800 text-white px-5 py-3.5 flex items-center justify-between flex-shrink-0">
+        <div>
+          <h3 id="bc-print-title" class="font-bold text-sm sm:text-base">Preview &amp; Cetak Label Barcode</h3>
+          <p class="text-[11px] text-blue-100">Atur ukuran label, jumlah salinan, kolom halaman, dan margin sebelum mencetak</p>
+        </div>
+        <button onclick="closeBarcodePrintModal()" class="text-blue-200 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-end gap-3 text-xs flex-shrink-0">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ukuran Label</label>
+          <select id="bc-print-size" onchange="renderBarcodePrintPreview()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+            <option value="sm">Kecil (50 x 30 mm)</option>
+            <option value="md" selected>Sedang (70 x 40 mm)</option>
+            <option value="lg">Besar (100 x 50 mm)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Jumlah / Item</label>
+          <input id="bc-print-copies" type="number" min="1" max="50" value="1" onchange="renderBarcodePrintPreview()" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-center font-bold">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kolom / Halaman</label>
+          <select id="bc-print-cols" onchange="renderBarcodePrintPreview()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+            <option value="1">1 Kolom (Thermal)</option>
+            <option value="2">2 Kolom</option>
+            <option value="3" selected>3 Kolom (A4)</option>
+            <option value="4">4 Kolom (A4)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Margin (mm)</label>
+          <input id="bc-print-margin" type="number" min="0" max="25" value="8" onchange="renderBarcodePrintPreview()" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-center">
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+            <span>&#128424;</span> Print Label
+          </button>
+        </div>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 bg-slate-100">
+        <div id="barcode-print-sheet" class="bg-white rounded-xl border border-slate-200 p-4 mx-auto"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: IMPORT PO (PURCHASING / ADMIN) -->
   <div id="modal-import-po" class="fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
@@ -6098,6 +6389,9 @@
       if (appState.activeTab === 'picking' && tabName !== 'picking') {
         if (typeof stopPickingLiveTracking === 'function') stopPickingLiveTracking(operationalState.currentOrder || '');
       }
+      if (appState.activeTab === 'barcode' && tabName !== 'barcode') {
+        if (typeof stopBarcodeCameraScan === 'function') stopBarcodeCameraScan();
+      }
       appState.activeTab = tabName;
 
       document.querySelectorAll('.sidebar-nav-item, .sidebar-sub-item').forEach(btn => {
@@ -6111,6 +6405,7 @@
         inbound: window._activeSidebarSubId || 'snav-inbound',
         picking: window._activeSidebarSubId || 'snav-picking',
         transaksi: window._activeSidebarSubId || ((window._activeOperationalTrxKind === 'Waste') ? 'snav-waste' : (window._activeOperationalTrxKind === 'Return' ? 'snav-return' : 'snav-sub-lap-outbound')),
+        barcode: 'snav-barcode',
         laporan: 'snav-btn-laporan',
         analisis: window._activeSidebarSubId || 'snav-analisis',
         cyclecount: window._activeSidebarSubId || 'snav-cyclecount',
@@ -6129,6 +6424,7 @@
         inbound: 'Operasional / Inbound',
         picking: 'Operasional / Outbound',
         transaksi: window._activeOperationalTrxKind ? ('Operasional / ' + window._activeOperationalTrxKind) : 'Sistem / Laporan / Transaksi',
+        barcode: 'Inventory / Barcode Management',
         laporan: 'Sistem / Laporan',
         analisis: 'Inventory / Analisis Stok & ROP',
         cyclecount: 'Inventory / Cycle Count',
@@ -6168,6 +6464,7 @@
       else if (tabName === 'warehousemap') loadWarehouseMapData();
       else if (tabName === 'return' || tabName === 'waste') loadReturnWasteMonitoring();
       else if (tabName === 'inbound') loadInboundDashboard();
+      else if (tabName === 'barcode') loadBarcodeManagementData();
       else if (tabName === 'laporan') renderReportCenter();
       else if (tabName === 'master') renderMasterTable();
       else if (tabName === 'transaksi') renderTransaksiTable();
@@ -12091,6 +12388,7 @@
         var trxPerm = perms['transaksi'];
         return Boolean(trxPerm && trxPerm[actionKey || 'view']);
       }
+      if (menuKey === 'barcode') return Boolean(u);
       if (menuKey === 'laporan') {
         return ['transaksi', 'master', 'analisis', 'inbound', 'picking', 'cyclecount'].some(function (k) {
           return perms[k] && Boolean(perms[k].view);
@@ -16333,6 +16631,409 @@
     </div>
   </div>
 
+  <script>
+    // =========================================================================
+    // BARCODE MANAGEMENT (OPTIONAL): SCAN, GENERATE, PREVIEW & PRINT
+    // =========================================================================
+    var barcodeState = {
+      loaded: false,
+      canManage: false,
+      products: [],
+      locations: [],
+      selectedProds: {},
+      selectedLocs: {},
+      scanner: null,
+      lastScanCode: '',
+      lastScanAt: 0,
+      printItems: []
+    };
+
+    function bcEsc(s) {
+      return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function switchBarcodeSubTab(tab) {
+      if ((tab === 'produk' || tab === 'lokasi') && !barcodeState.canManage) {
+        showToast('Akses ditolak: Generate & Print Barcode hanya untuk Admin dan Supervisor.', 'error');
+        tab = 'scan';
+      }
+      if (tab !== 'scan') stopBarcodeCameraScan();
+      ['scan', 'produk', 'lokasi'].forEach(function (k) {
+        var panel = document.getElementById('bc-panel-' + k);
+        var btn = document.getElementById('bc-tab-btn-' + k);
+        if (panel) panel.classList.toggle('hidden', k !== tab);
+        if (btn) {
+          btn.className = (k === tab)
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition';
+          if ((k === 'produk' || k === 'lokasi') && !barcodeState.canManage) btn.classList.add('hidden');
+        }
+      });
+      if (tab === 'scan') {
+        var inp = document.getElementById('bc-scan-input');
+        if (inp) setTimeout(function () { inp.focus(); }, 100);
+      }
+    }
+
+    function loadBarcodeManagementData() {
+      if (!appState.sessionToken) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) {
+            showToast((res && res.message) || 'Gagal memuat data Barcode Management.', 'error');
+            return;
+          }
+          barcodeState.loaded = true;
+          barcodeState.canManage = Boolean(res.canManageBarcode);
+          barcodeState.products = res.products || [];
+          barcodeState.locations = res.locations || [];
+
+          var bProd = document.getElementById('bc-tab-btn-produk');
+          var bLoc = document.getElementById('bc-tab-btn-lokasi');
+          if (bProd) bProd.classList.toggle('hidden', !barcodeState.canManage);
+          if (bLoc) bLoc.classList.toggle('hidden', !barcodeState.canManage);
+
+          populateBarcodeAreaFilter();
+          renderBarcodeProductsTable();
+          renderBarcodeLocationsTable();
+          if (!barcodeState.canManage) switchBarcodeSubTab('scan');
+        })
+        .withFailureHandler(function (err) {
+          showToast('Error Barcode: ' + (err && err.message ? err.message : err), 'error');
+        })
+        .getBarcodeManagementData(appState.sessionToken);
+    }
+
+    function populateBarcodeAreaFilter() {
+      var sel = document.getElementById('bc-loc-filter-area');
+      if (!sel) return;
+      var seen = {};
+      var opts = '<option value="">Semua Area / Zona</option>';
+      (barcodeState.locations || []).forEach(function (l) {
+        var a = String(l.area || '').trim();
+        if (a && !seen[a]) {
+          seen[a] = true;
+          opts += '<option value="' + bcEsc(a) + '">Area: ' + bcEsc(a) + '</option>';
+        }
+      });
+      sel.innerHTML = opts;
+    }
+
+    function startBarcodeCameraScan() {
+      if (typeof Html5Qrcode === 'undefined') {
+        showToast('Library kamera scanner belum siap. Coba muat ulang halaman.', 'error');
+        return;
+      }
+      var readerEl = document.getElementById('bc-camera-reader');
+      if (!readerEl) return;
+      if (!barcodeState.scanner) barcodeState.scanner = new Html5Qrcode('bc-camera-reader');
+      document.getElementById('btn-bc-start-cam').classList.add('hidden');
+      document.getElementById('btn-bc-stop-cam').classList.remove('hidden');
+      barcodeState.scanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 240, height: 180 } },
+        function (decodedText) { processScannedBarcode(decodedText); },
+        function () {}
+      ).catch(function () {
+        document.getElementById('btn-bc-start-cam').classList.remove('hidden');
+        document.getElementById('btn-bc-stop-cam').classList.add('hidden');
+        showToast('Tidak dapat mengakses kamera. Gunakan input manual atau scanner USB/Bluetooth.', 'error');
+      });
+    }
+
+    function stopBarcodeCameraScan() {
+      var s = barcodeState.scanner;
+      var bStart = document.getElementById('btn-bc-start-cam');
+      var bStop = document.getElementById('btn-bc-stop-cam');
+      if (bStart) bStart.classList.remove('hidden');
+      if (bStop) bStop.classList.add('hidden');
+      if (s && s.isScanning) {
+        s.stop().catch(function () {});
+      }
+    }
+
+    function handleManualBarcodeSubmit(e) {
+      e.preventDefault();
+      var inp = document.getElementById('bc-scan-input');
+      var code = inp ? inp.value.trim() : '';
+      if (!code) return;
+      processScannedBarcode(code, true);
+      inp.value = '';
+      inp.focus();
+    }
+
+    function processScannedBarcode(rawCode, forceBypassCooldown) {
+      var code = String(rawCode || '').trim();
+      if (!code) return;
+      var now = Date.now();
+      if (!forceBypassCooldown && code === barcodeState.lastScanCode && (now - barcodeState.lastScanAt) < 2000) return;
+      barcodeState.lastScanCode = code;
+      barcodeState.lastScanAt = now;
+
+      var stBox = document.getElementById('bc-scan-status');
+      google.script.run
+        .withSuccessHandler(function (res) {
+          var body = document.getElementById('bc-scan-result-body');
+          var badge = document.getElementById('bc-result-type-badge');
+          if (!res || !res.success) {
+            if (stBox) {
+              stBox.className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700';
+              stBox.textContent = '✗ ' + ((res && res.message) || 'Barcode tidak terdaftar di database.');
+              stBox.classList.remove('hidden');
+            }
+            if (badge) badge.classList.add('hidden');
+            if (body) body.innerHTML = '<div class="py-10 text-center text-xs text-rose-600 font-semibold">' + bcEsc((res && res.message) || 'Produk/Lokasi tidak ditemukan.') + '</div>';
+            showToast((res && res.message) || 'Barcode tidak ditemukan.', 'error');
+            return;
+          }
+          if (stBox) {
+            stBox.className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700';
+            stBox.textContent = '✓ Berhasil dipindai: ' + code;
+            stBox.classList.remove('hidden');
+          }
+          if (res.type === 'location') {
+            var loc = res.location;
+            if (badge) {
+              badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+              badge.textContent = 'LOKASI RAK';
+              badge.classList.remove('hidden');
+            }
+            var pList = (loc.products || []).map(function (p) {
+              return '<tr class="hover:bg-slate-50"><td class="px-3 py-2 font-bold text-slate-800">' + bcEsc(p.kodeBarang) + '</td><td class="px-3 py-2">' + bcEsc(p.namaBarang) + '</td><td class="px-3 py-2 text-right font-bold text-blue-700">' + p.readyStock + ' ' + bcEsc(p.satuan) + '</td></tr>';
+            }).join('');
+            if (body) body.innerHTML = '<div class="w-full text-left space-y-3">' +
+              '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">' +
+                '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-400 font-bold uppercase">Kode Lokasi</div><div class="font-black text-blue-800 mt-0.5">' + bcEsc(loc.code) + '</div></div>' +
+                '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-400 font-bold uppercase">Warehouse</div><div class="font-bold text-slate-800 mt-0.5">' + bcEsc(loc.warehouse) + '</div></div>' +
+                '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-400 font-bold uppercase">Area / Rak</div><div class="font-bold text-slate-800 mt-0.5">' + bcEsc(loc.area) + ' / ' + bcEsc(loc.rackNumber) + '</div></div>' +
+                '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-400 font-bold uppercase">Tingkat</div><div class="font-bold text-slate-800 mt-0.5">' + bcEsc(loc.level) + '</div></div>' +
+              '</div>' +
+              '<div class="border border-slate-200 rounded-xl overflow-hidden"><div class="px-3 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-700">Daftar Produk Tersimpan (' + (loc.products || []).length + ' SKU)</div>' +
+                '<table class="w-full text-xs"><tbody class="divide-y divide-slate-100">' + (pList || '<tr><td class="p-4 text-center text-slate-400">Belum ada produk di lokasi ini.</td></tr>') + '</tbody></table>' +
+              '</div></div>';
+          } else {
+            var p = res.product;
+            if (badge) {
+              badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200';
+              badge.textContent = 'PRODUK';
+              badge.classList.remove('hidden');
+            }
+            if (body) body.innerHTML = '<div class="w-full text-left space-y-3">' +
+              '<div><h4 class="text-base font-black text-slate-900">' + bcEsc(p.namaBarang) + '</h4><p class="text-xs text-slate-500">' + bcEsc(p.kategori) + ' &bull; ' + bcEsc(p.satuan) + '</p></div>' +
+              '<dl class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"><dt class="text-slate-500">SKU</dt><dd class="font-bold text-slate-900">' + bcEsc(p.kodeBarang) + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"><dt class="text-slate-500">ISBN</dt><dd class="font-bold text-slate-900">' + bcEsc(p.isbn || '-') + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"><dt class="text-slate-500">Barcode</dt><dd class="font-bold text-blue-700">' + bcEsc(p.barcodeCode) + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"><dt class="text-slate-500">Kategori</dt><dd class="font-semibold text-slate-800">' + bcEsc(p.kategori) + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"><dt class="text-slate-500">Lokasi Warehouse</dt><dd class="font-semibold text-slate-800">' + bcEsc(p.lokasiWarehouse) + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"><dt class="text-slate-500">Area / Zona</dt><dd class="font-semibold text-slate-800">' + bcEsc(p.areaZona) + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"><dt class="text-slate-500">Nomor Rak / Tingkat</dt><dd class="font-bold text-slate-900">' + bcEsc(p.lokasiRak || 'Belum Diatur') + (p.tingkat && p.tingkat !== '-' ? ' (Lt ' + bcEsc(p.tingkat) + ')' : '') + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200"><dt class="text-slate-500">Status Produk</dt><dd class="font-bold text-emerald-700">' + bcEsc(p.status) + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-blue-50 border border-blue-200"><dt class="text-blue-700 font-semibold">Ready Stock</dt><dd class="font-black text-blue-900">' + p.readyStock + ' ' + bcEsc(p.satuan) + '</dd></div>' +
+                '<div class="flex justify-between p-2.5 rounded-lg bg-amber-50 border border-amber-200"><dt class="text-amber-700 font-semibold">Allocated Stock</dt><dd class="font-black text-amber-900">' + p.allocatedStock + ' ' + bcEsc(p.satuan) + '</dd></div>' +
+              '</dl></div>';
+          }
+        })
+        .lookupBarcodeScan(appState.sessionToken, code);
+    }
+
+    function renderBarcodeProductsTable() {
+      var tbody = document.getElementById('bc-prod-table-body');
+      if (!tbody) return;
+      var q = String((document.getElementById('bc-prod-search') || {}).value || '').toLowerCase().trim();
+      var rows = (barcodeState.products || []).filter(function (p) {
+        if (!q) return true;
+        return (p.kodeBarang + ' ' + p.namaBarang + ' ' + p.isbn + ' ' + p.barcodeCode + ' ' + p.lokasiRak).toLowerCase().indexOf(q) !== -1;
+      });
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Tidak ada produk yang cocok.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(function (p) {
+        var checked = Boolean(barcodeState.selectedProds[p.kodeBarang]);
+        return '<tr class="hover:bg-blue-50/30">' +
+          '<td class="px-3 py-2 text-center"><input type="checkbox" ' + (checked ? 'checked ' : '') + 'onchange="barcodeState.selectedProds[\'' + bcEsc(p.kodeBarang) + '\']=this.checked" class="w-4 h-4 rounded border-slate-300 text-blue-600"></td>' +
+          '<td class="px-3 py-2 font-bold text-slate-900 whitespace-nowrap">' + bcEsc(p.kodeBarang) + '</td>' +
+          '<td class="px-3 py-2 text-slate-700 font-medium">' + bcEsc(p.namaBarang) + '</td>' +
+          '<td class="px-3 py-2 text-slate-600 whitespace-nowrap">' + bcEsc(p.isbn || '-') + '</td>' +
+          '<td class="px-3 py-2 font-semibold text-blue-700 whitespace-nowrap">' + bcEsc(p.barcodeCode) + '</td>' +
+          '<td class="px-3 py-2 text-slate-600 whitespace-nowrap">' + bcEsc(p.lokasiRak || 'Belum Diatur') + '</td>' +
+          '<td class="px-3 py-2 text-right font-bold">' + p.readyStock + '</td>' +
+          '<td class="px-3 py-2 text-center whitespace-nowrap space-x-1">' +
+            '<button onclick="openEditBarcodeMetaModal(\'' + bcEsc(p.kodeBarang) + '\')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">ISBN/Kode</button>' +
+            '<button onclick="openSinglePrintProduct(\'' + bcEsc(p.kodeBarang) + '\')" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-bold">Preview / Print</button>' +
+          '</td></tr>';
+      }).join('');
+    }
+
+    function toggleSelectAllBarcodeProds(checked) {
+      (barcodeState.products || []).forEach(function (p) { barcodeState.selectedProds[p.kodeBarang] = checked; });
+      renderBarcodeProductsTable();
+    }
+
+    function renderBarcodeLocationsTable() {
+      var tbody = document.getElementById('bc-loc-table-body');
+      if (!tbody) return;
+      var q = String((document.getElementById('bc-loc-search') || {}).value || '').toLowerCase().trim();
+      var area = String((document.getElementById('bc-loc-filter-area') || {}).value || '').trim();
+      var rows = (barcodeState.locations || []).filter(function (l) {
+        if (area && l.area !== area) return false;
+        if (q && (l.code + ' ' + l.warehouse + ' ' + l.area + ' ' + l.rackNumber).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada Lokasi Rak terdaftar pada Master Data.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(function (l) {
+        var checked = Boolean(barcodeState.selectedLocs[l.code]);
+        return '<tr class="hover:bg-blue-50/30">' +
+          '<td class="px-3 py-2 text-center"><input type="checkbox" ' + (checked ? 'checked ' : '') + 'onchange="barcodeState.selectedLocs[\'' + bcEsc(l.code) + '\']=this.checked" class="w-4 h-4 rounded border-slate-300 text-blue-600"></td>' +
+          '<td class="px-3 py-2 font-black text-blue-800 whitespace-nowrap">' + bcEsc(l.code) + '</td>' +
+          '<td class="px-3 py-2 text-slate-700 whitespace-nowrap">' + bcEsc(l.warehouse) + '</td>' +
+          '<td class="px-3 py-2 text-slate-700 whitespace-nowrap">' + bcEsc(l.area) + '</td>' +
+          '<td class="px-3 py-2 text-slate-700 whitespace-nowrap">' + bcEsc(l.rackNumber) + '</td>' +
+          '<td class="px-3 py-2 text-slate-700 whitespace-nowrap">' + bcEsc(l.level) + '</td>' +
+          '<td class="px-3 py-2 text-center font-bold">' + l.productCount + '</td>' +
+          '<td class="px-3 py-2 text-center whitespace-nowrap">' +
+            '<button onclick="openSinglePrintLocation(\'' + bcEsc(l.code) + '\')" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-bold">Preview / Print</button>' +
+          '</td></tr>';
+      }).join('');
+    }
+
+    function toggleSelectAllBarcodeLocs(checked) {
+      (barcodeState.locations || []).forEach(function (l) { barcodeState.selectedLocs[l.code] = checked; });
+      renderBarcodeLocationsTable();
+    }
+
+    function openEditBarcodeMetaModal(sku) {
+      var p = (barcodeState.products || []).find(function (x) { return x.kodeBarang === sku; });
+      if (!p) return;
+      document.getElementById('bc-edit-sku').value = p.kodeBarang;
+      document.getElementById('bc-edit-prod-label').textContent = p.kodeBarang + ' • ' + p.namaBarang;
+      document.getElementById('bc-edit-isbn').value = p.isbn || '';
+      document.getElementById('bc-edit-code').value = (p.barcodeCode !== p.kodeBarang && p.barcodeCode !== p.isbn) ? p.barcodeCode : '';
+      var m = document.getElementById('modal-barcode-edit-meta');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeEditBarcodeMetaModal() {
+      var m = document.getElementById('modal-barcode-edit-meta');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function saveBarcodeMetaForm() {
+      var payload = {
+        kodeBarang: document.getElementById('bc-edit-sku').value,
+        isbn: document.getElementById('bc-edit-isbn').value.trim(),
+        barcodeCode: document.getElementById('bc-edit-code').value.trim()
+      };
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { showToast((res && res.message) || 'Gagal menyimpan barcode.', 'error'); return; }
+          showToast(res.message || 'Barcode diperbarui.', 'success');
+          closeEditBarcodeMetaModal();
+          loadBarcodeManagementData();
+        })
+        .saveProductBarcodeMeta(appState.sessionToken, payload);
+    }
+
+    function openSinglePrintProduct(sku) {
+      var p = (barcodeState.products || []).find(function (x) { return x.kodeBarang === sku; });
+      if (!p) return;
+      var fmt = (document.getElementById('bc-prod-format') || {}).value || 'CODE128';
+      barcodeState.printItems = [{ kind: 'product', title: p.namaBarang, subtitle: p.isbn ? ('ISBN: ' + p.isbn) : ('SKU: ' + p.kodeBarang), code: p.barcodeCode, format: fmt }];
+      openBarcodePrintModal('Preview Label Produk — ' + p.kodeBarang);
+    }
+
+    function openBulkPrintProductsModal() {
+      var fmt = (document.getElementById('bc-prod-format') || {}).value || 'CODE128';
+      var list = (barcodeState.products || []).filter(function (p) { return barcodeState.selectedProds[p.kodeBarang]; });
+      if (!list.length) { showToast('Pilih minimal 1 produk terlebih dahulu.', 'error'); return; }
+      barcodeState.printItems = list.map(function (p) {
+        return { kind: 'product', title: p.namaBarang, subtitle: p.isbn ? ('ISBN: ' + p.isbn) : ('SKU: ' + p.kodeBarang), code: p.barcodeCode, format: fmt };
+      });
+      openBarcodePrintModal('Cetak Massal Label Produk (' + list.length + ' SKU)');
+    }
+
+    function openSinglePrintLocation(code) {
+      var l = (barcodeState.locations || []).find(function (x) { return x.code === code; });
+      if (!l) return;
+      barcodeState.printItems = [{ kind: 'location', title: l.warehouse + ' • Area ' + l.area, subtitle: l.code, code: l.code, format: 'CODE128' }];
+      openBarcodePrintModal('Preview Label Lokasi Rak — ' + l.code);
+    }
+
+    function openBulkPrintLocationsModal() {
+      var list = (barcodeState.locations || []).filter(function (l) { return barcodeState.selectedLocs[l.code]; });
+      if (!list.length) { showToast('Pilih minimal 1 lokasi rak terlebih dahulu.', 'error'); return; }
+      barcodeState.printItems = list.map(function (l) {
+        return { kind: 'location', title: l.warehouse + ' • Area ' + l.area, subtitle: l.code, code: l.code, format: 'CODE128' };
+      });
+      openBarcodePrintModal('Cetak Massal Label Lokasi Rak (' + list.length + ' Lokasi)');
+    }
+
+    function openBarcodePrintModal(title) {
+      if (!barcodeState.canManage) { showToast('Hanya Admin dan Supervisor yang dapat mencetak barcode.', 'error'); return; }
+      var tEl = document.getElementById('bc-print-title'); if (tEl) tEl.textContent = title || 'Preview Label Barcode';
+      var m = document.getElementById('modal-barcode-print');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      renderBarcodePrintPreview();
+    }
+
+    function closeBarcodePrintModal() {
+      var m = document.getElementById('modal-barcode-print');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function renderBarcodePrintPreview() {
+      var sheet = document.getElementById('barcode-print-sheet');
+      if (!sheet) return;
+      var size = (document.getElementById('bc-print-size') || {}).value || 'md';
+      var copies = Math.max(1, Math.min(50, Number((document.getElementById('bc-print-copies') || {}).value || 1)));
+      var cols = Math.max(1, Math.min(4, Number((document.getElementById('bc-print-cols') || {}).value || 3)));
+      var marginMm = Math.max(0, Math.min(25, Number((document.getElementById('bc-print-margin') || {}).value || 8)));
+      var barH = size === 'sm' ? 34 : (size === 'lg' ? 58 : 44);
+      var qrSz = size === 'sm' ? 68 : (size === 'lg' ? 110 : 88);
+
+      var expanded = [];
+      (barcodeState.printItems || []).forEach(function (it) {
+        for (var i = 0; i < copies; i++) expanded.push(it);
+      });
+
+      sheet.style.padding = marginMm + 'mm';
+      sheet.innerHTML = '<div style="display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:10px;">' +
+        expanded.map(function (it, idx) {
+          var elId = 'bc-render-' + idx;
+          return '<div class="bc-label-card" style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">' +
+            '<div style="font-size:' + (size === 'sm' ? '10px' : '11px') + ';font-weight:800;color:#0f172a;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + bcEsc(it.title) + '</div>' +
+            (it.format === 'QR'
+              ? '<div id="' + elId + '" style="margin:4px auto;"></div>'
+              : '<svg id="' + elId + '" style="max-width:100%;height:' + barH + 'px;"></svg>') +
+            '<div style="font-size:10px;font-weight:700;color:#334155;letter-spacing:0.5px;">' + bcEsc(it.code) + '</div>' +
+            (it.kind === 'product' ? '<div style="font-size:9px;color:#64748b;">' + bcEsc(it.subtitle) + '</div>' : '') +
+          '</div>';
+        }).join('') + '</div>';
+
+      setTimeout(function () {
+        expanded.forEach(function (it, idx) {
+          var target = document.getElementById('bc-render-' + idx);
+          if (!target) return;
+          if (it.format === 'QR') {
+            if (typeof QRCode !== 'undefined') {
+              target.innerHTML = '';
+              new QRCode(target, { text: it.code, width: qrSz, height: qrSz, correctLevel: QRCode.CorrectLevel.M });
+            }
+          } else {
+            if (typeof JsBarcode !== 'undefined') {
+              try {
+                JsBarcode(target, it.code, { format: 'CODE128', width: size === 'lg' ? 2.2 : 1.7, height: barH, displayValue: false, margin: 2 });
+              } catch (e) {}
+            }
+          }
+        });
+      }, 30);
+    }
+  </script>
 </body>
 
 </html>
