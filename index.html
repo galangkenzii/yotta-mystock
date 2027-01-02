@@ -17533,7 +17533,7 @@
   </script>
   <script>
     // =========================================================================
-    // NATIVE BROWSER MULTI-TAB SUPPORT (URL HASH + TITLE + CTRL/MIDDLE CLICK)
+    // NATIVE BROWSER MULTI-TAB SUPPORT (UUID URL HASH + TITLE + CTRL/MIDDLE CLICK)
     // =========================================================================
     var WORKSPACE_TAB_LABELS = {
       overview: 'Dashboard',
@@ -17550,12 +17550,45 @@
       transaksi: 'Transaksi'
     };
 
+    function generateWmsUrlCode() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = Math.random() * 16 | 0;
+        var v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function parseWmsHashTab() {
+      var raw = String(location.hash || '').replace(/^#\/?/, '').trim();
+      if (!raw) return '';
+      var seg = raw.split('/')[0].toLowerCase().trim();
+      if (seg === 'dashboard') return 'overview';
+      if (seg === 'outbound') return 'picking';
+      return WORKSPACE_TAB_LABELS[seg] ? seg : '';
+    }
+
+    function buildWmsTabHash(tabKey) {
+      var slug = tabKey === 'overview' ? 'dashboard' : (tabKey === 'picking' ? 'outbound' : tabKey);
+      var storeKey = 'gcore_url_uid_' + tabKey;
+      var uid = '';
+      try { uid = sessionStorage.getItem(storeKey) || ''; } catch (e) {}
+      if (!uid) {
+        uid = generateWmsUrlCode();
+        try { sessionStorage.setItem(storeKey, uid); } catch (e) {}
+      }
+      return '#/' + slug + '/' + uid;
+    }
+
     function syncDesktopMultiTabs(activeTab) {
       if (!activeTab || !WORKSPACE_TAB_LABELS[activeTab]) return;
       document.title = WORKSPACE_TAB_LABELS[activeTab] + ' — G-Core WMS';
       try {
-        if (location.hash !== '#' + activeTab) {
-          history.replaceState(null, '', '#' + activeTab);
+        var curTab = parseWmsHashTab();
+        if (curTab !== activeTab || location.hash.indexOf('/') === -1) {
+          history.replaceState(null, '', buildWmsTabHash(activeTab));
         }
       } catch (e) {}
     }
@@ -17570,7 +17603,8 @@
       if (!m || !m[1]) return;
       ev.preventDefault();
       ev.stopPropagation();
-      window.open(location.origin + location.pathname + '#' + m[1], '_blank', 'noopener');
+      var slug = m[1] === 'overview' ? 'dashboard' : (m[1] === 'picking' ? 'outbound' : m[1]);
+      window.open(location.origin + location.pathname + '#/' + slug + '/' + generateWmsUrlCode(), '_blank', 'noopener');
     }, true);
 
     document.addEventListener('auxclick', function (ev) {
@@ -17581,13 +17615,14 @@
       var m = oc.match(/switchTab\('([^']+)'\)/);
       if (!m || !m[1]) return;
       ev.preventDefault();
-      window.open(location.origin + location.pathname + '#' + m[1], '_blank', 'noopener');
+      var slug = m[1] === 'overview' ? 'dashboard' : (m[1] === 'picking' ? 'outbound' : m[1]);
+      window.open(location.origin + location.pathname + '#/' + slug + '/' + generateWmsUrlCode(), '_blank', 'noopener');
     }, true);
 
     // Auto-restore tab from URL hash when opening a new browser tab or refreshing
     window.addEventListener('hashchange', function () {
-      var hTab = String(location.hash || '').replace(/^#/, '').trim();
-      if (hTab && WORKSPACE_TAB_LABELS[hTab] && typeof switchTab === 'function') {
+      var hTab = parseWmsHashTab();
+      if (hTab && typeof switchTab === 'function') {
         switchTab(hTab);
       }
     });
@@ -17595,8 +17630,8 @@
     var _hashRestoredOnce = false;
     var _hashTimer = setInterval(function () {
       if (_hashRestoredOnce) { clearInterval(_hashTimer); return; }
-      var hTab = String(location.hash || '').replace(/^#/, '').trim();
-      if (hTab && WORKSPACE_TAB_LABELS[hTab] && document.body && document.body.getAttribute('data-auth') === '1') {
+      var hTab = parseWmsHashTab();
+      if (hTab && document.body && document.body.getAttribute('data-auth') === '1') {
         _hashRestoredOnce = true;
         clearInterval(_hashTimer);
         if (typeof switchTab === 'function') switchTab(hTab);
