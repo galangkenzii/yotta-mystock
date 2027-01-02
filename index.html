@@ -5754,6 +5754,7 @@
           <form id="form-manage-user" onsubmit="handleSaveMasterUser(event)"
             class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <input type="hidden" id="usr-edit-mode" value="0">
+            <input type="hidden" id="usr-original-username" value="">
             <div>
               <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Username *</label>
               <input type="text" id="usr-username" required placeholder="mis: budi"
@@ -12752,6 +12753,8 @@
       if (form) form.reset();
       var editMode = document.getElementById('usr-edit-mode');
       if (editMode) editMode.value = '0';
+      var origEl = document.getElementById('usr-original-username');
+      if (origEl) origEl.value = '';
       var inpU = document.getElementById('usr-username');
       if (inpU) { inpU.readOnly = false; inpU.classList.remove('bg-slate-100', 'text-slate-500'); }
       var titleEl = document.getElementById('user-form-title');
@@ -12770,10 +12773,12 @@
       var panel = document.getElementById('user-form-panel');
       if (panel) panel.classList.remove('hidden');
       document.getElementById('usr-edit-mode').value = '1';
+      var origEl = document.getElementById('usr-original-username');
+      if (origEl) origEl.value = target.username || '';
       var inpU = document.getElementById('usr-username');
       inpU.value = target.username || '';
-      inpU.readOnly = true;
-      inpU.classList.add('bg-slate-100', 'text-slate-500');
+      inpU.readOnly = false;
+      inpU.classList.remove('bg-slate-100', 'text-slate-500');
       document.getElementById('usr-nama').value = target.namaLengkap || '';
       document.getElementById('usr-email').value = target.email || '';
       var roleSel = document.getElementById('usr-role');
@@ -13009,7 +13014,9 @@
       var namaKaryawan = document.getElementById('usr-nama').value.trim();
       var roleVal = document.getElementById('usr-role').value;
       var statusVal = document.getElementById('usr-status') ? document.getElementById('usr-status').value : 'Aktif';
+      var origUsername = document.getElementById('usr-original-username') ? document.getElementById('usr-original-username').value.trim() : '';
       var payload = {
+        originalUsername: origUsername,
         username: document.getElementById('usr-username').value.trim(),
         namaLengkap: namaKaryawan,
         email: document.getElementById('usr-email') ? document.getElementById('usr-email').value.trim() : '',
@@ -13022,6 +13029,11 @@
         google.script.run
           .withSuccessHandler(function (res) {
             if (res && res.success) {
+              if (res.renamedSelf && appState.currentUser) {
+                appState.currentUser.username = res.newUsername || payload.username;
+                appState.currentUser.namaLengkap = res.newNamaLengkap || namaKaryawan;
+                try { localStorage.setItem('mystock_current_user', JSON.stringify(appState.currentUser)); } catch (ex) {}
+              }
               appState.userList = res.userList || appState.userList;
               populatePicSuggestions();
               renderManageUsersTable();
