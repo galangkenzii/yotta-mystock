@@ -8605,17 +8605,30 @@
       var waktuChecker = order.waktuChecker ? formatDateIndo(order.waktuChecker) : '-';
       var barColor = fulfillmentPct >= 100 ? 'bg-emerald-600' : (fulfillmentPct > 0 ? 'bg-blue-600' : 'bg-slate-300');
 
+      var dotCls = isFinished ? 'bg-emerald-500' : (isChecker ? 'bg-purple-500' : (isPacking ? 'bg-blue-500' : 'bg-amber-500'));
+
       container.innerHTML =
         '<!-- Header Detail Outbound -->' +
-        '<div class="flex flex-wrap items-center justify-between gap-3">' +
-          '<div class="flex items-center gap-2.5 min-w-0">' +
-            '<button onclick="closeOutboundDetailView()" title="Kembali ke Daftar Outbound" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">' +
+        '<div class="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+            '<button onclick="closeOutboundDetailView()" title="Kembali ke Daftar Outbound" class="w-9 h-9 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center flex-shrink-0 transition">' +
               '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>' +
             '</button>' +
-            '<button onclick="openOutboundDetailView(\'' + trEsc + '\')" class="text-base sm:text-lg font-black text-blue-800 hover:text-blue-950 hover:underline tracking-tight truncate">' + escapeWmapHtml(trKey) + '</button>' +
-            '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border flex-shrink-0 ' + badgeCls + '">' + escapeWmapHtml(st) + '</span>' +
+            '<div class="min-w-0">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<button onclick="openOutboundDetailView(\'' + trEsc + '\')" class="text-base sm:text-lg font-black text-slate-900 hover:text-blue-700 hover:underline tracking-tight truncate">' + escapeWmapHtml(trKey) + '</button>' +
+                '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border flex-shrink-0 ' + badgeCls + '">' +
+                  '<span class="w-1.5 h-1.5 rounded-full ' + dotCls + '"></span>' +
+                  escapeWmapHtml(st) +
+                '</span>' +
+              '</div>' +
+              '<p class="text-[11px] text-slate-500 truncate mt-0.5">Detail Outbound &bull; ' + escapeWmapHtml(outletName) + ' &bull; ' + escapeWmapHtml(tglDok) + '</p>' +
+            '</div>' +
           '</div>' +
-          '<div class="flex flex-wrap items-center gap-2">' +
+          '<div class="flex flex-wrap items-center gap-2 flex-shrink-0">' +
+            '<button onclick="closeOutboundDetailView()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">' +
+              'Kembali' +
+            '</button>' +
             primaryActionBtn +
           '</div>' +
         '</div>' +
@@ -8803,7 +8816,6 @@
       var up = document.getElementById('import-excel-step-upload'); if (up) up.classList.remove('hidden');
       var pv = document.getElementById('import-excel-step-preview'); if (pv) pv.classList.add('hidden');
       var cf = document.getElementById('btn-confirm-import-excel'); if (cf) cf.classList.add('hidden');
-      var fi = document.getElementById('excel-file-input'); if (fi) fi.value = '';
       var pi = document.getElementById('excel-pic-input'); if (pi) pi.value = '';
 
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
