@@ -384,6 +384,23 @@
           return { success: true, poRef: pref, message: '[DEMO] PO ' + pref + ' berhasil diimpor ke sandbox.' };
         }
 
+        if (fnName === 'addInboundSuratJalan') {
+          var sjp = args[1] || {};
+          var sjInb = st.inboundList.find(function (i) { return (sjp.inboundDocNo && i.inboundDocNo === sjp.inboundDocNo) || (sjp.poRef && i.poRef === sjp.poRef); });
+          if (!sjInb) return { success: false, message: '[DEMO] Simpan penerimaan Inbound terlebih dahulu sebelum menambah Surat Jalan.' };
+          if (!Array.isArray(sjInb.suratJalanList)) sjInb.suratJalanList = [];
+          sjInb.suratJalanList.push({
+            id: 'SJ-DEMO-' + (++st.seq),
+            noSuratJalan: String(sjp.noSuratJalan || '').trim(),
+            tanggal: sjp.tanggal || nowDateStr(),
+            fotoData: sjp.fotoData || '',
+            uploadedBy: 'Demo User',
+            uploadedAt: nowDateTimeStr()
+          });
+          saveState(st);
+          return { success: true, suratJalanList: sjInb.suratJalanList, message: '[DEMO] Surat Jalan berhasil ditambahkan.' };
+        }
+
         if (fnName === 'saveInboundTransaction') {
           var ip = args[1] || {};
           var po = st.poList.find(function (p) { return p.poRef === ip.poRef; });
@@ -420,9 +437,12 @@
           st.inboundList.unshift({
             inboundDocNo: (prevInb && prevInb.inboundDocNo) || ('INB-DEMO-' + (++st.seq)), poRef: ip.poRef, poNumber: po.poNumber, supplierName: po.supplierName,
             inboundDate: ip.inboundDate || nowDateStr(), totalQtyPo: totPo, totalQtyActual: totAct, totalOutstanding: Math.max(0, totPo - totAct),
-            receiveStatus: recSt, validationStatus: valSt, driverName: ip.driverName || '', receiverName: ip.receiverName || '',
+            receiveStatus: recSt, validationStatus: valSt,
+            driverName: ip.driverName || '', driverPhone: ip.driverPhone || (prevInb && prevInb.driverPhone) || '', vehiclePlate: ip.vehiclePlate || (prevInb && prevInb.vehiclePlate) || '',
+            receiverName: ip.receiverName || '',
             driverSignatureData: ip.driverSignatureData || '', receiverSignatureData: ip.receiverSignatureData || '',
             driverSignedAt: ip.driverSignatureData ? nowDateTimeStr() : '', receiverSignedAt: ip.receiverSignatureData ? nowDateTimeStr() : '',
+            suratJalanList: Array.isArray(ip.suratJalanList) ? ip.suratJalanList : ((prevInb && prevInb.suratJalanList) || []),
             items: mappedItems
           });
           saveState(st);
@@ -3257,7 +3277,8 @@
     <!-- ============================================================== -->
     <!-- TAB INBOUND PO & PENERIMAAN BARANG + DIGITAL SIGNATURE -->
     <!-- ============================================================== -->
-    <section id="section-inbound" class="tab-section hidden space-y-4 sm:space-y-6">
+    <section id="section-inbound" class="tab-section hidden space-y-4">
+      <div id="inb-list-view" class="space-y-4 sm:space-y-5">
       <!-- Header -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -3300,9 +3321,9 @@
           <p id="inb-sum-partial" class="text-2xl font-black text-blue-700 mt-1">0</p>
           <p class="text-[11px] text-slate-500 mt-0.5">Diterima sebagian</p>
         </div>
-        <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Completed</p>
-          <p id="inb-sum-completed" class="text-2xl font-black text-blue-800 mt-1">0</p>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Completed</p>
+          <p id="inb-sum-completed" class="text-2xl font-black text-emerald-700 mt-1">0</p>
           <p class="text-[11px] text-slate-500 mt-0.5">Terpenuhi penuh</p>
         </div>
       </div>
@@ -3364,6 +3385,12 @@
             </tbody>
           </table>
         </div>
+      </div>
+      </div><!-- end #inb-list-view -->
+
+      <!-- ==================== DETAIL INBOUND VIEW ==================== -->
+      <div id="inb-detail-view" class="hidden space-y-4">
+        <div id="inb-detail-content"></div>
       </div>
     </section>
 
@@ -3688,8 +3715,33 @@
             <input id="inb-form-po-date" type="text" readonly class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-700">
           </div>
           <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Nomor Polisi</label>
+            <input id="inb-vehicle-plate" type="text" placeholder="Contoh: DD 1234 AB" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Telepon Driver</label>
+            <input id="inb-driver-phone" type="text" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+          </div>
+          <div class="sm:col-span-2">
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Catatan</label>
             <input id="inb-form-notes" type="text" placeholder="Catatan penerimaan..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+          </div>
+        </div>
+
+        <!-- Multi Surat Jalan + Foto Surat Jalan -->
+        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-slate-800 text-xs">Foto &amp; Daftar Surat Jalan</span>
+              <span class="text-[10px] text-slate-500 ml-1.5">(Bisa lebih dari 1 Surat Jalan dalam 1 nomor dokumen)</span>
+            </div>
+            <button type="button" id="btn-inb-form-add-sj" onclick="addInboundFormSjDraftRow()"
+              class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold transition">
+              + Tambah Surat Jalan
+            </button>
+          </div>
+          <div id="inb-form-sj-list" class="space-y-2">
+            <p class="text-[11px] text-slate-400 italic">Belum ada Surat Jalan ditambahkan.</p>
           </div>
         </div>
 
@@ -3764,6 +3816,42 @@
           <button id="btn-inb-save-draft" onclick="saveInboundForm(false)" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs">Simpan Draft</button>
           <button id="btn-inb-finalize" onclick="saveInboundForm(true)" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold shadow-sm">Selesaikan &amp; Validasi</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH SURAT JALAN (MULTI SJ PER 1 DOKUMEN INBOUND) -->
+  <div id="modal-add-inbound-sj" class="fixed inset-0 z-[86] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-blue-800 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Tambah Surat Jalan</h3>
+          <p id="inb-sj-modal-sub" class="text-[11px] text-blue-100">-</p>
+        </div>
+        <button onclick="closeAddInboundSjModal()" class="text-blue-200 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="inb-sj-modal-poref">
+        <input type="hidden" id="inb-sj-modal-docno">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nomor Surat Jalan *</label>
+          <input id="inb-sj-modal-no" type="text" placeholder="Contoh: SJ-2027-001" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Surat Jalan *</label>
+          <input id="inb-sj-modal-date" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Foto Surat Jalan</label>
+          <input id="inb-sj-modal-file" type="file" accept="image/*" onchange="handleInboundSjModalPhoto(this)" class="w-full text-xs text-slate-600">
+          <div id="inb-sj-modal-preview" class="hidden mt-2 rounded-xl border border-slate-200 p-2 bg-slate-50 flex items-center justify-center">
+            <img id="inb-sj-modal-img" src="" alt="Preview Surat Jalan" class="max-h-40 rounded-lg object-contain">
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeAddInboundSjModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">Batal</button>
+        <button id="btn-save-inbound-sj" onclick="submitAddInboundSj()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">Simpan Surat Jalan</button>
       </div>
     </div>
   </div>
@@ -13054,6 +13142,185 @@
       }).join('');
     }
 
+    var inboundDetailUiState = {
+      activeTab: 'sj',
+      formSjList: [],
+      modalPhotoData: ''
+    };
+
+    function compressInboundImageFile(file, callback) {
+      if (!file) { callback(''); return; }
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var maxW = 1100;
+          var scale = img.width > maxW ? (maxW / img.width) : 1;
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          callback(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = function () { callback(ev.target.result || ''); };
+        img.src = ev.target.result;
+      };
+      reader.onerror = function () { callback(''); };
+      reader.readAsDataURL(file);
+    }
+
+    function openInboundPhotoZoom(src, title) {
+      if (!src) return;
+      if (typeof openRwPhotoZoom === 'function') {
+        openRwPhotoZoom(src, title || 'Foto Surat Jalan');
+        return;
+      }
+      var w = window.open('', '_blank');
+      if (w) {
+        w.document.write('<title>' + escapeHtml(title || 'Foto') + '</title><img src="' + src + '" style="max-width:100%;display:block;margin:auto;">');
+      }
+    }
+
+    function renderInboundFormSjList() {
+      var wrap = document.getElementById('inb-form-sj-list');
+      if (!wrap) return;
+      var list = inboundDetailUiState.formSjList || [];
+      if (!list.length) {
+        wrap.innerHTML = '<p class="text-[11px] text-slate-400 italic">Belum ada Surat Jalan ditambahkan. Klik <strong>+ Tambah Surat Jalan</strong> untuk menambahkan.</p>';
+        return;
+      }
+      wrap.innerHTML = list.map(function (sj, idx) {
+        return '<div class="bg-white rounded-xl border border-slate-200 p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">' +
+          '<div class="sm:col-span-4">' +
+            '<input type="text" value="' + escapeHtml(sj.noSuratJalan || '') + '" placeholder="No. Surat Jalan *" oninput="updateInboundFormSjField(' + idx + ', \'noSuratJalan\', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">' +
+          '</div>' +
+          '<div class="sm:col-span-3">' +
+            '<input type="date" value="' + escapeHtml(String(sj.tanggal || '').slice(0, 10)) + '" onchange="updateInboundFormSjField(' + idx + ', \'tanggal\', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs">' +
+          '</div>' +
+          '<div class="sm:col-span-4 flex items-center gap-2">' +
+            (sj.fotoData ? '<img src="' + sj.fotoData + '" onclick="openInboundPhotoZoom(this.src, \'SJ ' + escapeHtml(sj.noSuratJalan || '') + '\')" class="w-9 h-9 rounded-lg object-cover border border-slate-200 cursor-pointer flex-shrink-0">' : '') +
+            '<label class="flex-1 cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-200 text-[11px] font-semibold text-center truncate">' +
+              (sj.fotoData ? 'Ganti Foto SJ' : 'Upload Foto SJ') +
+              '<input type="file" accept="image/*" class="hidden" onchange="handleInboundFormSjPhoto(' + idx + ', this)">' +
+            '</label>' +
+          '</div>' +
+          '<div class="sm:col-span-1 flex justify-end">' +
+            '<button type="button" onclick="removeInboundFormSjRow(' + idx + ')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 font-bold" title="Hapus SJ">&times;</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function addInboundFormSjDraftRow() {
+      inboundDetailUiState.formSjList.push({
+        id: 'SJ-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        noSuratJalan: '',
+        tanggal: (document.getElementById('inb-form-date') || {}).value || new Date().toISOString().slice(0, 10),
+        fotoData: '',
+        uploadedBy: (appState.currentUser && (appState.currentUser.namaLengkap || appState.currentUser.username)) || 'Petugas',
+        uploadedAt: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA'
+      });
+      renderInboundFormSjList();
+    }
+
+    function updateInboundFormSjField(idx, key, val) {
+      if (inboundDetailUiState.formSjList[idx]) inboundDetailUiState.formSjList[idx][key] = val;
+    }
+
+    function handleInboundFormSjPhoto(idx, input) {
+      var file = input && input.files && input.files[0];
+      if (!file || !inboundDetailUiState.formSjList[idx]) return;
+      compressInboundImageFile(file, function (dataUrl) {
+        inboundDetailUiState.formSjList[idx].fotoData = dataUrl;
+        renderInboundFormSjList();
+      });
+    }
+
+    function removeInboundFormSjRow(idx) {
+      inboundDetailUiState.formSjList.splice(idx, 1);
+      renderInboundFormSjList();
+    }
+
+    function openAddInboundSjModal(poRef, docNo) {
+      inboundDetailUiState.modalPhotoData = '';
+      document.getElementById('inb-sj-modal-poref').value = poRef || '';
+      document.getElementById('inb-sj-modal-docno').value = docNo || '';
+      document.getElementById('inb-sj-modal-sub').textContent = (docNo && docNo !== '-' ? docNo + ' • ' : '') + (poRef || '');
+      document.getElementById('inb-sj-modal-no').value = '';
+      document.getElementById('inb-sj-modal-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('inb-sj-modal-file').value = '';
+      document.getElementById('inb-sj-modal-preview').classList.add('hidden');
+      var m = document.getElementById('modal-add-inbound-sj');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeAddInboundSjModal() {
+      var m = document.getElementById('modal-add-inbound-sj');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function handleInboundSjModalPhoto(input) {
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      compressInboundImageFile(file, function (dataUrl) {
+        inboundDetailUiState.modalPhotoData = dataUrl;
+        var img = document.getElementById('inb-sj-modal-img');
+        var prev = document.getElementById('inb-sj-modal-preview');
+        if (img && prev && dataUrl) {
+          img.src = dataUrl;
+          prev.classList.remove('hidden');
+        }
+      });
+    }
+
+    function submitAddInboundSj() {
+      var poRef = String((document.getElementById('inb-sj-modal-poref') || {}).value || '').trim();
+      var inboundDocNo = String((document.getElementById('inb-sj-modal-docno') || {}).value || '').trim();
+      var noSuratJalan = String((document.getElementById('inb-sj-modal-no') || {}).value || '').trim();
+      var tanggal = String((document.getElementById('inb-sj-modal-date') || {}).value || '').trim();
+      if (!noSuratJalan) { showToast('Nomor Surat Jalan wajib diisi.', 'error'); return; }
+      var btn = document.getElementById('btn-save-inbound-sj');
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Simpan Surat Jalan'; }
+          if (!res || !res.success) {
+            showToast((res && res.message) || 'Gagal menambah Surat Jalan.', 'error');
+            return;
+          }
+          showToast(res.message || 'Surat Jalan ditambahkan.', 'success');
+          closeAddInboundSjModal();
+          loadInboundDashboard();
+        })
+        .withFailureHandler(function (err) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Simpan Surat Jalan'; }
+          showToast('Error: ' + (err && err.message ? err.message : err), 'error');
+        })
+        .addInboundSuratJalan(appState.sessionToken, {
+          poRef: poRef,
+          inboundDocNo: inboundDocNo,
+          noSuratJalan: noSuratJalan,
+          tanggal: tanggal,
+          fotoData: inboundDetailUiState.modalPhotoData || ''
+        });
+    }
+
+    function switchInboundDetailTab(tab) {
+      inboundDetailUiState.activeTab = tab;
+      var sjPanel = document.getElementById('inb-detail-tab-sj');
+      var prodPanel = document.getElementById('inb-detail-tab-produk');
+      var btnSj = document.getElementById('inb-dtab-btn-sj');
+      var btnProd = document.getElementById('inb-dtab-btn-produk');
+      if (sjPanel) sjPanel.classList.toggle('hidden', tab !== 'sj');
+      if (prodPanel) prodPanel.classList.toggle('hidden', tab !== 'produk');
+      if (btnSj) btnSj.className = tab === 'sj'
+        ? 'px-3.5 py-2 rounded-lg bg-blue-700 text-white text-xs font-bold shadow-xs transition'
+        : 'px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold transition';
+      if (btnProd) btnProd.className = tab === 'produk'
+        ? 'px-3.5 py-2 rounded-lg bg-blue-700 text-white text-xs font-bold shadow-xs transition'
+        : 'px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold transition';
+    }
+
     function openInboundDetailView(poRef) {
       var listView = document.getElementById('inb-list-view');
       var detailView = document.getElementById('inb-detail-view');
@@ -13072,18 +13339,22 @@
       inboundState.activeDetailPoRef = poRef;
 
       var qtyPo = Number(po.totalQtyPo || 0);
-      var qtyAct = inb ? Number(inb.totalQtyActual || 0) : 0;
-      var outst = inb ? Number(inb.totalOutstanding || 0) : qtyPo;
+      var qtyAct = inb ? Number(inb.totalQtyActual !== undefined ? inb.totalQtyActual : (inb.totalQtyReceived || 0)) : 0;
+      var outst = inb ? Number(inb.totalOutstanding !== undefined ? inb.totalOutstanding : (inb.outstandingQty || Math.max(0, qtyPo - qtyAct))) : qtyPo;
       var recStatus = inb ? inb.receiveStatus : (po.receiveStatus || 'Open');
       var valStatus = inb ? inb.validationStatus : 'Pending Validation';
       var titleDoc = inb ? inb.inboundDocNo : po.poRef;
       var poDateStr = String(po.poDate || '').slice(0, 10) || '-';
       var inbDateStr = (inb && inb.inboundDate) ? String(inb.inboundDate).slice(0, 10) : '-';
-      var hasDriverSig = Boolean(inb && inb.driverSignature);
-      var hasReceiverSig = Boolean(inb && inb.receiverSignature);
+      var driverSigSrc = inb ? (inb.driverSignatureData || inb.driverSignature || '') : '';
+      var receiverSigSrc = inb ? (inb.receiverSignatureData || inb.receiverSignature || '') : '';
+      var hasDriverSig = Boolean(driverSigSrc);
+      var hasReceiverSig = Boolean(receiverSigSrc);
       var bothSigned = hasDriverSig && hasReceiverSig;
       var isValidated = valStatus === 'Validated';
       var isCompleted = recStatus === 'Completed';
+      var sjList = (inb && Array.isArray(inb.suratJalanList)) ? inb.suratJalanList : [];
+      var sjPhotos = sjList.filter(function (s) { return Boolean(s.fotoData); });
 
       var recBadge = isCompleted
         ? '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Completed</span>'
@@ -13127,7 +13398,7 @@
           : (itemAct > 0
             ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">Partial</span>'
             : '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Belum</span>');
-        return '<tr class="hover:bg-slate-50/70">' +
+        return '<tr class="hover:bg-blue-50/30 transition-colors">' +
           '<td class="px-3.5 py-2.5 text-slate-400">' + (idx + 1) + '</td>' +
           '<td class="px-3.5 py-2.5 font-bold text-slate-800 whitespace-nowrap">' + escapeHtml(it.kodeBarang) + '</td>' +
           '<td class="px-3.5 py-2.5 text-slate-700">' + escapeHtml(it.namaBarang) + '</td>' +
@@ -13138,6 +13409,34 @@
           '<td class="px-3.5 py-2.5 text-center whitespace-nowrap">' + stBadge + '</td>' +
         '</tr>';
       }).join('');
+
+      var sjGalleryHtml = sjPhotos.length
+        ? '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">' + sjPhotos.map(function (s, idx) {
+            return '<div class="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-50 aspect-[4/3] cursor-pointer group" onclick="openInboundPhotoZoom(\'' + s.fotoData + '\', \'Surat Jalan ' + escapeHtml(s.noSuratJalan || '') + '\')">' +
+              '<img src="' + s.fotoData + '" alt="SJ" class="w-full h-full object-cover group-hover:scale-105 transition">' +
+              '<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-white text-[9px] font-bold">SJ #' + (idx + 1) + '</span>' +
+            '</div>';
+          }).join('') + '</div>'
+        : '<div class="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-4 text-center text-[11px] text-slate-400">Belum ada foto Surat Jalan</div>';
+
+      var sjCardsHtml = sjList.length
+        ? sjList.map(function (s, idx) {
+            return '<div class="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="flex items-center gap-3 min-w-0">' +
+                '<div class="w-8 h-8 rounded-lg bg-blue-700 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">' + (idx + 1) + '</div>' +
+                '<div class="min-w-0">' +
+                  '<div class="text-xs font-bold text-slate-900 truncate">Surat Jalan: ' + escapeHtml(s.noSuratJalan || '-') + '</div>' +
+                  '<div class="text-[11px] text-slate-500">Tgl: ' + escapeHtml(String(s.tanggal || '-').slice(0, 10)) + ' &bull; Oleh: ' + escapeHtml(s.uploadedBy || '-') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-2">' +
+                (s.fotoData
+                  ? '<button onclick="openInboundPhotoZoom(\'' + s.fotoData + '\', \'Surat Jalan ' + escapeHtml(s.noSuratJalan || '') + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold">Lihat Foto SJ</button>'
+                  : '<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-semibold">Tanpa Foto</span>') +
+              '</div>' +
+            '</div>';
+          }).join('')
+        : '<div class="bg-white rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-400">Belum ada Surat Jalan ditambahkan pada dokumen ini.</div>';
 
       var topActions = '';
       if (inboundState.canProcessInbound && !(isValidated && isCompleted)) {
@@ -13152,17 +13451,25 @@
         topActions += '<button onclick="openCorrectInboundSigModal(\'' + escapeHtml(inb.inboundDocNo) + '\')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Koreksi TTD</button>';
       }
 
+      var canAddSj = Boolean(inboundState.canProcessInbound && inb);
+      var activeTab = inboundDetailUiState.activeTab || 'sj';
+
       container.innerHTML =
-        '<!-- Detail Top Bar -->' +
-        '<div class="flex flex-wrap items-center justify-between gap-3">' +
-          '<div class="flex items-center gap-2.5 min-w-0">' +
-            '<button onclick="closeInboundDetailView()" title="Kembali ke Daftar Inbound" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">' +
+        '<!-- Header Detail Inbound -->' +
+        '<div class="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+            '<button onclick="closeInboundDetailView()" title="Kembali ke Daftar Inbound" class="w-9 h-9 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center flex-shrink-0 transition">' +
               '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>' +
             '</button>' +
-            '<h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate">' + escapeHtml(titleDoc) + '</h2>' +
-            '<div class="flex items-center gap-1.5 flex-shrink-0">' + recBadge + valBadge + '</div>' +
+            '<div class="min-w-0">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate">' + escapeHtml(titleDoc) + '</h2>' +
+                recBadge + valBadge +
+              '</div>' +
+              '<p class="text-[11px] text-slate-500 truncate mt-0.5">' + escapeHtml(po.poRef) + ' &bull; PO: ' + escapeHtml(po.poNumber) + ' &bull; ' + escapeHtml(po.supplierName) + '</p>' +
+            '</div>' +
           '</div>' +
-          '<div class="flex flex-wrap items-center gap-2">' + topActions + '</div>' +
+          '<div class="flex flex-wrap items-center gap-2 flex-shrink-0">' + topActions + '</div>' +
         '</div>' +
 
         '<!-- 4 Step Progress Tracker -->' +
@@ -13174,8 +13481,8 @@
         '</div>' +
 
         '<!-- 3 Summary Info Cards -->' +
-        '<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">' +
-          '<!-- Card 1: Informasi Dokumen -->' +
+        '<div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">' +
+          '<!-- Card 1: Informasi Dokumen (Tanpa Seller) -->' +
           '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">' +
             '<div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">' +
               '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
@@ -13190,72 +13497,92 @@
               '<div class="flex justify-between gap-2"><dt class="text-slate-500">Nomor PO</dt><dd class="font-semibold text-slate-800 text-right">' + escapeHtml(po.poNumber) + '</dd></div>' +
               '<div class="flex justify-between gap-2"><dt class="text-slate-500">Tanggal PO</dt><dd class="text-slate-800 text-right">' + escapeHtml(poDateStr) + '</dd></div>' +
               '<div class="flex justify-between gap-2"><dt class="text-slate-500">Tanggal Inbound</dt><dd class="text-slate-800 text-right">' + escapeHtml(inbDateStr) + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Dibuat Oleh</dt><dd class="text-slate-800 text-right">' + escapeHtml((inb && inb.createdBy) || po.importedBy || '-') + '</dd></div>' +
               '<div class="flex justify-between gap-2"><dt class="text-slate-500">Status Validasi</dt><dd class="text-right">' + valBadge + '</dd></div>' +
             '</dl>' +
           '</div>' +
 
-          '<!-- Card 2: Pemasok & Penerimaan -->' +
+          '<!-- Card 2: Penerimaan & Logistik (Tanpa Jenis Armada) -->' +
           '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">' +
             '<div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">' +
               '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
                 '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>' +
-                'Pemasok &amp; Penerimaan' +
+                'Penerimaan &amp; Logistik' +
               '</div>' +
-              '<span class="text-[10px] font-semibold text-emerald-700">' + escapeHtml(recStatus) + '</span>' +
+              '<span class="text-[10px] font-semibold ' + (isCompleted ? 'text-emerald-700' : 'text-blue-700') + '">' + escapeHtml(recStatus) + '</span>' +
             '</div>' +
             '<dl class="space-y-2 text-xs">' +
               '<div class="flex justify-between gap-2"><dt class="text-slate-500">Pemasok</dt><dd class="font-bold text-slate-900 text-right">' + escapeHtml(po.supplierName) + '</dd></div>' +
               '<div class="flex justify-between gap-2"><dt class="text-slate-500">Diterima Oleh</dt><dd class="text-slate-800 text-right">' + escapeHtml((inb && inb.receiverName) || '-') + '</dd></div>' +
-              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Driver</dt><dd class="text-slate-800 text-right">' + escapeHtml((inb && inb.driverName) || '-') + '</dd></div>' +
-              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Total Qty PO</dt><dd class="font-bold text-slate-900 text-right">' + qtyPo + '</dd></div>' +
-              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Total Diterima</dt><dd class="font-bold text-blue-700 text-right">' + qtyAct + '</dd></div>' +
-              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Outstanding</dt><dd class="font-bold text-amber-700 text-right">' + outst + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Waktu Diterima</dt><dd class="text-slate-800 text-right">' + escapeHtml(inbDateStr) + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Nomor Polisi</dt><dd class="font-semibold text-slate-800 text-right">' + escapeHtml((inb && inb.vehiclePlate) || '-') + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Driver / Pengemudi</dt><dd class="text-slate-800 text-right">' + escapeHtml((inb && inb.driverName) || '-') + '</dd></div>' +
+              '<div class="flex justify-between gap-2"><dt class="text-slate-500">Telepon</dt><dd class="text-slate-800 text-right">' + escapeHtml((inb && inb.driverPhone) || '-') + '</dd></div>' +
               ((inb && inb.notes) ? '<div class="pt-1 border-t border-slate-100"><dt class="text-slate-500 mb-0.5">Catatan</dt><dd class="text-slate-700">' + escapeHtml(inb.notes) + '</dd></div>' : '') +
             '</dl>' +
           '</div>' +
 
-          '<!-- Card 3: Pengesahan Tanda Tangan -->' +
-          '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col">' +
-            '<div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">' +
+          '<!-- Card 3: Dokumentasi Surat Jalan & Tanda Tangan (Tanpa Foto Armada) -->' +
+          '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col gap-3">' +
+            '<div class="flex items-center justify-between pb-2.5 border-b border-slate-100">' +
               '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
-                '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>' +
-                'Pengesahan Tanda Tangan' +
+                '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>' +
+                'Dokumentasi &amp; Tanda Tangan' +
               '</div>' +
-              '<span class="text-[10px] text-slate-400">' + (bothSigned ? '2/2 Lengkap' : ((hasDriverSig || hasReceiverSig) ? '1/2' : '0/2')) + '</span>' +
+              '<span class="text-[10px] text-slate-400">' + sjPhotos.length + ' Foto SJ</span>' +
             '</div>' +
-            '<div class="grid grid-cols-2 gap-2.5 flex-1">' +
-              '<div class="rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 flex flex-col items-center justify-between text-center min-h-[116px]">' +
-                '<div class="w-full h-14 flex items-center justify-center">' +
-                  (hasDriverSig ? '<img src="' + inb.driverSignature + '" alt="TTD Driver" class="max-h-14 max-w-full object-contain">' : '<span class="text-[10px] text-slate-400 italic">Belum TTD</span>') +
-                '</div>' +
-                '<div class="mt-1.5 w-full border-t border-slate-200 pt-1">' +
-                  '<div class="text-[11px] font-bold text-slate-900 truncate">' + escapeHtml((inb && inb.driverName) || '-') + '</div>' +
-                  '<div class="text-[10px] text-slate-500">Driver</div>' +
-                '</div>' +
+            '<div>' +
+              '<div class="flex items-center justify-between mb-1.5">' +
+                '<span class="text-[11px] font-bold text-slate-700">Foto Surat Jalan</span>' +
+                (canAddSj ? '<button onclick="openAddInboundSjModal(\'' + escapeHtml(po.poRef) + '\', \'' + escapeHtml(inb.inboundDocNo) + '\')" class="text-[11px] font-bold text-blue-700 hover:underline">+ Tambah SJ</button>' : '') +
               '</div>' +
-              '<div class="rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 flex flex-col items-center justify-between text-center min-h-[116px]">' +
-                '<div class="w-full h-14 flex items-center justify-center">' +
-                  (hasReceiverSig ? '<img src="' + inb.receiverSignature + '" alt="TTD Penerima" class="max-h-14 max-w-full object-contain">' : '<span class="text-[10px] text-slate-400 italic">Belum TTD</span>') +
+              sjGalleryHtml +
+            '</div>' +
+            '<div class="pt-1">' +
+              '<div class="text-[11px] font-bold text-slate-700 mb-1.5">Pengesahan Tanda Tangan</div>' +
+              '<div class="grid grid-cols-2 gap-2">' +
+                '<div class="rounded-lg border border-slate-200 bg-slate-50/60 p-2 flex flex-col items-center justify-between text-center min-h-[86px]">' +
+                  '<div class="w-full h-11 flex items-center justify-center">' +
+                    (hasDriverSig ? '<img src="' + driverSigSrc + '" alt="TTD Driver" class="max-h-11 max-w-full object-contain">' : '<span class="text-[10px] text-slate-400 italic">Belum TTD</span>') +
+                  '</div>' +
+                  '<div class="mt-1 w-full border-t border-slate-200 pt-0.5">' +
+                    '<div class="text-[10px] font-bold text-slate-900 truncate">' + escapeHtml((inb && inb.driverName) || '-') + '</div>' +
+                    '<div class="text-[9px] text-slate-500">Driver</div>' +
+                  '</div>' +
                 '</div>' +
-                '<div class="mt-1.5 w-full border-t border-slate-200 pt-1">' +
-                  '<div class="text-[11px] font-bold text-slate-900 truncate">' + escapeHtml((inb && inb.receiverName) || '-') + '</div>' +
-                  '<div class="text-[10px] text-slate-500">Penerima Gudang</div>' +
+                '<div class="rounded-lg border border-slate-200 bg-slate-50/60 p-2 flex flex-col items-center justify-between text-center min-h-[86px]">' +
+                  '<div class="w-full h-11 flex items-center justify-center">' +
+                    (hasReceiverSig ? '<img src="' + receiverSigSrc + '" alt="TTD Penerima" class="max-h-11 max-w-full object-contain">' : '<span class="text-[10px] text-slate-400 italic">Belum TTD</span>') +
+                  '</div>' +
+                  '<div class="mt-1 w-full border-t border-slate-200 pt-0.5">' +
+                    '<div class="text-[10px] font-bold text-slate-900 truncate">' + escapeHtml((inb && inb.receiverName) || '-') + '</div>' +
+                    '<div class="text-[9px] text-slate-500">Penerima Gudang</div>' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
         '</div>' +
 
-        '<!-- Full SKU Detail Table -->' +
-        '<div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">' +
-          '<div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">' +
-            '<div class="text-xs font-bold text-slate-900">Detail Barang PO (' + (po.items || []).length + ' SKU)</div>' +
-            '<div class="flex items-center gap-3 text-[11px]">' +
-              '<span class="text-slate-500">Qty PO: <strong class="text-slate-900">' + qtyPo + '</strong></span>' +
-              '<span class="text-slate-500">Diterima: <strong class="text-blue-700">' + qtyAct + '</strong></span>' +
-              '<span class="text-slate-500">Outstanding: <strong class="text-amber-700">' + outst + '</strong></span>' +
-            '</div>' +
+        '<!-- Tabs: Surat Jalan & Produk -->' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2">' +
+            '<button id="inb-dtab-btn-sj" onclick="switchInboundDetailTab(\'sj\')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition">Surat Jalan (' + sjList.length + ')</button>' +
+            '<button id="inb-dtab-btn-produk" onclick="switchInboundDetailTab(\'produk\')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition">Produk (' + (po.items || []).length + ')</button>' +
           '</div>' +
+          '<div class="flex flex-wrap items-center gap-2 text-[11px]">' +
+            '<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600">Qty PO: <strong class="text-slate-900">' + qtyPo + '</strong></span>' +
+            '<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600">Diterima: <strong class="text-blue-700">' + qtyAct + '</strong></span>' +
+            '<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600">Sisa: <strong class="text-amber-700">' + outst + '</strong></span>' +
+            (canAddSj ? '<button onclick="openAddInboundSjModal(\'' + escapeHtml(po.poRef) + '\', \'' + escapeHtml(inb.inboundDocNo) + '\')" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold transition">+ Tambah Surat Jalan</button>' : '') +
+          '</div>' +
+        '</div>' +
+
+        '<!-- Panel Tab Surat Jalan -->' +
+        '<div id="inb-detail-tab-sj" class="space-y-2.5">' + sjCardsHtml + '</div>' +
+
+        '<!-- Panel Tab Produk (Semua SKU PO) -->' +
+        '<div id="inb-detail-tab-produk" class="hidden bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">' +
           '<div class="overflow-x-auto">' +
             '<table class="w-full text-left border-collapse text-xs">' +
               '<thead>' +
@@ -13275,6 +13602,7 @@
           '</div>' +
         '</div>';
 
+      switchInboundDetailTab(activeTab);
       listView.classList.add('hidden');
       detailView.classList.remove('hidden');
       var mainEl = document.getElementById('main-content-container');
@@ -13452,6 +13780,10 @@
       document.getElementById('inb-form-supplier').value = po ? po.supplierName : '';
       document.getElementById('inb-form-po-date').value = po ? String(po.poDate || '').slice(0, 10) : '';
       document.getElementById('inb-form-notes').value = inb ? (inb.notes || '') : '';
+      var vpEl = document.getElementById('inb-vehicle-plate'); if (vpEl) vpEl.value = inb ? (inb.vehiclePlate || '') : '';
+      var dpEl = document.getElementById('inb-driver-phone'); if (dpEl) dpEl.value = inb ? (inb.driverPhone || '') : '';
+      inboundDetailUiState.formSjList = (inb && Array.isArray(inb.suratJalanList)) ? JSON.parse(JSON.stringify(inb.suratJalanList)) : [];
+      renderInboundFormSjList();
       if (inb && inb.inboundDate) document.getElementById('inb-form-date').value = String(inb.inboundDate).slice(0, 10);
 
       var isFullyDone = Boolean(inb && inb.validationStatus === 'Validated' && inb.receiveStatus === 'Completed');
@@ -13666,7 +13998,12 @@
       var inboundDate = String((document.getElementById('inb-form-date') || {}).value || '').trim();
       var notes = String((document.getElementById('inb-form-notes') || {}).value || '').trim();
       var driverName = String((document.getElementById('inb-driver-name') || {}).value || '').trim();
+      var driverPhone = String((document.getElementById('inb-driver-phone') || {}).value || '').trim();
+      var vehiclePlate = String((document.getElementById('inb-vehicle-plate') || {}).value || '').trim();
       var receiverName = String((document.getElementById('inb-receiver-name') || {}).value || '').trim();
+      var cleanSjList = (inboundDetailUiState.formSjList || []).filter(function (s) {
+        return String(s.noSuratJalan || '').trim() !== '' || Boolean(s.fotoData);
+      });
       var driverSig = inboundState.sigData.driver || '';
       var receiverSig = inboundState.sigData.receiver || '';
 
@@ -13696,9 +14033,12 @@
           notes: notes,
           finalizeValidation: Boolean(finalizeValidation),
           driverName: driverName,
+          driverPhone: driverPhone,
+          vehiclePlate: vehiclePlate,
           driverSignatureData: driverSig,
           receiverName: receiverName,
           receiverSignatureData: receiverSig,
+          suratJalanList: cleanSjList,
           items: inboundState.activeFormItems.map(function (it) {
             return {
               kodeBarang: it.kodeBarang,

@@ -59,6 +59,7 @@ const ALLOWED_RPC = {
   getInboundDashboardData: inb.getInboundDashboardData,
   importPurchaseOrder: inb.importPurchaseOrder,
   saveInboundTransaction: inb.saveInboundTransaction,
+  addInboundSuratJalan: inb.addInboundSuratJalan,
   correctInboundSignature: inb.correctInboundSignature,
 
   // Return (GOOD vs WASTE) & Waste Gudang + Notifikasi Real-Time
