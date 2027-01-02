@@ -800,6 +800,13 @@
       animation: qbcLaserSweep 2.1s ease-in-out infinite;
     }
 
+    @keyframes scanRowFlash {
+      0% { background-color: #dbeafe; box-shadow: inset 0 0 0 2px #2563eb; }
+      70% { background-color: #eff6ff; box-shadow: inset 0 0 0 2px #3b82f6; }
+      100% { background-color: transparent; box-shadow: none; }
+    }
+    .scan-row-highlight { animation: scanRowFlash 2.2s ease-out forwards; }
+
     /* Print stylesheet for Barcode Label Sheet */
     @media print {
       body * { visibility: hidden !important; }
@@ -16909,6 +16916,152 @@
       }
     }
 
+    function focusAndHighlightQtyInput(inputEl, rowEl, labelText) {
+      if (!inputEl) return false;
+      if (rowEl) {
+        rowEl.classList.remove('scan-row-highlight');
+        void rowEl.offsetWidth;
+        rowEl.classList.add('scan-row-highlight');
+        try { rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      } else {
+        try { inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      }
+      setTimeout(function () {
+        try {
+          inputEl.focus({ preventScroll: false });
+          if (typeof inputEl.select === 'function') inputEl.select();
+        } catch (e) {}
+      }, 160);
+      if (typeof showToast === 'function') {
+        showToast('✓ ' + labelText, 'success');
+      }
+      return true;
+    }
+
+    function findTableRowQtyInput(tbodyId, sku, namaBarang) {
+      var tbody = document.getElementById(tbodyId);
+      if (!tbody) return null;
+      var sUp = String(sku || '').trim().toUpperCase();
+      var nLow = String(namaBarang || '').trim().toLowerCase();
+      var rows = tbody.querySelectorAll('tr');
+      for (var i = 0; i < rows.length; i++) {
+        var txt = (rows[i].textContent || '').toUpperCase();
+        var txtLow = (rows[i].textContent || '').toLowerCase();
+        if ((sUp && txt.indexOf(sUp) !== -1) || (nLow && txtLow.indexOf(nLow) !== -1)) {
+          var inp = rows[i].querySelector('input[type="number"]');
+          return { row: rows[i], input: inp };
+        }
+      }
+      return null;
+    }
+
+    function selectOptionBySku(selectId, sku) {
+      var sel = document.getElementById(selectId);
+      if (!sel) return false;
+      var sUp = String(sku || '').trim().toUpperCase();
+      for (var i = 0; i < sel.options.length; i++) {
+        if (String(sel.options[i].value || '').trim().toUpperCase() === sUp) {
+          sel.selectedIndex = i;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function isModalOpen(id) {
+      var el = document.getElementById(id);
+      return Boolean(el && !el.classList.contains('hidden'));
+    }
+
+    function routeScannedBarcodeToQtyField(prod) {
+      if (!prod) return false;
+      var sku = prod.kodeBarang || '';
+      var nama = prod.namaBarang || sku;
+      var curTab = (typeof appState !== 'undefined' && appState.activeTab) || '';
+
+      // 1. Picking Workspace -> Qty Diambil
+      if (isModalOpen('modal-picking-workspace')) {
+        var pMatch = findTableRowQtyInput('ws-produk-body', sku, nama);
+        if (pMatch && pMatch.input) {
+          return focusAndHighlightQtyInput(pMatch.input, pMatch.row, nama + ' — isi Qty Diambil');
+        }
+        showToast('Produk [' + sku + '] tidak ada pada Picking Order ini.', 'error');
+        return true;
+      }
+
+      // 2. Packing Workspace -> Qty Dikemas
+      if (isModalOpen('modal-packing-workspace')) {
+        var pkMatch = findTableRowQtyInput('packing-item-body', sku, nama);
+        if (pkMatch && pkMatch.input) {
+          return focusAndHighlightQtyInput(pkMatch.input, pkMatch.row, nama + ' — isi Qty Dikemas');
+        }
+        showToast('Produk [' + sku + '] tidak ada pada Packing Order ini.', 'error');
+        return true;
+      }
+
+      // 3. Checker Workspace -> Qty Lolos QC
+      if (isModalOpen('modal-checker-workspace')) {
+        var ckMatch = findTableRowQtyInput('checker-item-body', sku, nama);
+        if (ckMatch && ckMatch.input) {
+          return focusAndHighlightQtyInput(ckMatch.input, ckMatch.row, nama + ' — isi Qty Pemeriksaan');
+        }
+        showToast('Produk [' + sku + '] tidak ada pada Checker Order ini.', 'error');
+        return true;
+      }
+
+      // 4. Inbound Form -> Terima Baru
+      if (isModalOpen('modal-inbound-form')) {
+        var inbMatch = findTableRowQtyInput('inb-form-items-body', sku, nama);
+        if (inbMatch && inbMatch.input) {
+          return focusAndHighlightQtyInput(inbMatch.input, inbMatch.row, nama + ' — isi Qty Terima Baru');
+        }
+        showToast('Produk [' + sku + '] sudah FULL atau tidak ada pada PO ini.', 'info');
+        return true;
+      }
+
+      // 5. Return -> Auto buka form Return + pilih barang + fokus Qty Diterima
+      if (isModalOpen('modal-return-receipt') || curTab === 'return') {
+        if (!isModalOpen('modal-return-receipt') && typeof openReturnReceiptModal === 'function') {
+          openReturnReceiptModal();
+        }
+        setTimeout(function () {
+          selectOptionBySku('ret-form-barang', sku);
+          focusAndHighlightQtyInput(document.getElementById('ret-form-qty'), null, nama + ' — isi Qty Return');
+        }, 120);
+        return true;
+      }
+
+      // 6. Waste -> Auto buka form Waste + pilih barang + fokus Qty Waste
+      if (isModalOpen('modal-waste-gudang') || curTab === 'waste') {
+        if (!isModalOpen('modal-waste-gudang') && typeof openWarehouseWasteModal === 'function') {
+          openWarehouseWasteModal();
+        }
+        setTimeout(function () {
+          selectOptionBySku('wst-form-barang', sku);
+          if (typeof onWasteBarangChange === 'function') onWasteBarangChange();
+          focusAndHighlightQtyInput(document.getElementById('wst-form-qty'), null, nama + ' — isi Qty Waste');
+        }, 120);
+        return true;
+      }
+
+      // 7. Cycle Count -> Auto buka modal Cycle Count + pilih barang + fokus Stok Fisik
+      if (isModalOpen('modal-cyclecount') || curTab === 'cyclecount') {
+        if (!isModalOpen('modal-cyclecount') && typeof openModalCycleCount === 'function') {
+          openModalCycleCount();
+        }
+        setTimeout(function () {
+          selectOptionBySku('cc-barang', sku);
+          if (typeof handleCCGudangOrBarangChange === 'function') handleCCGudangOrBarangChange();
+          focusAndHighlightQtyInput(document.getElementById('cc-stok-fisik'), null, nama + ' — isi Stok Fisik');
+        }, 120);
+        return true;
+      }
+
+      return false;
+    }
+    window.routeScannedBarcodeToQtyField = routeScannedBarcodeToQtyField;
+
     function openQuickMobileBarcodeScan() {
       var modal = document.getElementById('modal-quick-barcode-scanner');
       var resCard = document.getElementById('qbc-result-card');
@@ -17026,6 +17179,13 @@
             card.innerHTML = '<div class="flex items-center justify-between"><span class="text-xs font-bold text-rose-600">✗ ' + bcEsc((res && res.message) || 'Barcode tidak ditemukan.') + '</span><button type="button" onclick="restartQuickMobileScanner()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold">Scan Lagi</button></div>';
             card.classList.remove('hidden');
             return;
+          }
+          if (res.type === 'product' && !qbcState.continuous && typeof routeScannedBarcodeToQtyField === 'function') {
+            var routed = routeScannedBarcodeToQtyField(res.product);
+            if (routed) {
+              closeQuickMobileBarcodeScan();
+              return;
+            }
           }
           if (!qbcState.continuous) {
             stopQuickMobileScannerCamera();
