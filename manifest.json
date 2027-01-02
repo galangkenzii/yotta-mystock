@@ -1,0 +1,25 @@
+{
+  "name": "G-Core WMS - Smart Warehouse",
+  "short_name": "G-Core WMS",
+  "description": "Sistem Manajemen Gudang Terintegrasi — Inbound, Outbound, Return, Waste & Stock Opname.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0A367E",
+  "background_color": "#0A367E",
+  "icons": [
+    {
+      "src": "/assets/gcore-logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/gcore-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
