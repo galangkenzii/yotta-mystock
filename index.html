@@ -763,7 +763,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: splashLogoBreath 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: splashShrinkIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform;
     }
     .splash-pulse-ring {
       position: absolute;
@@ -771,12 +772,12 @@
       border-radius: 36px;
       border: 2px solid rgba(56, 189, 248, 0.65);
       opacity: 0;
-      animation: splashRingPulse 1.15s ease-out 0.05s infinite;
+      animation: splashRingPulse 1.15s ease-out 0.55s infinite;
     }
     .splash-logo-card {
       position: relative;
-      width: 152px;
-      height: 152px;
+      width: 148px;
+      height: 148px;
       border-radius: 34px;
       background: #ffffff;
       padding: 12px;
@@ -792,12 +793,12 @@
       height: 200%;
       background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.72) 50%, transparent 100%);
       transform: rotate(22deg);
-      animation: splashShimmer 0.95s ease-in-out 0.12s 1 forwards;
+      animation: splashShimmer 0.85s ease-in-out 0.5s 1 forwards;
     }
     .splash-text-fade {
       opacity: 0;
-      transform: translateY(10px);
-      animation: splashFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+      transform: translateY(12px);
+      animation: splashFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
     }
     .splash-progress-track {
       width: 156px;
@@ -805,20 +806,20 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.2);
       overflow: hidden;
-      margin-top: 22px;
+      margin-top: 20px;
       opacity: 0;
-      animation: splashFadeUp 0.35s ease 0.18s forwards;
+      animation: splashFadeUp 0.35s ease 0.56s forwards;
     }
     .splash-progress-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, #38bdf8 0%, #ffffff 100%);
-      animation: splashBarFill 0.95s cubic-bezier(0.4, 0, 0.2, 1) 0.18s forwards;
+      animation: splashBarFill 0.82s cubic-bezier(0.4, 0, 0.2, 1) 0.55s forwards;
     }
-    @keyframes splashLogoBreath {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.055); }
+    @keyframes splashShrinkIn {
+      0% { transform: scale(1.52); }
+      72% { transform: scale(0.97); }
       100% { transform: scale(1); }
     }
     @keyframes splashRingPulse {
@@ -882,7 +883,7 @@
         setTimeout(function () {
           if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
         }, 440);
-      }, 1200);
+      }, 1480);
     })();
   </script>
 
