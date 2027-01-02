@@ -60,6 +60,7 @@ const ALLOWED_RPC = {
   importPurchaseOrder: inb.importPurchaseOrder,
   saveInboundTransaction: inb.saveInboundTransaction,
   addInboundSuratJalan: inb.addInboundSuratJalan,
+  deleteInboundSuratJalan: inb.deleteInboundSuratJalan,
   correctInboundSignature: inb.correctInboundSignature,
 
   // Return (GOOD vs WASTE) & Waste Gudang + Notifikasi Real-Time
