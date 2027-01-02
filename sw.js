@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gcore-wms-shell-v1';
+const CACHE_NAME = 'gcore-wms-shell-v2';
 const SHELL_ASSETS = [
   '/manifest.json',
   '/assets/gcore-logo.jpg',

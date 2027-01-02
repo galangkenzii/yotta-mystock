@@ -12489,6 +12489,7 @@
       var canCC = hasMenuPermission('cyclecount', 'view');
       var canAnalisis = hasMenuPermission('analisis', 'view');
       var isAdminRole = String(u.role || '').trim().toLowerCase() === 'admin';
+      var isSupervisorRole = String(u.role || '').trim().toLowerCase() === 'supervisor';
 
       var toggleEl = function (id, show) {
         var el = document.getElementById(id);
@@ -12502,6 +12503,7 @@
       toggleEl('snav-inventory', canMaster);
       toggleEl('snav-cyclecount', canCC);
       toggleEl('snav-analisis', canAnalisis);
+      toggleEl('snav-barcode', isAdminRole || isSupervisorRole);
 
       // Master Data Dropdown
       toggleEl('snav-sub-master-produk', canMaster);
