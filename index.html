@@ -3859,7 +3859,18 @@
               <option value="bw">Mode: Scan Hitam-Putih</option>
             </select>
           </div>
-          <input id="inb-sj-modal-file" type="file" accept="image/*" onchange="handleInboundSjModalPhoto(this)" class="w-full text-xs text-slate-600">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-300 text-xs font-bold transition">
+              <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Upload File</span>
+              <input id="inb-sj-modal-file" type="file" accept="image/*" onchange="handleInboundSjModalPhoto(this)" class="hidden">
+            </label>
+            <label class="cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-xs transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Ambil Foto</span>
+              <input id="inb-sj-modal-camera" type="file" accept="image/*" capture="environment" onchange="handleInboundSjModalPhoto(this)" class="hidden">
+            </label>
+          </div>
           <p class="text-[10px] text-slate-400 mt-1">Sistem otomatis menajamkan dokumen &amp; menolak foto buram, gelap, atau terlalu kecil.</p>
           <div id="inb-sj-modal-quality" class="hidden mt-2 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold"></div>
           <div id="inb-sj-modal-preview" class="hidden mt-2 rounded-xl border border-slate-200 p-2 bg-slate-50 flex items-center justify-center">
@@ -13288,9 +13299,13 @@
           '</div>' +
           '<div class="sm:col-span-4 flex items-center gap-2">' +
             (sj.fotoData ? '<img src="' + sj.fotoData + '" onclick="openInboundPhotoZoom(this.src, \'SJ ' + escapeHtml(sj.noSuratJalan || '') + '\')" class="w-9 h-9 rounded-lg object-cover border border-slate-200 cursor-pointer flex-shrink-0">' : '') +
-            '<label class="flex-1 cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-200 text-[11px] font-semibold text-center truncate">' +
-              (sj.fotoData ? 'Ganti Foto SJ' : 'Upload Foto SJ') +
+            '<label class="flex-1 cursor-pointer px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-200 text-[10px] font-bold text-center truncate">' +
+              (sj.fotoData ? 'Ganti File' : 'Upload') +
               '<input type="file" accept="image/*" class="hidden" onchange="handleInboundFormSjPhoto(' + idx + ', this)">' +
+            '</label>' +
+            '<label class="flex-1 cursor-pointer px-2 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-bold text-center truncate">' +
+              'Ambil Foto' +
+              '<input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleInboundFormSjPhoto(' + idx + ', this)">' +
             '</label>' +
           '</div>' +
           '<div class="sm:col-span-1 flex justify-end">' +
@@ -13344,7 +13359,8 @@
       document.getElementById('inb-sj-modal-sub').textContent = (docNo && docNo !== '-' ? docNo + ' • ' : '') + (poRef || '');
       document.getElementById('inb-sj-modal-no').value = '';
       document.getElementById('inb-sj-modal-date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('inb-sj-modal-file').value = '';
+      var fOpen = document.getElementById('inb-sj-modal-file'); if (fOpen) fOpen.value = '';
+      var cOpen = document.getElementById('inb-sj-modal-camera'); if (cOpen) cOpen.value = '';
       var qBox = document.getElementById('inb-sj-modal-quality'); if (qBox) qBox.classList.add('hidden');
       document.getElementById('inb-sj-modal-preview').classList.add('hidden');
       var m = document.getElementById('modal-add-inbound-sj');
@@ -13377,6 +13393,7 @@
           }
           showToast((res && res.message) || 'Foto Surat Jalan ditolak.', 'error');
           var fEl = document.getElementById('inb-sj-modal-file'); if (fEl) fEl.value = '';
+          var cEl = document.getElementById('inb-sj-modal-camera'); if (cEl) cEl.value = '';
           return;
         }
         inboundDetailUiState.modalPhotoData = res.dataUrl;
