@@ -697,7 +697,8 @@
     body:not([data-auth="1"])>header,
     body:not([data-auth="1"])>main,
     body:not([data-auth="1"])>#mobile-home-view,
-    body:not([data-auth="1"])>#mobile-bottom-nav {
+    body:not([data-auth="1"])>#mobile-bottom-nav,
+    body:not([data-auth="1"])>#btn-mobile-scan-fab {
       display: none !important;
     }
 
@@ -5254,6 +5255,19 @@
 
   <!-- BOTTOM NAVIGATION BAR (KHUSUS MOBILE: 3 TAB SESUAI DESAIN G-CORE WMS) -->
   <!-- ============================================================== -->
+  <!-- TOMBOL FLOATING SCAN BARCODE (MOBILE / SMARTPHONE ONLY) -->
+  <button type="button" id="btn-mobile-scan-fab" onclick="openQuickMobileBarcodeScan()"
+    aria-label="Scan Barcode Cepat" title="Scan Barcode"
+    class="md:hidden fixed left-1/2 -translate-x-1/2 z-[45] w-14 h-14 rounded-full bg-blue-900 hover:bg-blue-800 active:scale-95 text-white border-4 border-white shadow-[0_8px_24px_rgba(10,54,126,0.42)] flex items-center justify-center transition"
+    style="bottom: calc(74px + var(--sab, 0px));">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+        d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m8-16h2a2 2 0 012 2v2m-4 12h2a2 2 0 002-2v-2" />
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M7 12h10" />
+    </svg>
+  </button>
+
   <div id="mobile-bottom-nav"
     class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg"
     style="padding-bottom: var(--sab);">
@@ -16718,6 +16732,24 @@
       });
       sel.innerHTML = opts;
     }
+
+    function openQuickMobileBarcodeScan() {
+      if (typeof switchMobileBottomTab === 'function') {
+        switchMobileBottomTab('dashboard');
+      }
+      if (typeof switchTab === 'function') {
+        switchTab('barcode');
+      }
+      if (typeof switchBarcodeSubTab === 'function') {
+        switchBarcodeSubTab('scan');
+      }
+      setTimeout(function () {
+        if (typeof startBarcodeCameraScan === 'function') {
+          startBarcodeCameraScan();
+        }
+      }, 280);
+    }
+    window.openQuickMobileBarcodeScan = openQuickMobileBarcodeScan;
 
     function startBarcodeCameraScan() {
       if (typeof Html5Qrcode === 'undefined') {
