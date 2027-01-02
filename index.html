@@ -860,6 +860,11 @@
       opacity: 0;
       transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    @media (min-width: 768px) {
+      #auth-transition-overlay {
+        display: none !important;
+      }
+    }
     #auth-transition-overlay.is-visible {
       display: flex;
       opacity: 1;
@@ -11654,7 +11659,7 @@
       var sEl = document.getElementById('auth-transition-sub');
       var bar = document.getElementById('auth-transition-bar');
       var dur = Math.max(800, Number(durationMs) || 1500);
-      if (!overlay) {
+      if (!overlay || window.innerWidth >= 768) {
         if (typeof onSwitch === 'function') onSwitch();
         if (typeof onComplete === 'function') onComplete();
         return;
