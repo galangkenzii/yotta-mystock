@@ -12,8 +12,8 @@
     href="assets/gcore-logo.jpg">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Library SheetJS untuk Import Excel (.xlsx / .xls / .csv) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Library SheetJS (xlsx-js-style) untuk Import & Export Excel Berdesain (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -8538,7 +8538,10 @@
       var listView = document.getElementById('outbound-list-view');
       var detailView = document.getElementById('outbound-detail-view');
       var container = document.getElementById('outbound-detail-content');
-      if (!listView || !detailView || !container) return;
+      if (!listView || !detailView || !container) {
+        if (typeof openInboundFormModal === 'function') openInboundFormModal(poRef);
+        return;
+      }
 
       var trKey = String(noTR || '').trim();
       var order = (appState.pickingList || []).find(function (p) {
@@ -8803,7 +8806,6 @@
       var fi = document.getElementById('excel-file-input'); if (fi) fi.value = '';
       var pi = document.getElementById('excel-pic-input'); if (pi) pi.value = '';
 
-      var modal = document.getElementById('modal-import-excel');
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
     }
 
@@ -13928,12 +13930,244 @@
         return;
       }
       var wb = XLSX.utils.book_new();
-      sheets.forEach(function (s) {
-        var data = (s.rows && s.rows.length > 0) ? s.rows : [{ Keterangan: 'Belum ada data tercatat di database.' }];
-        var ws = XLSX.utils.json_to_sheet(data);
-        XLSX.utils.book_append_sheet(wb, ws, String(s.name || 'Laporan').slice(0, 31));
+      var now = new Date();
+      var dateTag = now.toISOString().slice(0, 10);
+      var timeTag = now.toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
       });
-      var dateTag = new Date().toISOString().slice(0, 10);
+      var exportedBy = (appState.currentUser && (appState.currentUser.namaLengkap || appState.currentUser.username)) || 'Administrator';
+
+      var borderThin = {
+        top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+      };
+      var borderTotal = {
+        top: { style: 'medium', color: { rgb: '0A367E' } },
+        bottom: { style: 'double', color: { rgb: '0A367E' } },
+        left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+      };
+
+      function getStatusBadgeStyle(valStr) {
+        var s = String(valStr || '').toLowerCase().trim();
+        if (s === 'completed' || s === 'validated' || s === 'finish' || s === 'aman' || s === 'selesai' || s === 'good' || s === 'klop' || s === 'sesuai') {
+          return { fill: 'DCFCE7', font: '166534' };
+        }
+        if (s === 'partial' || s === 'packing' || s === 'proses' || s === 'in progress') {
+          return { fill: 'DBEAFE', font: '1E40AF' };
+        }
+        if (s === 'open' || s === 'picking' || s === 'pending' || s === 'pending validation' || s === 'menipis' || s === 'checker') {
+          return { fill: 'FEF3C7', font: '92400E' };
+        }
+        if (s === 'habis' || s === 'waste' || s === 'shortage' || s === 'kritis' || s === 'nonaktif') {
+          return { fill: 'FEE2E2', font: '991B1B' };
+        }
+        return null;
+      }
+
+      function isNumericHeader(h) {
+        var k = String(h || '').toLowerCase();
+        return /(qty|stok|total|outstanding|selisih|jumlah|minimum|rop|fisik|sistem|awal|pusat|return|waste|baik|rusak)/.test(k)
+          && !/(status|keterangan|catatan|lokasi|kode|id|no\.|nomor|tanggal|tgl|pic|petugas|alasan)/.test(k);
+      }
+
+      function isCenterHeader(h) {
+        var k = String(h || '').toLowerCase();
+        return /^(no\.?|id|kode|tanggal|tgl|satuan|status|waktu)/.test(k) || /(tanggal|status|satuan|tahap)/.test(k);
+      }
+
+      sheets.forEach(function (s) {
+        var sheetTitle = String(s.name || 'Laporan').slice(0, 31);
+        var rawRows = (s.rows && s.rows.length > 0) ? s.rows : [{ Keterangan: 'Belum ada data tercatat di database.' }];
+        var headers = Object.keys(rawRows[0]);
+        var colCount = Math.max(1, headers.length);
+        var isEmptyPlaceholder = (!s.rows || s.rows.length === 0);
+
+        var aoa = [];
+        // Row 0: Title Banner
+        var titleRow = ['G-CORE WMS  —  ' + String(s.name || filePrefix).toUpperCase()];
+        for (var t = 1; t < colCount; t++) titleRow.push('');
+        aoa.push(titleRow);
+
+        // Row 1: Subtitle / Metadata
+        var metaRow = ['Tanggal Unduh: ' + timeTag + '  |  Diekspor oleh: ' + exportedBy + '  |  Total Data: ' + (isEmptyPlaceholder ? 0 : rawRows.length) + ' baris'];
+        for (var m = 1; m < colCount; m++) metaRow.push('');
+        aoa.push(metaRow);
+
+        // Row 2: Spacer
+        var spacerRow = [];
+        for (var sp = 0; sp < colCount; sp++) spacerRow.push('');
+        aoa.push(spacerRow);
+
+        // Row 3: Column Headers
+        aoa.push(headers);
+
+        // Data Rows + Numeric Totals
+        var colTotals = headers.map(function (h) { return isNumericHeader(h) ? 0 : null; });
+        var hasAnyTotal = false;
+
+        rawRows.forEach(function (rowObj) {
+          var rArr = headers.map(function (h, cIdx) {
+            var v = rowObj[h];
+            if (v === null || v === undefined || v === '') return '-';
+            if (colTotals[cIdx] !== null && !isEmptyPlaceholder && !isNaN(Number(v)) && typeof v !== 'boolean') {
+              var numVal = Number(v);
+              colTotals[cIdx] += numVal;
+              hasAnyTotal = true;
+              return numVal;
+            }
+            return v;
+          });
+          aoa.push(rArr);
+        });
+
+        // Summary Total Row (when at least 1 numeric column exists)
+        var totalRowIdx = -1;
+        if (hasAnyTotal && !isEmptyPlaceholder) {
+          totalRowIdx = aoa.length;
+          var totArr = headers.map(function (h, cIdx) {
+            if (cIdx === 0 && colTotals[cIdx] === null) return 'TOTAL KESELURUHAN';
+            if (colTotals[cIdx] !== null) return colTotals[cIdx];
+            return '';
+          });
+          aoa.push(totArr);
+        }
+
+        var ws = XLSX.utils.aoa_to_sheet(aoa);
+
+        // Merges for Title & Subtitle
+        ws['!merges'] = [
+          { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
+          { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } }
+        ];
+
+        // AutoFilter on header row (row index 3)
+        ws['!autofilter'] = {
+          ref: XLSX.utils.encode_range({ r: 3, c: 0 }, { r: 3 + rawRows.length, c: colCount - 1 })
+        };
+
+        // Row heights
+        ws['!rows'] = [
+          { hpt: 32 },
+          { hpt: 19 },
+          { hpt: 8 },
+          { hpt: 26 }
+        ];
+        for (var rh = 0; rh < rawRows.length; rh++) {
+          ws['!rows'].push({ hpt: 20 });
+        }
+        if (totalRowIdx !== -1) ws['!rows'].push({ hpt: 24 });
+
+        // Style Title Banner (row 0)
+        for (var c0 = 0; c0 < colCount; c0++) {
+          var ref0 = XLSX.utils.encode_cell({ r: 0, c: c0 });
+          if (!ws[ref0]) ws[ref0] = { t: 's', v: '' };
+          ws[ref0].s = {
+            fill: { fgColor: { rgb: '0A367E' } },
+            font: { name: 'Calibri', sz: 14, bold: true, color: { rgb: 'FFFFFF' } },
+            alignment: { vertical: 'center', horizontal: 'left', indent: 1 }
+          };
+        }
+
+        // Style Metadata Bar (row 1)
+        for (var c1 = 0; c1 < colCount; c1++) {
+          var ref1 = XLSX.utils.encode_cell({ r: 1, c: c1 });
+          if (!ws[ref1]) ws[ref1] = { t: 's', v: '' };
+          ws[ref1].s = {
+            fill: { fgColor: { rgb: 'E8F1FC' } },
+            font: { name: 'Calibri', sz: 9, italic: true, color: { rgb: '1E3A8A' } },
+            alignment: { vertical: 'center', horizontal: 'left', indent: 1 },
+            border: { bottom: { style: 'medium', color: { rgb: '0F4C9C' } } }
+          };
+        }
+
+        // Style Header Row (row 3)
+        for (var ch = 0; ch < colCount; ch++) {
+          var refH = XLSX.utils.encode_cell({ r: 3, c: ch });
+          if (!ws[refH]) continue;
+          ws[refH].s = {
+            fill: { fgColor: { rgb: '0F4C9C' } },
+            font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+            alignment: { vertical: 'center', horizontal: 'center', wrapText: true },
+            border: borderThin
+          };
+        }
+
+        // Style Data Rows
+        for (var dr = 0; dr < rawRows.length; dr++) {
+          var excelR = 4 + dr;
+          var isAlt = dr % 2 === 1;
+          var baseBg = isAlt ? 'F5F8FD' : 'FFFFFF';
+          for (var dc = 0; dc < colCount; dc++) {
+            var refD = XLSX.utils.encode_cell({ r: excelR, c: dc });
+            if (!ws[refD]) ws[refD] = { t: 's', v: '' };
+            var hName = headers[dc];
+            var isNumCol = colTotals[dc] !== null && ws[refD].t === 'n';
+            var isStatusCol = /status/i.test(hName);
+            var badge = isStatusCol ? getStatusBadgeStyle(ws[refD].v) : null;
+
+            ws[refD].s = {
+              fill: { fgColor: { rgb: badge ? badge.fill : baseBg } },
+              font: {
+                name: 'Calibri',
+                sz: 10,
+                bold: Boolean(badge || dc === 0),
+                color: { rgb: badge ? badge.font : '1E293B' }
+              },
+              alignment: {
+                vertical: 'center',
+                horizontal: isNumCol ? 'right' : (badge || isCenterHeader(hName) ? 'center' : 'left'),
+                wrapText: true
+              },
+              border: borderThin
+            };
+            if (isNumCol) {
+              ws[refD].z = '#,##0';
+            }
+          }
+        }
+
+        // Style Total Row
+        if (totalRowIdx !== -1) {
+          for (var tc = 0; tc < colCount; tc++) {
+            var refT = XLSX.utils.encode_cell({ r: totalRowIdx, c: tc });
+            if (!ws[refT]) ws[refT] = { t: 's', v: '' };
+            var isTotNum = colTotals[tc] !== null;
+            ws[refT].s = {
+              fill: { fgColor: { rgb: 'E2E8F0' } },
+              font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0A367E' } },
+              alignment: {
+                vertical: 'center',
+                horizontal: isTotNum ? 'right' : (tc === 0 ? 'left' : 'center')
+              },
+              border: borderTotal
+            };
+            if (isTotNum) {
+              ws[refT].z = '#,##0';
+            }
+          }
+        }
+
+        // Auto-fit column widths
+        ws['!cols'] = headers.map(function (h, cIdx) {
+          var maxLen = String(h).length + 4;
+          rawRows.forEach(function (rObj) {
+            var vStr = rObj[h] === null || rObj[h] === undefined ? '' : String(rObj[h]);
+            if (vStr.length + 3 > maxLen) maxLen = vStr.length + 3;
+          });
+          if (colTotals[cIdx] !== null) {
+            var tStr = String(colTotals[cIdx]);
+            if (tStr.length + 5 > maxLen) maxLen = tStr.length + 5;
+          }
+          return { wch: Math.max(12, Math.min(40, maxLen)) };
+        });
+
+        XLSX.utils.book_append_sheet(wb, ws, sheetTitle);
+      });
+
       XLSX.writeFile(wb, filePrefix + '_' + dateTag + '.xlsx');
       showToast('File Excel ' + filePrefix + '_' + dateTag + '.xlsx berhasil diunduh.', 'success');
     }
@@ -13984,17 +14218,23 @@
           };
         });
         var pickDoneRows = pickList.filter(function (p) { return p.statusPicking === 'Finish'; }).map(function (p) {
+          var noTr = String(p.noTransferRequest || p.noTransaksi || '').trim();
+          var dets = (appState.detailPickingList || []).filter(function (d) {
+            return String(d.noTransferRequest || '').trim().toUpperCase() === noTr.toUpperCase();
+          });
+          var sumDiminta = dets.reduce(function (a, d) { return a + (Number(d.qtyPermintaan) || 0); }, 0);
+          var sumDiambil = dets.reduce(function (a, d) { return a + (Number(d.qtyDisiapkan) || 0); }, 0);
           return {
-            'No. Transaksi': p.noTransaksi,
-            'Tanggal Order': p.tanggal,
-            'Outlet Tujuan': p.tujuanOutlet,
-            'Asal Gudang': p.asalGudang,
-            'Total Qty Diminta': Number(p.totalQtyDiminta || 0),
-            'Total Qty Diambil': Number(p.totalQtyDiambil || 0),
+            'No. Transaksi': noTr || '-',
+            'Tanggal Order': p.tanggal || '-',
+            'Outlet Tujuan': p.destinationBranch || p.tujuanOutlet || '-',
+            'Gudang Asal': p.originBranch || p.asalGudang || 'Gudang Pusat',
+            'Total Qty Diminta': sumDiminta,
+            'Total Qty Diambil': sumDiambil,
             'PIC Picking': p.picPicking || '-',
             'PIC Packing': p.picPacking || '-',
             'PIC Checker': p.picChecker || '-',
-            'Waktu Selesai': p.waktuFinish || '-'
+            'Waktu Selesai': p.waktuChecker || p.waktuFinish || '-'
           };
         });
         exportXlsxWorkbook([
@@ -14077,15 +14317,21 @@
         ], 'Laporan_Inbound_GCore');
       } else if (moduleKey === 'outbound_pending') {
         var pendRows = pickList.filter(function (p) { return p.statusPicking !== 'Finish'; }).map(function (p) {
+          var noTr = String(p.noTransferRequest || p.noTransaksi || '').trim();
+          var dets = (appState.detailPickingList || []).filter(function (d) {
+            return String(d.noTransferRequest || '').trim().toUpperCase() === noTr.toUpperCase();
+          });
+          var sumDiminta = dets.reduce(function (a, d) { return a + (Number(d.qtyPermintaan) || 0); }, 0);
+          var sumDiambil = dets.reduce(function (a, d) { return a + (Number(d.qtyDisiapkan) || 0); }, 0);
           return {
-            'No. Transaksi': p.noTransaksi,
-            'Tanggal Order': p.tanggal,
+            'No. Transaksi': noTr || '-',
+            'Tanggal Order': p.tanggal || '-',
             'Tanggal Dibutuhkan': p.tglDibutuhkan || '-',
-            'Gudang Asal': p.asalGudang,
-            'Outlet Tujuan': p.tujuanOutlet,
-            'Status Tahap': p.statusPicking,
-            'Total Qty Diminta': Number(p.totalQtyDiminta || 0),
-            'Total Qty Diambil': Number(p.totalQtyDiambil || 0),
+            'Gudang Asal': p.originBranch || p.asalGudang || 'Gudang Pusat',
+            'Outlet Tujuan': p.destinationBranch || p.tujuanOutlet || '-',
+            'Status Tahap': p.statusPicking || 'Picking',
+            'Total Qty Diminta': sumDiminta,
+            'Total Qty Diambil': sumDiambil,
             'PIC Picking': p.picPicking || '-',
             'PIC Packing': p.picPacking || '-',
             'PIC Checker': p.picChecker || '-'
