@@ -734,10 +734,154 @@
     #auth-login-screen.hidden {
       display: none !important;
     }
+
+    /* Animated Mobile Launch Splash Screen */
+    #mobile-animated-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #1652a8 0%, #0A367E 55%, #06214f 100%);
+      transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity, transform;
+    }
+    @media (min-width: 768px) {
+      #mobile-animated-splash {
+        display: none !important;
+      }
+    }
+    #mobile-animated-splash.splash-exit {
+      opacity: 0;
+      transform: scale(1.045);
+      pointer-events: none;
+    }
+    .splash-logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: splashLogoPop 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-pulse-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 36px;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      opacity: 0;
+      animation: splashRingPulse 1.5s ease-out 0.25s infinite;
+    }
+    .splash-logo-card {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 32px;
+      background: #ffffff;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 10, 35, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+    .splash-logo-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -80%;
+      width: 55%;
+      height: 200%;
+      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%);
+      transform: rotate(22deg);
+      animation: splashShimmer 1.25s ease-in-out 0.35s 1 forwards;
+    }
+    .splash-text-fade {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: splashFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+    }
+    .splash-progress-track {
+      width: 168px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      margin-top: 26px;
+      opacity: 0;
+      animation: splashFadeUp 0.4s ease 0.4s forwards;
+    }
+    .splash-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #ffffff 100%);
+      animation: splashBarFill 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
+    }
+    @keyframes splashLogoPop {
+      0% { opacity: 0; transform: scale(0.76) translateY(12px); }
+      65% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashRingPulse {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    @keyframes splashShimmer {
+      0% { left: -80%; }
+      100% { left: 150%; }
+    }
+    @keyframes splashFadeUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes splashBarFill {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-logo-wrap, .splash-pulse-ring, .splash-logo-card::after, .splash-text-fade, .splash-progress-track, .splash-progress-fill {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .splash-progress-fill { width: 100% !important; }
+    }
   </style>
 </head>
 
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- Animated Splash Screen (Mobile Only) -->
+  <div id="mobile-animated-splash" aria-hidden="true">
+    <div class="splash-logo-wrap">
+      <div class="splash-pulse-ring"></div>
+      <div class="splash-logo-card">
+        <img src="assets/gcore-logo.jpg" alt="G-Core WMS" class="w-full h-full object-contain rounded-2xl">
+      </div>
+    </div>
+    <div class="splash-text-fade text-center mt-6 px-6">
+      <h1 class="text-white font-black text-xl tracking-wider">G-CORE <span class="text-sky-300 font-bold">WMS</span></h1>
+      <p class="text-blue-200/90 text-[11px] font-medium tracking-widest uppercase mt-1">Smart Warehouse System</p>
+    </div>
+    <div class="splash-progress-track">
+      <div class="splash-progress-fill"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('mobile-animated-splash');
+      if (!splash) return;
+      if (window.innerWidth >= 768) {
+        splash.style.display = 'none';
+        return;
+      }
+      setTimeout(function () {
+        splash.classList.add('splash-exit');
+        setTimeout(function () {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 480);
+      }, 1550);
+    })();
+  </script>
 
   <!-- ============================================================== -->
   <!-- HALAMAN LOGIN FULL-SCREEN (DESKTOP 50/50 & MOBILE HERO WAVE G-CORE WMS) -->
