@@ -888,32 +888,12 @@
               </svg>
               <span id="demo-login-text">Akun Uji Coba</span>
             </button>
-
-            <div class="rounded-xl bg-blue-50/80 border border-blue-100 p-3 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-blue-900 text-white flex items-center justify-center flex-shrink-0">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd"
-                    d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                    clip-rule="evenodd" />
-                </svg>
-              </div>
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-800 leading-tight">Koneksi Aman &amp; Terenkripsi</p>
-                <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Secure Connection &bull; HTTPS &bull; 1 Sesi Aktif / Akun</p>
-              </div>
-            </div>
           </form>
         </div>
 
         <!-- Footer -->
-        <div class="w-full max-w-[420px] flex flex-col sm:flex-row items-center justify-between gap-1 mt-5 text-[11px] text-slate-400 font-medium">
+        <div class="w-full max-w-[420px] flex items-center justify-center mt-5 text-[11px] text-slate-400 font-medium">
           <span>&copy; 2026 G-CORE WMS</span>
-          <span class="hidden sm:inline-flex items-center gap-1">
-            <svg class="w-3.5 h-3.5 text-slate-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
-            </svg>
-            SSL 256-bit Secure Authentication
-          </span>
         </div>
       </div>
     </div>
@@ -1025,6 +1005,7 @@
   <!-- ============================================================== -->
   <!-- APP SHELL: LEFT SIDEBAR + TOPBAR + MAIN CONTENT -->
   <!-- ============================================================== -->
+  <div id="app-shell-layout" class="min-h-screen flex bg-slate-50">
   <div id="app-shell-layout" class="min-h-screen md:h-screen md:overflow-hidden flex bg-slate-50">
     <!-- LEFT VERTICAL SIDEBAR (DESKTOP ONLY) -->
     <aside id="app-sidebar"
@@ -1224,6 +1205,7 @@
     </aside>
 
     <!-- MAIN COLUMN: TOPBAR + CONTENT -->
+    <div id="app-main-col" class="flex-1 flex flex-col min-w-0">
     <div id="app-main-col" class="flex-1 flex flex-col min-w-0 md:h-screen md:overflow-hidden">
       <!-- TOPBAR (DESKTOP ONLY) -->
       <header id="app-topbar" class="hidden md:block sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
@@ -1638,6 +1620,7 @@
 
   <!-- MAIN CONTENT CONTAINER (Desktop selalu tampil; Mobile tampil saat tab Dashboard aktif) -->
   <main id="main-content-container"
+    class="hidden md:block flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 mobile-safe-bottom">
     class="hidden md:block flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 md:overflow-y-auto custom-scrollbar mobile-safe-bottom">
 
     <!-- Sub-Navigasi Khusus Mobile saat berada di Mode Dashboard -->
@@ -3114,6 +3097,7 @@
     </section>
 
     <section id="section-picking" class="tab-section hidden space-y-4 sm:space-y-6">
+      <div id="outbound-list-view" class="space-y-4 sm:space-y-6">
 
       <!-- HEADER TOOLBAR DENGAN KARTU METRIK OPERASIONAL -->
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -3264,12 +3248,25 @@
           </table>
         </div>
       </div>
+      </div><!-- end #outbound-list-view -->
+
+      <!-- ==================== DETAIL OUTBOUND VIEW ==================== -->
+      <div id="outbound-detail-view" class="hidden space-y-4">
+        <div id="outbound-detail-content"></div>
+      </div>
 
     </section>
 
     <!-- ============================================================== -->
     <!-- TAB INBOUND PO & PENERIMAAN BARANG + DIGITAL SIGNATURE -->
     <!-- ============================================================== -->
+    <section id="section-inbound" class="tab-section hidden space-y-4 sm:space-y-6">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Operasional / Inbound</p>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Inbound Purchase Order (PO)</h2>
+          <p class="text-xs text-slate-500">Import PO Purchasing, Penerimaan Parsial Warehouse, Digital Signature &amp; Bukti PDF</p>
     <section id="section-inbound" class="tab-section hidden space-y-4">
       <!-- ==================== LIST VIEW ==================== -->
       <div id="inb-list-view" class="space-y-3.5">
@@ -3297,6 +3294,21 @@
             </button>
           </div>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-inb-import-po" onclick="openImportPoModal()"
+            class="hidden px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Import PO
+          </button>
+          <button id="btn-inb-add-inbound" onclick="openInboundFormModal('')"
+            class="hidden px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            + Tambah
+          </button>
 
         <!-- Compact Summary Strip -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
@@ -3329,7 +3341,14 @@
             <p id="inb-sum-completed" class="text-xl font-black text-emerald-700">0</p>
           </div>
         </div>
+      </div>
 
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total PO</p>
+          <p id="inb-sum-total" class="text-2xl font-black text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Referensi PO terdaftar</p>
         <!-- Unified Card: Filter Toolbar + Table (Desktop) -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
           <!-- Filter Bar -->
@@ -3392,16 +3411,86 @@
             </table>
           </div>
         </div>
+        <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Open</p>
+          <p id="inb-sum-open" class="text-2xl font-black text-amber-700 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Belum ada penerimaan</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Partial</p>
+          <p id="inb-sum-partial" class="text-2xl font-black text-blue-700 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Diterima sebagian</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Completed</p>
+          <p id="inb-sum-completed" class="text-2xl font-black text-blue-800 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Terpenuhi penuh</p>
+        </div>
+      </div>
 
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <input id="inb-filter-search" type="text" placeholder="Cari No. Ref / PO / Pemasok..."
+            oninput="renderInboundSummaryAndTable()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+          <input id="inb-filter-date" type="date" onchange="renderInboundSummaryAndTable()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+          <select id="inb-filter-receive" onchange="renderInboundSummaryAndTable()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+            <option value="">Semua Status Penerimaan</option>
+            <option value="Open">Open</option>
+            <option value="Partial">Partial</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <select id="inb-filter-validation" onchange="renderInboundSummaryAndTable()"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/30">
+            <option value="">Semua Status Validasi</option>
+            <option value="Pending Validation">Pending Validation</option>
+            <option value="Validated">Validated</option>
+          </select>
+          <button onclick="resetInboundFilters()"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Reset Filter
+          </button>
         <!-- Mobile Card View Inbound (Smartphone Friendly) -->
         <div id="inb-mobile-cards" class="md:hidden space-y-2.5">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Memuat data Inbound...</div>
         </div>
       </div>
 
+      <!-- Mobile Card View Inbound (Smartphone Friendly) -->
+      <div id="inb-mobile-cards" class="md:hidden space-y-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Memuat data Inbound...</div>
       <!-- ==================== DETAIL VIEW (GAYA WMS DETAIL) ==================== -->
       <div id="inb-detail-view" class="hidden space-y-4">
         <div id="inb-detail-content"></div>
+      </div>
+
+      <!-- Tabel Inbound (Desktop) -->
+      <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                <th class="px-3 py-3 whitespace-nowrap">No. Referensi</th>
+                <th class="px-3 py-3 whitespace-nowrap">Nomor Dokumen</th>
+                <th class="px-3 py-3 whitespace-nowrap">Pemasok</th>
+                <th class="px-3 py-3 whitespace-nowrap">Tanggal PO</th>
+                <th class="px-3 py-3 whitespace-nowrap">Tanggal Inbound</th>
+                <th class="px-3 py-3 text-right whitespace-nowrap">Total Qty PO</th>
+                <th class="px-3 py-3 text-right whitespace-nowrap">Total Qty Diterima</th>
+                <th class="px-3 py-3 text-right whitespace-nowrap">Outstanding</th>
+                <th class="px-3 py-3 whitespace-nowrap">Status Penerimaan</th>
+                <th class="px-3 py-3 whitespace-nowrap">Status Validasi</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="inb-table-body" class="divide-y divide-slate-100">
+              <tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Memuat data Inbound...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -8545,7 +8634,9 @@
           'onchange="toggleFlowRowSelect(\'' + trEsc + '\', this.checked)" ' +
           'class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">' +
           '</td>' +
-          '<td class="px-3 py-2.5 font-bold text-slate-800 text-xs whitespace-nowrap">' + trRaw + '</td>' +
+          '<td class="px-3 py-2.5 text-xs whitespace-nowrap">' +
+          '<button onclick="openOutboundDetailView(\'' + trEsc + '\')" class="font-bold text-blue-700 hover:text-blue-900 hover:underline transition text-left" title="Lihat Detail Outbound">' + escapeWmapHtml(trRaw) + '</button>' +
+          '</td>' +
           '<td class="px-2 py-2.5 text-slate-600 text-xs whitespace-nowrap">' + formatDateIndo(item.tanggal) + '</td>' +
           '<td class="px-2 py-2.5 text-xs"><span class="text-slate-500 font-medium">' + (item.originBranch || 'Gudang Pusat') + ' &rarr; </span><strong class="text-slate-900">' + (item.destinationBranch || '-') + '</strong></td>' +
           '<td class="px-2 py-2.5 text-center font-bold text-slate-800 text-xs">' + (item.totalProduk || 0) + '</td>' +
@@ -8560,6 +8651,262 @@
       }).join('');
 
       updateFlowSelectionUI();
+    }
+
+    // -------------------------------------------------------------
+    // HALAMAN DETAIL OUTBOUND (GAYA G-CORE WMS)
+    // -------------------------------------------------------------
+    var outboundDetailState = {
+      activeTr: '',
+      searchQuery: ''
+    };
+
+    function openOutboundDetailView(noTR) {
+      var listView = document.getElementById('outbound-list-view');
+      var detailView = document.getElementById('outbound-detail-view');
+      var container = document.getElementById('outbound-detail-content');
+      if (!listView || !detailView || !container) return;
+
+      var trKey = String(noTR || '').trim();
+      var order = (appState.pickingList || []).find(function (p) {
+        return String(p.noTransferRequest || '').trim().toUpperCase() === trKey.toUpperCase();
+      });
+      if (!order) {
+        showToast('Data transaksi Outbound tidak ditemukan.', 'error');
+        return;
+      }
+
+      if (outboundDetailState.activeTr !== trKey) {
+        outboundDetailState.searchQuery = '';
+      }
+      outboundDetailState.activeTr = trKey;
+
+      var details = (appState.detailPickingList || []).filter(function (d) {
+        return String(d.noTransferRequest || '').trim().toUpperCase() === trKey.toUpperCase();
+      });
+
+      var totalQtyOrder = 0;
+      var totalQtyProcessed = 0;
+      var st = String(order.statusPicking || order.status || 'Picking');
+      var stLower = st.toLowerCase();
+      var isFinished = (stLower === 'finish' || stLower === 'completed' || stLower === 'outbound done');
+      var isChecker = stLower === 'checker';
+      var isPacking = stLower === 'packing';
+
+      details.forEach(function (d) {
+        var qOrder = Math.max(0, Number(d.qtyPermintaan) || 0);
+        var qPick = Math.max(0, Number(d.qtyDisiapkan) || 0);
+        var qPack = (d.qtyDikemas !== null && d.qtyDikemas !== undefined) ? Math.max(0, Number(d.qtyDikemas) || 0) : 0;
+        totalQtyOrder += qOrder;
+        var doneQty = (qPack > 0) ? Math.min(qOrder, qPack) : Math.min(qOrder, qPick);
+        totalQtyProcessed += doneQty;
+      });
+
+      var fulfillmentPct = totalQtyOrder > 0 ? Math.min(100, Math.round((totalQtyProcessed / totalQtyOrder) * 100)) : 0;
+      var trEsc = trKey.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      var badgeCls = 'bg-amber-50 text-amber-700 border-amber-200';
+      var primaryActionBtn = '<button onclick="openPickingWorkspace(\'' + trEsc + '\')" class="px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition">Mulai Picking &rarr;</button>';
+      if (isPacking) {
+        badgeCls = 'bg-blue-50 text-blue-700 border-blue-200';
+        primaryActionBtn = '<button onclick="openPackingWorkspace(\'' + trEsc + '\')" class="px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition">Kemas Barang &rarr;</button>';
+      } else if (isChecker) {
+        badgeCls = 'bg-purple-50 text-purple-700 border-purple-200';
+        primaryActionBtn = '<button onclick="openCheckerWorkspace(\'' + trEsc + '\')" class="px-3.5 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition">Periksa (QC) &rarr;</button>';
+      } else if (isFinished) {
+        badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        primaryActionBtn = '<button onclick="openSuratJalanModal(\'' + trEsc + '\')" class="px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition">Lihat / Cetak SJ</button>';
+      }
+
+      var outletName = String(order.destinationBranch || order.destination || '-');
+      var createdBy = (order.picPicking && order.picPicking !== '-') ? order.picPicking : ((appState.currentUser && (appState.currentUser.namaLengkap || appState.currentUser.username)) || 'Admin');
+      var tglDok = formatDateIndo(order.tanggal) || '-';
+      var picPick = (order.picPicking && order.picPicking !== '-') ? order.picPicking : '-';
+      var waktuPick = order.waktuPicking ? formatDateIndo(order.waktuPicking) : '-';
+      var picPack = (order.picPacking && order.picPacking !== '-') ? order.picPacking : '-';
+      var waktuPack = order.waktuPacking ? formatDateIndo(order.waktuPacking) : '-';
+      var barColor = fulfillmentPct >= 100 ? 'bg-emerald-600' : (fulfillmentPct > 0 ? 'bg-blue-600' : 'bg-slate-300');
+
+      container.innerHTML =
+        '<!-- Header Detail Outbound -->' +
+        '<div class="flex flex-wrap items-center justify-between gap-3">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<button onclick="closeOutboundDetailView()" title="Kembali ke Daftar Outbound" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">' +
+              '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>' +
+            '</button>' +
+            '<button onclick="openOutboundDetailView(\'' + trEsc + '\')" class="text-base sm:text-lg font-black text-blue-800 hover:text-blue-950 hover:underline tracking-tight truncate">' + escapeWmapHtml(trKey) + '</button>' +
+            '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border flex-shrink-0 ' + badgeCls + '">' + escapeWmapHtml(st) + '</span>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            primaryActionBtn +
+          '</div>' +
+        '</div>' +
+
+        '<!-- 2 Card Ringkasan (Informasi Dokumen + Informasi Picking & Packing) -->' +
+        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">' +
+          '<!-- Card 1: Informasi Dokumen -->' +
+          '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">' +
+            '<div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">' +
+              '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
+                '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>' +
+                'Informasi Dokumen' +
+              '</div>' +
+              '<span class="text-[10px] text-slate-400">Dibuat ' + escapeWmapHtml(tglDok) + '</span>' +
+            '</div>' +
+            '<dl class="space-y-2.5 text-xs">' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">No. Dokumen</dt><dd><button onclick="openOutboundDetailView(\'' + trEsc + '\')" class="font-bold text-blue-700 hover:underline">' + escapeWmapHtml(trKey) + '</button></dd></div>' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">No. Referensi</dt><dd><button onclick="openOutboundDetailView(\'' + trEsc + '\')" class="font-semibold text-blue-700 hover:underline">' + escapeWmapHtml(trKey) + '</button></dd></div>' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">Tanggal Dokumen</dt><dd class="font-medium text-slate-800 text-right">' + escapeWmapHtml(tglDok) + '</dd></div>' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">Nama Outlet</dt><dd class="font-bold text-slate-900 text-right">' + escapeWmapHtml(outletName) + '</dd></div>' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">Dibuat Oleh</dt><dd class="font-medium text-slate-800 text-right">' + escapeWmapHtml(createdBy) + '</dd></div>' +
+            '</dl>' +
+          '</div>' +
+
+          '<!-- Card 2: Informasi Picking dan Packing -->' +
+          '<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">' +
+            '<div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">' +
+              '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
+                '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>' +
+                'Informasi Picking dan Packing' +
+              '</div>' +
+              '<span class="text-[11px] font-bold ' + (fulfillmentPct >= 100 ? 'text-emerald-700' : 'text-blue-700') + '">' + fulfillmentPct + '% Fulfillment</span>' +
+            '</div>' +
+            '<dl class="space-y-2.5 text-xs">' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">Di Picking Oleh</dt><dd class="font-semibold text-slate-900 text-right">' + escapeWmapHtml(picPick) + '</dd></div>' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">Waktu Picking</dt><dd class="text-slate-800 text-right">' + escapeWmapHtml(waktuPick) + '</dd></div>' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">Di Packing Oleh</dt><dd class="font-semibold text-slate-900 text-right">' + escapeWmapHtml(picPack) + '</dd></div>' +
+              '<div class="flex justify-between gap-3"><dt class="text-slate-500">Waktu Packing</dt><dd class="text-slate-800 text-right">' + escapeWmapHtml(waktuPack) + '</dd></div>' +
+              '<div class="pt-1 border-t border-slate-100 space-y-1.5">' +
+                '<div class="flex items-center justify-between">' +
+                  '<dt class="text-slate-500">Progres Item</dt>' +
+                  '<dd class="font-bold text-slate-900">' + totalQtyProcessed + ' / ' + totalQtyOrder + ' Item <span class="text-blue-700">(' + fulfillmentPct + '%)</span></dd>' +
+                '</div>' +
+                '<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">' +
+                  '<div class="h-full rounded-full transition-all duration-300 ' + barColor + '" style="width:' + fulfillmentPct + '%"></div>' +
+                '</div>' +
+              '</div>' +
+            '</dl>' +
+          '</div>' +
+        '</div>' +
+
+        '<!-- Bagian Daftar Produk -->' +
+        '<div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">' +
+          '<div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">' +
+            '<div class="flex flex-wrap items-center gap-3">' +
+              '<div class="flex items-center gap-2 text-xs font-bold text-slate-900">' +
+                '<svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>' +
+                'Daftar Produk' +
+              '</div>' +
+              '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">' + details.length + ' Produk</span>' +
+              '<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-semibold">Total Pesanan: ' + totalQtyOrder + ' Qty</span>' +
+            '</div>' +
+            '<div class="relative w-full sm:w-64">' +
+              '<input id="outb-detail-search" type="text" value="' + escapeWmapHtml(outboundDetailState.searchQuery) + '" oninput="filterOutboundDetailProducts(this.value)" placeholder="Cari kode atau nama produk..." class="w-full pl-3 pr-8 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500">' +
+              '<svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>' +
+            '</div>' +
+          '</div>' +
+          '<div class="overflow-x-auto">' +
+            '<table class="w-full text-left border-collapse text-xs">' +
+              '<thead>' +
+                '<tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">' +
+                  '<th class="px-3.5 py-2.5 w-10">No.</th>' +
+                  '<th class="px-3.5 py-2.5 whitespace-nowrap">Kode Produk</th>' +
+                  '<th class="px-3.5 py-2.5 min-w-[180px]">Nama Produk</th>' +
+                  '<th class="px-3.5 py-2.5 whitespace-nowrap">Satuan</th>' +
+                  '<th class="px-3.5 py-2.5 text-right whitespace-nowrap">Qty Pesanan</th>' +
+                  '<th class="px-3.5 py-2.5 text-right whitespace-nowrap">Qty Picking</th>' +
+                  '<th class="px-3.5 py-2.5 text-right whitespace-nowrap">Qty Packing</th>' +
+                  '<th class="px-3.5 py-2.5 min-w-[140px]">Progress Fulfillment</th>' +
+                  '<th class="px-3.5 py-2.5 text-center whitespace-nowrap">Status</th>' +
+                  '<th class="px-3.5 py-2.5 text-center whitespace-nowrap">Aksi</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody id="outb-detail-products-body" class="divide-y divide-slate-100"></tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>';
+
+      renderOutboundDetailProductsTable();
+      listView.classList.add('hidden');
+      detailView.classList.remove('hidden');
+      var mainEl = document.getElementById('main-content-container');
+      if (mainEl) mainEl.scrollTop = 0;
+    }
+
+    function closeOutboundDetailView() {
+      outboundDetailState.activeTr = '';
+      var listView = document.getElementById('outbound-list-view');
+      var detailView = document.getElementById('outbound-detail-view');
+      if (detailView) detailView.classList.add('hidden');
+      if (listView) listView.classList.remove('hidden');
+    }
+
+    function filterOutboundDetailProducts(val) {
+      outboundDetailState.searchQuery = String(val || '');
+      renderOutboundDetailProductsTable();
+    }
+
+    function renderOutboundDetailProductsTable() {
+      var tbody = document.getElementById('outb-detail-products-body');
+      if (!tbody) return;
+      var trKey = outboundDetailState.activeTr;
+      var q = String(outboundDetailState.searchQuery || '').toLowerCase().trim();
+      var order = (appState.pickingList || []).find(function (p) {
+        return String(p.noTransferRequest || '').trim().toUpperCase() === trKey.toUpperCase();
+      });
+      var details = (appState.detailPickingList || []).filter(function (d) {
+        if (String(d.noTransferRequest || '').trim().toUpperCase() !== trKey.toUpperCase()) return false;
+        if (!q) return true;
+        return String(d.kodeBarang || '').toLowerCase().indexOf(q) !== -1 ||
+          String(d.namaBarang || '').toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (!details.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Tidak ada produk yang cocok dengan pencarian.</td></tr>';
+        return;
+      }
+
+      var stLower = String((order && (order.statusPicking || order.status)) || 'Picking').toLowerCase();
+      var trEsc = trKey.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      var rowAction = (stLower === 'finish' || stLower === 'completed' || stLower === 'outbound done')
+        ? '<button onclick="openSuratJalanModal(\'' + trEsc + '\')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold">SJ</button>'
+        : (stLower === 'checker'
+          ? '<button onclick="openCheckerWorkspace(\'' + trEsc + '\')" class="px-2 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[10px] font-bold">QC</button>'
+          : (stLower === 'packing'
+            ? '<button onclick="openPackingWorkspace(\'' + trEsc + '\')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold">Pack</button>'
+            : '<button onclick="openPickingWorkspace(\'' + trEsc + '\')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold">Pick</button>'));
+
+      tbody.innerHTML = details.map(function (d, idx) {
+        var qOrder = Math.max(0, Number(d.qtyPermintaan) || 0);
+        var qPick = Math.max(0, Number(d.qtyDisiapkan) || 0);
+        var qPack = (d.qtyDikemas !== null && d.qtyDikemas !== undefined) ? Math.max(0, Number(d.qtyDikemas) || 0) : 0;
+        var doneQty = (qPack > 0) ? Math.min(qOrder, qPack) : Math.min(qOrder, qPick);
+        var pct = qOrder > 0 ? Math.min(100, Math.round((doneQty / qOrder) * 100)) : 0;
+        var barCls = pct >= 100 ? 'bg-emerald-600' : (pct > 0 ? 'bg-blue-600' : 'bg-slate-300');
+        var stBadge = pct >= 100
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Selesai</span>'
+          : (pct > 0
+            ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">Proses</span>'
+            : '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">Pending</span>');
+
+        return '<tr class="hover:bg-blue-50/30 transition-colors">' +
+          '<td class="px-3.5 py-2.5 text-slate-400">' + (idx + 1) + '</td>' +
+          '<td class="px-3.5 py-2.5 font-bold text-slate-800 whitespace-nowrap">' + escapeWmapHtml(d.kodeBarang || '-') + '</td>' +
+          '<td class="px-3.5 py-2.5 text-slate-700 font-medium">' + escapeWmapHtml(d.namaBarang || '-') + '</td>' +
+          '<td class="px-3.5 py-2.5 text-slate-500 whitespace-nowrap">' + escapeWmapHtml(d.satuan || 'PCS') + '</td>' +
+          '<td class="px-3.5 py-2.5 text-right font-bold text-slate-900">' + qOrder + '</td>' +
+          '<td class="px-3.5 py-2.5 text-right font-semibold text-amber-700">' + qPick + '</td>' +
+          '<td class="px-3.5 py-2.5 text-right font-semibold text-blue-700">' + qPack + '</td>' +
+          '<td class="px-3.5 py-2.5">' +
+            '<div class="flex items-center gap-2">' +
+              '<div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden"><div class="' + barCls + ' h-2 rounded-full transition-all" style="width:' + pct + '%"></div></div>' +
+              '<span class="text-[10px] font-bold text-slate-700 w-9 text-right">' + pct + '%</span>' +
+            '</div>' +
+          '</td>' +
+          '<td class="px-3.5 py-2.5 text-center whitespace-nowrap">' + stBadge + '</td>' +
+          '<td class="px-3.5 py-2.5 text-center whitespace-nowrap">' + rowAction + '</td>' +
+        '</tr>';
+      }).join('');
     }
 
     // -------------------------------------------------------------
